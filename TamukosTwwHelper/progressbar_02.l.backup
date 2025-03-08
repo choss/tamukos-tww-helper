@@ -1,0 +1,52 @@
+local LSM = LibStub("LibSharedMedia-3.0")
+
+-- ProgressBar "class"
+ProgressBar = {}
+
+-- Constructor
+function ProgressBar:Create(parent, width, height, filledColor, unfilledColor)
+    local self = setmetatable({}, { __index = ProgressBar })
+
+    -- Create the frame
+    self.frame = CreateFrame("Frame", nil, parent)
+    self.frame:SetSize(width, height)
+
+    -- Background (unfilled part)
+    self.background = self.frame:CreateTexture(nil, "BACKGROUND")
+    self.frame:SetStatusBarTexture(LSM:Fetch("statusbar", "Blizzard"))
+    self.background:SetAllPoints()
+    self.background:SetColorTexture(unfilledColor.r, unfilledColor.g, unfilledColor.b, unfilledColor.a)
+
+    -- Bar (filled part)
+    self.bar = self.frame:CreateTexture(nil, "ARTWORK")
+    self.bar:SetPoint("LEFT")
+    self.bar:SetSize(0, height)
+    self.bar:SetColorTexture(filledColor.r, filledColor.g, filledColor.b, filledColor.a)
+
+    -- Text
+    self.text = self.frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    self.text:SetFont(LSM:Fetch("font", "Friz Quadrata TT"), 11, "OUTLINE")
+
+    self.text:SetPoint("CENTER")
+    self.text:SetText("0%")
+
+    return self
+end
+
+-- Method to update the progress bar
+function ProgressBar:UpdateProgress(progress, text)
+    progress = math.max(0, math.min(1, progress)) -- Clamp progress between 0 and 1
+    self.bar:SetWidth(self.frame:GetWidth() * progress) -- Update bar width
+    self.text:SetText(text or string.format("%d%%", progress * 100)) -- Update text
+end
+
+-- Method to set the position of the progress bar
+function ProgressBar:SetPosition(point, relativeTo, relativePoint, x, y)
+    self.frame:SetPoint(point, relativeTo, relativePoint, x, y)
+end
+
+-- Method to show/hide the progress bar
+function ProgressBar:SetShown(show)
+    self.frame:SetShown(show)
+end
+
