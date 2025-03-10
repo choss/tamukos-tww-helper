@@ -18,7 +18,7 @@ function ProgressBar:Create(parent, width, height, filledColor, unfilledColor, i
     self.frame:SetMinMaxValues(0, 100)
 
     -- Background (unfilled part)
-    self.background = self.frame:CreateTexture(nil, "BACKGROUND")
+    self.background = self.frame:CreateTexture(nil, "BORDER")
     self.background:SetAllPoints()
     self.background:SetTexture(texture) -- Same texture as the status bar
     self.background:SetVertexColor(unfilledColor.r, unfilledColor.g, unfilledColor.b, unfilledColor.a)
@@ -33,26 +33,11 @@ function ProgressBar:Create(parent, width, height, filledColor, unfilledColor, i
     self.rightText:SetFont(LSM:Fetch("font", "Expressway"), 11, "OUTLINE")
     self.rightText:SetPoint("BOTTOMRIGHT", self.frame, "RIGHT", -1, -3)
 
-    self.frame:SetBackdrop({
-        bgFile = nil,
-        edgeFile =  LSM:Fetch("border", "Square Full White"), -- Border texture
-        edgeSize = 2, -- Border thickness
-    })
-    self.frame:SetBackdropBorderColor(1,1,1,0)
-
-
-    -- Create the border using LibSharedMedia
-    local borderSize = 2 -- Thickness of the border
-    local border = CreateFrame("Frame", nil, self.frame, "BackdropTemplate")
-    border:SetPoint("TOPLEFT", self.frame, "TOPLEFT", -borderSize, borderSize)
-    border:SetPoint("BOTTOMRIGHT", self.frame, "BOTTOMRIGHT", borderSize, -borderSize)
-    border:SetBackdrop({
-        bgFile = nil,
-        edgeFile = LSM:Fetch("border", "Square Full White"), -- Fetch the square white border texture
-        edgeSize = borderSize,
-    })
-    border:SetBackdropBorderColor(1, 1, 1, 1) -- White border
-    
+    local borderSize = 1 -- Thickness of the border
+    local border = self.frame:CreateTexture(nil, "BACKGROUND")
+    border:SetPoint("TOPLEFT", -borderSize, borderSize)
+    border:SetPoint("BOTTOMRIGHT", borderSize, -borderSize)
+    border:SetColorTexture(0, 0, 0, 1) -- Semi-transparent white border
 
     -- Icon (if provided)
     if iconPath then
