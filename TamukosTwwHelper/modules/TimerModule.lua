@@ -113,11 +113,18 @@ function TimerModule:Initialize()
     self.updateTimer = nil
     self.activeBars = {}
     self.alertSounds = {}
+    self.headerCreated = false
     
     -- No explicit event registration needed - main addon handles them
 end
 
 function TimerModule:Enable()
+    -- Create module header
+    if not self.headerCreated then
+        THH:CreateModuleHeader("activities", GetLocalizedText("Activities"))
+        self.headerCreated = true
+    end
+    
     self:Update()
     -- Start update timer (update every 1 second for smooth countdown)
     self.updateTimer = THH:ScheduleRepeatingTimer(function() self:Update() end, 1)
@@ -136,6 +143,12 @@ function TimerModule:Disable()
         end
     end
     self.activeBars = {}
+    
+    -- Remove header
+    if self.headerCreated then
+        THH:RemoveProgressBar("header_activities")
+        self.headerCreated = false
+    end
 end
 
 function TimerModule:Update()

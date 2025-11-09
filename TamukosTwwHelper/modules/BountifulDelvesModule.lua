@@ -121,9 +121,16 @@ function BountifulDelvesModule:Initialize()
     self.activeDelves = {}
     self.lastUpdate = 0
     self.updateInterval = 5 -- Update every 5 seconds
+    self.headerCreated = false
 end
 
 function BountifulDelvesModule:Enable()
+    -- Create module header
+    if not self.headerCreated then
+        THH:CreateModuleHeader("delves", "Bountiful Delves")
+        self.headerCreated = true
+    end
+    
     self:Update()
     -- Register for events that might affect delve status
     THH:RegisterEvent("ZONE_CHANGED_NEW_AREA", function() self:Update() end)
@@ -146,6 +153,12 @@ function BountifulDelvesModule:Disable()
         end
     end
     self.activeDelves = {}
+    
+    -- Remove header
+    if self.headerCreated then
+        THH:RemoveProgressBar("header_delves")
+        self.headerCreated = false
+    end
 end
 
 function BountifulDelvesModule:Update()

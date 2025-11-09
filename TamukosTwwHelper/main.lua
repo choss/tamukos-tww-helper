@@ -9,8 +9,12 @@ Main addon framework providing module management, event system, and UI
 components for tracking The War Within content.
 
 Core Features:
-- Module registration and lifecycle management
-- Simple event system (replacing Ace3 dependencies)
+- Module registration and lifecycle managemen    self.bars[id] = nil
+    
+    -- No need to reposition - bars are positioned dynamically when created
+end
+
+-- Slash commandsvent system (replacing Ace3 dependencies)
 - Progress bar management with positioning
 - Timer system with repeating timers
 - Saved variables with per-character storage
@@ -373,6 +377,66 @@ function THH:DisableModule(name)
 end
 
 -- Bar management for modules
+function THH:CalculateNextYOffset()
+    -- Calculate the next Y position by summing up heights of all existing bars/headers
+    local totalOffset = 0
+    local sortedBars = {}
+    
+    -- Collect all bars/headers
+    for id, item in pairs(self.bars) do
+        table.insert(sortedBars, {id = id, item = item})
+    end
+    
+    -- Calculate total offset
+    for _, entry in ipairs(sortedBars) do
+        if entry.item.isHeader then
+            totalOffset = totalOffset + 14 + self.db.ui.barSpacing
+        else
+            totalOffset = totalOffset + self.db.ui.barHeight + self.db.ui.barSpacing
+        end
+    end
+    
+    return -totalOffset
+end
+
+function THH:CreateModuleHeader(moduleName, displayName)
+    local headerId = "header_" .. moduleName
+    
+    -- Check if header already exists
+    if self.bars[headerId] then
+        return self.bars[headerId]
+    end
+    
+    -- Create a frame for the header
+    local header = CreateFrame("Frame", nil, self.barContainer)
+    header:SetSize(self.db.ui.barWidth, 14) -- Slightly taller for header
+    
+    -- Position the header
+    local yOffset = self:CalculateNextYOffset()
+    header:SetPoint("TOPLEFT", self.barContainer, "TOPLEFT", 0, yOffset)
+    
+    -- Header text
+    local fontPath = "Fonts\\FRIZQT__.TTF"
+    if LSM then
+        fontPath = LSM:Fetch("font", "Expressway", true) or fontPath
+    end
+    
+    local headerText = header:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    headerText:SetFont(fontPath, 12, "OUTLINE") -- Slightly larger than bars
+    headerText:SetPoint("LEFT", header, "LEFT", 0, 0)
+    headerText:SetText(displayName or moduleName)
+    headerText:SetTextColor(1, 0.82, 0, 1) -- Gold color for headers
+    headerText:SetJustifyH("LEFT")
+    
+    -- Store the header
+    self.bars[headerId] = {
+        frame = header,
+        isHeader = true
+    }
+    
+    return header
+end
+
 function THH:CreateProgressBar(id, name, color)
     if self.bars[id] then
         return self.bars[id]
@@ -394,12 +458,11 @@ function THH:CreateProgressBar(id, name, color)
     )
     
     -- Position the bar
-    local yOffset = -self.barCount * (self.db.ui.barHeight + self.db.ui.barSpacing)
+    local yOffset = self:CalculateNextYOffset()
     bar:SetPosition("TOPLEFT", self.barContainer, "TOPLEFT", 0, yOffset)
     bar:UpdateProgress(0, name or "Unknown", "")
     
     self.bars[id] = bar
-    self.barCount = self.barCount + 1
     
     return bar
 end
@@ -407,22 +470,24 @@ end
 function THH:RemoveProgressBar(id)
     if not self.bars[id] then return end
     
-    local bar = self.bars[id]
-    if bar.frame then
-        bar.frame:Hide()
-        bar.frame = nil
+    local barOrHeader = self.bars[id]
+    
+    -- Handle both progress bars and headers
+    if barOrHeader.isHeader then
+        if barOrHeader.frame then
+            barOrHeader.frame:Hide()
+            barOrHeader.frame = nil
+        end
+    else
+        if barOrHeader.frame then
+            barOrHeader.frame:Hide()
+            barOrHeader.frame = nil
+        end
     end
     
     self.bars[id] = nil
-    self.barCount = math.max(0, self.barCount - 1)
     
-    -- Reposition remaining bars
-    local index = 0
-    for _, remainingBar in pairs(self.bars) do
-        local yOffset = -index * (self.db.ui.barHeight + self.db.ui.barSpacing)
-        remainingBar:SetPosition("TOPLEFT", self.barContainer, "TOPLEFT", 0, yOffset)
-        index = index + 1
-    end
+    -- No need to reposition - bars are positioned dynamically when created
 end
 
 -- Commands
