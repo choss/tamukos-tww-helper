@@ -275,16 +275,16 @@ function THH:CreateMainFrame()
         edgeSize = 1,
         insets = {left = 0, right = 0, top = 0, bottom = 0}
     })
-    frame:SetBackdropColor(0, 0, 0, 0.5) -- Darker, more opaque background
+    frame:SetBackdropColor(0, 0, 0, 0) -- Fully transparent background
     frame:SetBackdropBorderColor(0, 0, 0, 0.8) -- Black border
     
-    -- Title with WeakAura-style font
-    local title = self:CreateStyledText(frame, "TWW Helper", 18, "TOPLEFT", frame, "TOPLEFT", 5, -5)
-    title:SetTextColor(1, 1, 1, 1)
+    -- Title with WeakAura-style font and bigger top margin
+    local title = self:CreateStyledText(frame, "TWW Helper", 18, "TOPLEFT", frame, "TOPLEFT", 5, -8)
+    title:SetTextColor(1, 1, 1, 1) -- White title text
     
-    -- Container for progress bars with proper padding
+    -- Container for progress bars with proper padding (adjusted for bigger title margin)
     local container = CreateFrame("Frame", nil, frame)
-    container:SetPoint("TOPLEFT", frame, "TOPLEFT", 5, -28)
+    container:SetPoint("TOPLEFT", frame, "TOPLEFT", 5, -32)
     container:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -5, 5)
     
     self.mainFrame = frame
