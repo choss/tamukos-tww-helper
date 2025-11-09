@@ -425,7 +425,7 @@ function THH:CreateModuleHeader(moduleName, displayName)
     headerText:SetFont(fontPath, 12, "OUTLINE") -- Slightly larger than bars
     headerText:SetPoint("LEFT", header, "LEFT", 0, 0)
     headerText:SetText(displayName or moduleName)
-    headerText:SetTextColor(1, 0.82, 0, 1) -- Gold color for headers
+    headerText:SetTextColor(1, 1, 1, 1) -- White color for headers
     headerText:SetJustifyH("LEFT")
     
     -- Store the header
