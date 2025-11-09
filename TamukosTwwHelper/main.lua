@@ -1,6 +1,33 @@
 local addonName, addon = ...
 local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
 
+--[[
+===============================================================================
+TAMUKO'S TWW HELPER - CORE FRAMEWORK
+===============================================================================
+Main addon framework providing module management, event system, and UI
+components for tracking The War Within content.
+
+Core Features:
+- Module registration and lifecycle management
+- Simple event system (replacing Ace3 dependencies)
+- Progress bar management with positioning
+- Timer system with repeating timers
+- Saved variables with per-character storage
+- Debug commands and testing utilities
+
+Modules Supported:
+- Timer Module: Beledar's Shadow, Theater Troupe events
+- Bountiful Delves Module: Zone-based delve tracking
+- Faction Progress Module: Reputation tracking (planned)
+- Great Vault Module: Weekly progress tracking (planned)
+
+Author: Tamuko
+Version: 1.0
+Interface: 11.0.5+ (TWW)
+===============================================================================
+--]]
+
 -- Create main addon table with simple event system
 TamukosTwwHelper = {
     events = {},
@@ -450,7 +477,7 @@ SlashCmdList["TAMUKOWWH"] = function(msg)
         THH:Print("  /twwh debug - Show debug info")
         THH:Print("  /twwh test - Test timer update")
         THH:Print("  /twwh delves - Debug delve status")
-        THH:Print("  /twwh waypoint - Clear all waypoints")
+        THH:Print("  /twwh waypoint - Clear waypoint")
     end
 end
 

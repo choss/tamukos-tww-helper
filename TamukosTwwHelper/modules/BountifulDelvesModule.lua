@@ -1,7 +1,24 @@
 local addonName, addon = ...
 local THH = TamukosTwwHelper
 
--- Bountiful Delves Module for tracking bountiful delves with zone integration and waypoint support
+--[[
+===============================================================================
+BOUNTIFUL DELVES MODULE
+===============================================================================
+Tracks bountiful delves across all TWW zones with waypoint support.
+
+Features:
+- Detects bountiful delves using C_AreaPoiInfo API
+- Zone-based filtering and color coding
+- Standard Blizzard waypoint integration
+- Auto-updates on zone changes and periodic intervals
+- Debug commands for troubleshooting
+
+Author: Tamuko
+Version: 1.0
+===============================================================================
+--]]
+
 local BountifulDelvesModule = {}
 
 -- Zone ID mapping (TWW zones)
@@ -223,7 +240,7 @@ function BountifulDelvesModule:UpdateDisplay(bountifulDelves)
             GameTooltip:SetText(delveInfo.data.name, 1, 1, 1)
             GameTooltip:AddLine(tooltip, nil, nil, nil, true)
             GameTooltip:AddLine(" ", 1, 1, 1)
-            GameTooltip:AddLine("Control + Left Click to set waypoint", 0.5, 0.5, 0.5)
+            GameTooltip:AddLine("Ctrl + Left Click to set waypoint", 0.5, 0.5, 0.5)
             GameTooltip:Show()
         end)
         
@@ -259,22 +276,7 @@ function BountifulDelvesModule:GetZoneName(mapID)
 end
 
 function BountifulDelvesModule:SetWaypoint(delveInfo)
-    -- Check if TomTom is available
-    if C_AddOns.IsAddOnLoaded("TomTom") then
-        local success, TomTom = pcall(function() return _G.TomTom end)
-        if success and TomTom and TomTom.AddWaypoint then
-            TomTom:AddWaypoint(delveInfo.zoneMapID, delveInfo.data.x / 100, delveInfo.data.y / 100, {
-                title = delveInfo.data.name,
-                persistent = false,
-                minimap = true,
-                world = true
-            })
-            THH:Print(string.format("TomTom waypoint set for %s", delveInfo.data.name))
-            return
-        end
-    end
-    
-    -- Use built-in waypoint system
+    -- Use built-in Blizzard waypoint system
     local mapInfo = C_Map.GetMapInfo(delveInfo.zoneMapID)
     if mapInfo then
         local waypoint = {
@@ -285,22 +287,16 @@ function BountifulDelvesModule:SetWaypoint(delveInfo)
             }
         }
         C_Map.SetUserWaypoint(waypoint)
-        THH:Print(string.format("Waypoint set for %s", delveInfo.data.name))
+        THH:Print(string.format("Waypoint set for %s at %.1f, %.1f", delveInfo.data.name, delveInfo.data.x, delveInfo.data.y))
+    else
+        THH:Print("Failed to set waypoint - invalid map information")
     end
 end
 
 function BountifulDelvesModule:ClearWaypoints()
-    -- Clear TomTom waypoints if available
-    if C_AddOns.IsAddOnLoaded("TomTom") then
-        local success, TomTom = pcall(function() return _G.TomTom end)
-        if success and TomTom and TomTom.waydb and TomTom.waydb.ResetProfile then
-            TomTom.waydb:ResetProfile()
-        end
-    end
-    
-    -- Clear built-in waypoint
+    -- Clear built-in Blizzard waypoint
     C_Map.ClearUserWaypoint()
-    THH:Print("All waypoints cleared")
+    THH:Print("Waypoint cleared")
 end
 
 function BountifulDelvesModule:GetStatus()

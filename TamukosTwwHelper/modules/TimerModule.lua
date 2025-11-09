@@ -1,7 +1,30 @@
 local addonName, addon = ...
 local THH = TamukosTwwHelper
 
--- Timer Module for tracking time-based events like Beledar's Shadow and Theater Troupe
+--[[
+===============================================================================
+TIMER MODULE - EVENT TIMERS
+===============================================================================
+Tracks time-based events like Beledar's Shadow and Theater Troupe with precise
+region-based calculations and alert notifications.
+
+Features:
+- Multi-region support (NA, EU, KR, TW, CN) with auto-detection
+- Quest completion tracking and hiding options
+- Sound alerts and visual notifications
+- Multi-language support (8 locales)
+- 1-second update intervals for smooth countdown
+- Manual timer offset adjustments
+
+Events Tracked:
+- Beledar's Shadow: 3-hour cycle, 30-min active period
+- Theater Troupe: 1-hour cycle, 10-min active period
+
+Author: Tamuko
+Version: 1.0
+===============================================================================
+--]]
+
 local TimerModule = {}
 
 -- Localization support

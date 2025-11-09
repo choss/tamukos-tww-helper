@@ -1,5 +1,32 @@
 local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
 
+--[[
+===============================================================================
+PROGRESS BAR COMPONENT
+===============================================================================
+Enhanced progress bar component supporting multiple bars, custom colors,
+text formatting, animations, and timer functionality.
+
+Features:
+- Multiple progress bars with unique IDs
+- Custom colors and text formatting  
+- Tooltip support with custom content
+- Glow effects for alerts and notifications
+- Transparent backgrounds with dark borders
+- Timer-specific progress calculations
+- LibSharedMedia integration with fallbacks
+- Smooth animations and visual effects
+
+Used by:
+- Timer Module: Countdown progress and active states
+- Bountiful Delves Module: Indicator-style bars (100%)
+- Future modules: Faction progress, vault tracking
+
+Author: Tamuko
+Version: 1.0
+===============================================================================
+--]]
+
 -- ProgressBar "class"
 ProgressBar = {}
 
