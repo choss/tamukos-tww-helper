@@ -132,7 +132,7 @@ local defaultSettings = {
         },
         barWidth = 200,
         barHeight = 10,
-        barSpacing = 4,
+        barSpacing = 2,  -- Tighter spacing like WeakAura
         font = "Expressway",
         fontSize = 11
     }
@@ -240,7 +240,7 @@ end
 function THH:CreateMainFrame()
     if self.mainFrame then return end
     
-    local frame = CreateFrame("Frame", "TamukosTwwHelperFrame", UIParent)
+    local frame = CreateFrame("Frame", "TamukosTwwHelperFrame", UIParent, "BackdropTemplate")
     frame:SetSize(220, 300)
     frame:SetMovable(true)
     frame:EnableMouse(true)
@@ -262,24 +262,26 @@ function THH:CreateMainFrame()
     local ui = self.db.ui.mainFrame
     frame:SetPoint(ui.point or "CENTER", UIParent, ui.point or "CENTER", ui.x or 0, ui.y or 0)
     
-    -- Background
-    local bg = frame:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(0, 0, 0, 0.3) -- Dark semi-transparent background
+    -- Backdrop with proper styling
+    frame:SetBackdrop({
+        bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
+        edgeFile = "Interface\\Buttons\\WHITE8X8",
+        tile = false,
+        tileSize = 0,
+        edgeSize = 1,
+        insets = {left = 0, right = 0, top = 0, bottom = 0}
+    })
+    frame:SetBackdropColor(0, 0, 0, 0.5) -- Darker, more opaque background
+    frame:SetBackdropBorderColor(0, 0, 0, 0.8) -- Black border
     
-    -- Border
-    local border = frame:CreateTexture(nil, "BORDER")
-    border:SetPoint("TOPLEFT", -1, 1)
-    border:SetPoint("BOTTOMRIGHT", 1, -1)
-    border:SetColorTexture(0.2, 0.2, 0.2, 0.8) -- Dark border instead of white
+    -- Title with WeakAura-style font
+    local title = self:CreateStyledText(frame, "TWW Helper", 18, "TOPLEFT", frame, "TOPLEFT", 5, -5)
+    title:SetTextColor(1, 1, 1, 1)
     
-    -- Title
-    self:CreateStyledText(frame, "TWW Helper", 14, "TOPLEFT", frame, "TOPLEFT", 8, -8)
-    
-    -- Container for progress bars
+    -- Container for progress bars with proper padding
     local container = CreateFrame("Frame", nil, frame)
-    container:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -30)
-    container:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -8, 8)
+    container:SetPoint("TOPLEFT", frame, "TOPLEFT", 5, -28)
+    container:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -5, 5)
     
     self.mainFrame = frame
     self.barContainer = container
@@ -295,11 +297,11 @@ end
 function THH:CreateStyledText(parent, text, fontSize, ...)
     local fontPath = "Fonts\\FRIZQT__.TTF" -- Default WoW font
     if LSM then
-        fontPath = LSM:Fetch("font", self.db.ui.font, true) or fontPath
+        fontPath = LSM:Fetch("font", "Expressway", true) or fontPath
     end
     
     local textFrame = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    textFrame:SetFont(fontPath, fontSize or self.db.ui.fontSize, "OUTLINE")
+    textFrame:SetFont(fontPath, fontSize or 11, "OUTLINE")
     textFrame:SetText(text)
     
     if ... then
@@ -381,8 +383,14 @@ function THH:CreateProgressBar(id, name, color)
         self.db.ui.barWidth,
         self.db.ui.barHeight,
         color or {r = 0.3, g = 0.7, b = 0.9, a = 0.8},
-        {r = 0.33, g = 0.33, b = 0.33, a = 0.8},
-        nil, nil
+        {r = 0.2, g = 0.2, b = 0.2, a = 0.8},  -- Darker unfilled color
+        nil, nil,
+        {
+            borderSize = 1,
+            borderColor = {r = 0, g = 0, b = 0, a = 0.8},  -- Black border like WeakAura
+            font = self.db.ui.font,
+            fontSize = self.db.ui.fontSize
+        }
     )
     
     -- Position the bar
