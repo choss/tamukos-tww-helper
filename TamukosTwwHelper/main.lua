@@ -1,45 +1,450 @@
-local _, L = ...;
-local LSM = LibStub("LibSharedMedia-3.0")
+local addonName, addon = ...
+local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
 
-THP = {};
+-- Create main addon table with simple event system
+TamukosTwwHelper = {
+    events = {},
+    timers = {},
+    db = {},
+    modules = {},
+    activeModules = {},
+    bars = {},
+    barCount = 0
+}
+local THH = TamukosTwwHelper
 
+-- Simple event system
+function THH:RegisterEvent(event, callback)
+    if not self.events[event] then
+        self.events[event] = {}
+        self.frame:RegisterEvent(event)
+    end
+    if callback then
+        table.insert(self.events[event], callback)
+    end
+end
 
-local function CreateStyledText(parent, text, fontSize)
-    local fontPath = LSM:Fetch("font", "Expressway") -- Use an LSM font
+function THH:UnregisterEvent(event)
+    if self.events[event] then
+        self.frame:UnregisterEvent(event)
+        self.events[event] = nil
+    end
+end
+
+-- Simple timer system  
+function THH:ScheduleRepeatingTimer(callback, interval)
+    local timer = {
+        callback = callback,
+        interval = interval,
+        lastRun = GetTime()
+    }
+    table.insert(self.timers, timer)
+    return timer
+end
+
+function THH:CancelTimer(timer)
+    for i, t in ipairs(self.timers) do
+        if t == timer then
+            table.remove(self.timers, i)
+            break
+        end
+    end
+end
+
+-- Print function
+function THH:Print(msg)
+    print("|cFF00BFFF[TWW Helper]|r " .. msg)
+end
+
+-- Addon constants
+local ADDON_VERSION = C_AddOns.GetAddOnMetadata(addonName, "Version") or "Development"
+local API_VERSION = GetBuildInfo()
+
+-- Default settings
+local defaultSettings = {
+    modules = {
+        activities = {
+            enabled = true,
+            hideCompleted = false,
+            beledarShadow = true,
+            theaterTroupe = true,
+            eventAlerts = {
+                beledarShadow = false,
+                theaterTroupe = false
+            },
+            timerOffset = {
+                beledarShadow = 0,
+                theaterTroupe = 0
+            }
+        },
+        delves = {
+            enabled = true
+        },
+        factions = {
+            enabled = true,
+            usePercentage = true,
+            sortByType = true
+        },
+        vault = {
+            enabled = true,
+            showIcons = false,
+            mythicPlus = true,
+            delves = true,
+            raid = true
+        }
+    },
+    ui = {
+        mainFrame = {
+            point = "CENTER",
+            x = 0,
+            y = 0,
+            shown = true
+        },
+        barWidth = 200,
+        barHeight = 10,
+        barSpacing = 4,
+        font = "Expressway",
+        fontSize = 11
+    }
+}
+
+-- Module system
+THH.modules = {}
+THH.activeModules = {}
+
+-- Initialization
+function THH:Initialize()
+    -- Create event frame
+    self.frame = CreateFrame("Frame", "TamukosTwwHelperEventFrame")
+    self.frame:SetScript("OnEvent", function(frame, event, ...)
+        self:OnEvent(event, ...)
+    end)
+    
+    -- Initialize saved variables
+    TamukosHelperSV = TamukosHelperSV or {}
+    
+    -- Merge default settings with saved variables
+    for key, value in pairs(defaultSettings) do
+        if TamukosHelperSV[key] == nil then
+            TamukosHelperSV[key] = value
+        end
+        self.db[key] = TamukosHelperSV[key]
+    end
+    
+    self:Print("Tamuko's TWW Helper v" .. ADDON_VERSION .. " loaded for WoW " .. API_VERSION)
+end
+
+function THH:OnEvent(event, ...)
+    -- Handle events
+    if event == "ADDON_LOADED" then
+        local loadedAddonName = ...
+        if loadedAddonName == addonName then
+            self:OnAddonLoaded()
+        end
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        self:OnPlayerEnteringWorld()
+    elseif event == "QUEST_COMPLETE" then
+        self:OnQuestComplete(event, ...)
+    elseif event == "QUEST_LOG_UPDATE" then
+        self:OnQuestLogUpdate()
+    end
+    
+    -- Call registered callbacks
+    if self.events[event] then
+        for _, callback in ipairs(self.events[event]) do
+            callback(event, ...)
+        end
+    end
+end
+
+function THH:OnAddonLoaded()
+    self:UnregisterEvent("ADDON_LOADED")
+    
+    -- Create main UI frame
+    self:CreateMainFrame()
+    
+    -- Initialize modules
+    self:InitializeModules()
+end
+
+function THH:OnPlayerEnteringWorld()
+    -- Update all active modules
+    for name, module in pairs(self.activeModules) do
+        if type(module.Update) == "function" then
+            module:Update()
+        end
+    end
+end
+
+function THH:OnQuestComplete(event, questID)
+    -- Notify modules about quest completion
+    for name, module in pairs(self.activeModules) do
+        if type(module.OnQuestComplete) == "function" then
+            module:OnQuestComplete(event, questID)
+        end
+    end
+end
+
+function THH:OnQuestLogUpdate()
+    -- Notify modules about quest log updates
+    for name, module in pairs(self.activeModules) do
+        if type(module.OnQuestUpdate) == "function" then
+            module:OnQuestUpdate()
+        end
+    end
+end
+
+-- Timer update function
+function THH:UpdateTimers()
+    local currentTime = GetTime()
+    for i = #self.timers, 1, -1 do
+        local timer = self.timers[i]
+        if currentTime - timer.lastRun >= timer.interval then
+            timer.callback()
+            timer.lastRun = currentTime
+        end
+    end
+end
+
+-- Main UI Frame
+function THH:CreateMainFrame()
+    if self.mainFrame then return end
+    
+    local frame = CreateFrame("Frame", "TamukosTwwHelperFrame", UIParent)
+    frame:SetSize(220, 300)
+    frame:SetMovable(true)
+    frame:EnableMouse(true)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", frame.StartMoving)
+    frame:SetScript("OnDragStop", function()
+        frame:StopMovingOrSizing()
+        -- Save position
+        local point, _, relativePoint, x, y = frame:GetPoint()
+        self.db.ui.mainFrame.point = point
+        self.db.ui.mainFrame.x = x
+        self.db.ui.mainFrame.y = y
+        TamukosHelperSV.ui = self.db.ui
+    end)
+    frame:SetFrameStrata("MEDIUM")
+    frame:SetFrameLevel(1)
+    
+    -- Set position from saved variables
+    local ui = self.db.ui.mainFrame
+    frame:SetPoint(ui.point or "CENTER", UIParent, ui.point or "CENTER", ui.x or 0, ui.y or 0)
+    
+    -- Background
+    local bg = frame:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetColorTexture(0, 0, 0, 0.7)
+    
+    -- Border
+    local border = frame:CreateTexture(nil, "BORDER")
+    border:SetPoint("TOPLEFT", -1, 1)
+    border:SetPoint("BOTTOMRIGHT", 1, -1)
+    border:SetColorTexture(0.8, 0.8, 0.8, 0.8)
+    
+    -- Title
+    self:CreateStyledText(frame, "TWW Helper", 14, "TOPLEFT", frame, "TOPLEFT", 8, -8)
+    
+    -- Container for progress bars
+    local container = CreateFrame("Frame", nil, frame)
+    container:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -30)
+    container:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -8, 8)
+    
+    self.mainFrame = frame
+    self.barContainer = container
+    self.bars = {}
+    self.barCount = 0
+    
+    if not self.db.ui.mainFrame.shown then
+        frame:Hide()
+    end
+end
+
+-- Utility function for styled text
+function THH:CreateStyledText(parent, text, fontSize, ...)
+    local fontPath = "Fonts\\FRIZQT__.TTF" -- Default WoW font
+    if LSM then
+        fontPath = LSM:Fetch("font", self.db.ui.font, true) or fontPath
+    end
+    
     local textFrame = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    textFrame:SetFont(fontPath, fontSize, "OUTLINE")
+    textFrame:SetFont(fontPath, fontSize or self.db.ui.fontSize, "OUTLINE")
     textFrame:SetText(text)
+    
+    if ... then
+        textFrame:SetPoint(...)
+    end
+    
     return textFrame
 end
 
-local mainFrame = CreateFrame("Frame", "TamukoHelper", UIParent)
-mainFrame:SetSize(200, 200)
-mainFrame:SetPoint("CENTER")
-mainFrame:SetMovable(true)
-mainFrame:EnableMouse(true)
-mainFrame:RegisterForDrag("LeftButton")
-mainFrame:SetScript("OnDragStart", mainFrame.StartMoving)
-mainFrame:SetScript("OnDragStop", mainFrame.StopMovingOrSizing)
+-- Module management
+function THH:RegisterModule(name, moduleTable)
+    if self.modules[name] then
+        self:Print("Warning: Module '" .. name .. "' already registered")
+        return
+    end
+    
+    self.modules[name] = moduleTable
+    moduleTable.name = name
+    moduleTable.addon = self
+    
+    -- Set up module with default methods if not provided
+    if not moduleTable.Initialize then
+        moduleTable.Initialize = function() end
+    end
+    if not moduleTable.Update then
+        moduleTable.Update = function() end
+    end
+    if not moduleTable.Enable then
+        moduleTable.Enable = function() end
+    end
+    if not moduleTable.Disable then
+        moduleTable.Disable = function() end
+    end
+end
 
-local titleText = CreateStyledText(mainFrame, "Tamuko's Helper", 18)
-titleText:SetPoint("TOPLEFT", mainFrame, "TOPLEFT", 0, 0)
+function THH:InitializeModules()
+    for name, module in pairs(self.modules) do
+        if self.db.modules[name] and self.db.modules[name].enabled then
+            self:EnableModule(name)
+        end
+    end
+end
 
+function THH:EnableModule(name)
+    local module = self.modules[name]
+    if not module then return end
+    
+    if self.activeModules[name] then return end
+    
+    if type(module.Initialize) == "function" then
+        module:Initialize()
+    end
+    if type(module.Enable) == "function" then
+        module:Enable()
+    end
+    self.activeModules[name] = module
+    self:Print("Enabled module: " .. name)
+end
 
-local border = mainFrame:CreateTexture(nil, "BORDER")
-border:SetPoint("TOPLEFT", -5, 5)
-border:SetPoint("BOTTOMRIGHT", 5, -5)
-border:SetColorTexture(1, 1, 1, 0.2) -- Semi-transparent white border
+function THH:DisableModule(name)
+    local module = self.activeModules[name]
+    if not module then return end
+    
+    if type(module.Disable) == "function" then
+        module:Disable()
+    end
+    self.activeModules[name] = nil
+    self:Print("Disabled module: " .. name)
+end
 
--- Create a progress bar with an icon
-local myProgressBar = ProgressBar:Create(
-    mainFrame, 200, 8,
-    { r = 0, g = 1, b = 0, a = 1 }, -- Filled color (green)
-    { r = 0.33, g = 0.33, b = 0.33, a = 1 }, -- Unfilled color (black)
-    nil,
-    nil
-)
+-- Bar management for modules
+function THH:CreateProgressBar(id, name, color)
+    if self.bars[id] then
+        return self.bars[id]
+    end
+    
+    local bar = ProgressBar:Create(
+        self.barContainer,
+        self.db.ui.barWidth,
+        self.db.ui.barHeight,
+        color or {r = 0.3, g = 0.7, b = 0.9, a = 0.8},
+        {r = 0.33, g = 0.33, b = 0.33, a = 0.8},
+        nil, nil
+    )
+    
+    -- Position the bar
+    local yOffset = -self.barCount * (self.db.ui.barHeight + self.db.ui.barSpacing)
+    bar:SetPosition("TOPLEFT", self.barContainer, "TOPLEFT", 0, yOffset)
+    bar:UpdateProgress(0, name or "Unknown", "")
+    
+    self.bars[id] = bar
+    self.barCount = self.barCount + 1
+    
+    return bar
+end
 
--- Position and update the progress bar
-myProgressBar:SetPosition("TOPLEFT", titleText, "BOTTOMLEFT", 0, -4)
-myProgressBar:UpdateProgress(70, "My Time", "55m")
-myProgressBar:SetShown(true)
+function THH:RemoveProgressBar(id)
+    if not self.bars[id] then return end
+    
+    local bar = self.bars[id]
+    if bar.frame then
+        bar.frame:Hide()
+        bar.frame = nil
+    end
+    
+    self.bars[id] = nil
+    self.barCount = math.max(0, self.barCount - 1)
+    
+    -- Reposition remaining bars
+    local index = 0
+    for _, remainingBar in pairs(self.bars) do
+        local yOffset = -index * (self.db.ui.barHeight + self.db.ui.barSpacing)
+        remainingBar:SetPosition("TOPLEFT", self.barContainer, "TOPLEFT", 0, yOffset)
+        index = index + 1
+    end
+end
+
+-- Commands
+SLASH_TAMUKOWWH1 = "/twwh"
+SLASH_TAMUKOWWH2 = "/tamukoshelper"
+SlashCmdList["TAMUKOWWH"] = function(msg)
+    local cmd = string.lower(msg or "")
+    
+    if cmd == "toggle" then
+        if THH.mainFrame:IsShown() then
+            THH.mainFrame:Hide()
+            THH.db.ui.mainFrame.shown = false
+        else
+            THH.mainFrame:Show()
+            THH.db.ui.mainFrame.shown = true
+        end
+        TamukosHelperSV.ui = THH.db.ui
+    elseif cmd == "reset" then
+        THH.mainFrame:ClearAllPoints()
+        THH.mainFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+        THH.db.ui.mainFrame.point = "CENTER"
+        THH.db.ui.mainFrame.x = 0
+        THH.db.ui.mainFrame.y = 0
+        TamukosHelperSV.ui = THH.db.ui
+        THH:Print("Frame position reset to center")
+    elseif cmd == "debug" then
+        THH:Print("=== DEBUG INFO ===")
+        local activeCount = 0
+        for _ in pairs(THH.activeModules) do activeCount = activeCount + 1 end
+        THH:Print("Active modules: " .. activeCount)
+        THH:Print("Activities enabled: " .. (THH.db.modules.activities.enabled and "Yes" or "No"))
+        THH:Print("Server time: " .. GetServerTime())
+        THH:Print("Active bars: " .. THH.barCount)
+        for name, module in pairs(THH.activeModules) do
+            THH:Print("  - " .. name .. " module loaded")
+        end
+    elseif cmd == "test" then
+        THH:Print("Testing timer calculations...")
+        -- Force update the activities module
+        if THH.activeModules.activities then
+            THH.activeModules.activities:Update()
+            THH:Print("Activities module updated")
+        else
+            THH:Print("Activities module not found!")
+        end
+    else
+        THH:Print("Commands:")
+        THH:Print("  /twwh toggle - Hide/show frame")
+        THH:Print("  /twwh reset - Reset position")
+        THH:Print("  /twwh debug - Show debug info")
+        THH:Print("  /twwh test - Test timer update")
+    end
+end
+
+-- Create update frame for timers
+local updateFrame = CreateFrame("Frame")
+updateFrame:SetScript("OnUpdate", function()
+    THH:UpdateTimers()
+end)
+
+-- Initialize addon when loaded
+THH:Initialize()
+THH:RegisterEvent("ADDON_LOADED")

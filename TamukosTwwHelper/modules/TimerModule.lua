@@ -1,0 +1,317 @@
+local addonName, addon = ...
+local THH = TamukosTwwHelper
+
+-- Timer Module for tracking time-based events like Beledar's Shadow and Theater Troupe
+local TimerModule = {}
+
+-- Localization support
+local L = {
+    ["enUS"] = {
+        ["Beledar's Shadow"] = "Beledar's Shadow",
+        ["Theater Troupe"] = "Theater Troupe",
+        ["Activities"] = "Activities"
+    },
+    ["zhCN"] = {
+        ["Beledar's Shadow"] = "贝雷达尔之影",
+        ["Theater Troupe"] = "剧场巡演",
+        ["Activities"] = "活动"
+    },
+    ["zhTW"] = {
+        ["Beledar's Shadow"] = "巴雷達爾之影", 
+        ["Theater Troupe"] = "劇團開演",
+        ["Activities"] = "活動"
+    },
+    ["frFR"] = {
+        ["Beledar's Shadow"] = "Ombre de Beledar",
+        ["Theater Troupe"] = "Troupe de Théâtre",
+        ["Activities"] = "Activités"
+    },
+    ["deDE"] = {
+        ["Beledar's Shadow"] = "Beledars Schatten",
+        ["Theater Troupe"] = "Die Theatertruppe",
+        ["Activities"] = "Aktivitäten"
+    },
+    ["koKR"] = {
+        ["Beledar's Shadow"] = "벨레다르의 그림자",
+        ["Theater Troupe"] = "극단",
+        ["Activities"] = "활동"
+    },
+    ["ruRU"] = {
+        ["Beledar's Shadow"] = "Тень Беледара",
+        ["Theater Troupe"] = "Театральная труппа",
+        ["Activities"] = "Деятельности"
+    }
+}
+
+-- Get localized text
+local function GetLocalizedText(key)
+    local locale = GetLocale()
+    return (L[locale] and L[locale][key]) or L["enUS"][key] or key
+end
+
+-- Event database with timing information
+local eventDatabase = {
+    ["beledarShadow"] = {
+        name = GetLocalizedText("Beledar's Shadow"),
+        questID = {81763}, -- Quest that tracks completion
+        questRequired = 1,
+        color = {r = 148/255, g = 130/255, b = 201/255, a = 0.8},
+        interval = 10800, -- 3 hours
+        duration = 1800,  -- 30 minutes active
+        alertTime = 900,  -- 15 minutes before start
+        -- Region-specific epoch times (server time when event starts)
+        epoch = {
+            [1] = 1725735600, -- North America  
+            [2] = 1725753600, -- Korea
+            [3] = 1725728400, -- Europe
+            [4] = 1725750000, -- Taiwan
+            [5] = 1725753600  -- China
+        }
+    },
+    ["theaterTroupe"] = {
+        name = GetLocalizedText("Theater Troupe"),
+        questID = {83240},
+        questRequired = 1,
+        color = {r = 11/255, g = 182/255, b = 205/255, a = 0.8},
+        interval = 3600,  -- 1 hour
+        duration = 600,   -- 10 minutes active
+        alertTime = 300,  -- 5 minutes before start
+        epoch = {
+            [1] = 1698494405, -- North America
+            [2] = 1698447605, -- Korea  
+            [3] = 1698483605, -- Europe
+            [4] = 1698483605, -- Taiwan
+            [5] = 1698480005  -- China
+        }
+    }
+}
+
+function TimerModule:Initialize()
+    self.updateTimer = nil
+    self.activeBars = {}
+    self.alertSounds = {}
+    
+    -- No explicit event registration needed - main addon handles them
+end
+
+function TimerModule:Enable()
+    self:Update()
+    -- Start update timer (update every 5 seconds)
+    self.updateTimer = THH:ScheduleRepeatingTimer(function() self:Update() end, 5)
+end
+
+function TimerModule:Disable()
+    if self.updateTimer then
+        THH:CancelTimer(self.updateTimer)
+        self.updateTimer = nil
+    end
+    
+    -- Hide all bars
+    for eventKey, barInfo in pairs(self.activeBars) do
+        if barInfo.bar then
+            THH:RemoveProgressBar("timer_" .. eventKey)
+        end
+    end
+    self.activeBars = {}
+end
+
+function TimerModule:Update()
+    if not THH.db.modules.activities.enabled then
+        THH:Print("[Timer] Activities module disabled")
+        return
+    end
+    
+    local currentTime = GetServerTime()
+    local currentRegion = self:GetCurrentRegion()
+    
+    THH:Print("[Timer] Update - Time: " .. currentTime .. ", Region: " .. currentRegion)
+    
+    for eventKey, eventData in pairs(eventDatabase) do
+        if THH.db.modules.activities[eventKey] then
+            THH:Print("[Timer] Processing " .. eventKey)
+            self:UpdateEventTimer(eventKey, eventData, currentTime, currentRegion)
+        else
+            THH:Print("[Timer] " .. eventKey .. " disabled in config")
+            -- Remove bar if event is disabled
+            if self.activeBars[eventKey] then
+                THH:RemoveProgressBar("timer_" .. eventKey)
+                self.activeBars[eventKey] = nil
+            end
+        end
+    end
+    
+    local activeCount = 0
+    for _ in pairs(self.activeBars) do activeCount = activeCount + 1 end
+    THH:Print("[Timer] Update complete. Active bars: " .. activeCount)
+end
+
+function TimerModule:UpdateEventTimer(eventKey, eventData, currentTime, region)
+    -- Check if quest is completed and we should hide completed events
+    if THH.db.modules.activities.hideCompleted then
+        local isComplete = self:IsEventCompleted(eventData)
+        if isComplete then
+            if self.activeBars[eventKey] then
+                THH:RemoveProgressBar("timer_" .. eventKey)
+                self.activeBars[eventKey] = nil
+            end
+            return
+        end
+    end
+    
+    -- Calculate timing with offset
+    local offset = (THH.db.modules.activities.timerOffset[eventKey] or 0) * 60
+    local adjustedTime = currentTime + offset
+    local epochTime = eventData.epoch[region]
+    
+    if not epochTime then
+        return -- No epoch time for this region
+    end
+    
+    -- Calculate when next event occurs
+    local timeSinceEpoch = adjustedTime - epochTime
+    local nextEventIn = eventData.interval - (timeSinceEpoch % eventData.interval)
+    local isActive = nextEventIn > (eventData.interval - eventData.duration)
+    local timeRemaining
+    
+    if isActive then
+        -- Event is currently active
+        timeRemaining = nextEventIn
+    else
+        -- Event is not active, show countdown to next
+        timeRemaining = nextEventIn
+    end
+    
+    -- Create or update progress bar
+    local barId = "timer_" .. eventKey
+    local bar = self.activeBars[eventKey] and self.activeBars[eventKey].bar
+    
+    if not bar then
+        bar = THH:CreateProgressBar(barId, eventData.name, eventData.color)
+        self.activeBars[eventKey] = {
+            bar = bar,
+            lastAlertTime = 0
+        }
+    end
+    
+    -- Calculate progress percentage
+    local progress = 0
+    if isActive then
+        -- Show progress during active period
+        local activeTime = eventData.duration - timeRemaining
+        progress = (activeTime / eventData.duration) * 100
+    else
+        -- Show countdown progress
+        progress = ((eventData.interval - eventData.duration - timeRemaining) / (eventData.interval - eventData.duration)) * 100
+    end
+    
+    -- Format time display
+    local timeText = self:FormatTime(timeRemaining)
+    local statusText = isActive and "|cFF00FF00Active|r" or timeText
+    
+    -- Update the bar
+    bar:UpdateProgress(progress, eventData.name, statusText, eventData.color)
+    
+    -- Handle alerts
+    if THH.db.modules.activities.eventAlerts[eventKey] and not isActive then
+        self:CheckAlert(eventKey, timeRemaining, eventData.alertTime)
+    end
+    
+    -- Set glow effect if approaching start time
+    local shouldGlow = THH.db.modules.activities.eventAlerts[eventKey] and 
+                      not isActive and 
+                      timeRemaining <= eventData.alertTime
+    bar:SetGlow(shouldGlow)
+end
+
+function TimerModule:IsEventCompleted(eventData)
+    local completedCount = 0
+    for _, questID in ipairs(eventData.questID) do
+        if questID ~= 0 and C_QuestLog.IsQuestFlaggedCompleted(questID) then
+            completedCount = completedCount + 1
+        end
+    end
+    return completedCount >= eventData.questRequired
+end
+
+function TimerModule:GetCurrentRegion()
+    if THH.db.modules.activities.regionForce and THH.db.modules.activities.regionForce.enable then
+        return THH.db.modules.activities.regionForce.region
+    end
+    
+    -- Determine region based on server
+    local realmName = GetRealmName()
+    local locale = GetLocale()
+    
+    -- North America (1)
+    if locale == "enUS" then
+        return 1
+    -- Korea (2)  
+    elseif locale == "koKR" then
+        return 2
+    -- Europe (3)
+    elseif locale == "enGB" or locale == "deDE" or locale == "frFR" or 
+           locale == "esES" or locale == "ruRU" or locale == "ptBR" then
+        return 3
+    -- Taiwan (4)
+    elseif locale == "zhTW" then
+        return 4
+    -- China (5)
+    elseif locale == "zhCN" then
+        return 5
+    end
+    
+    -- Default to North America
+    return 1
+end
+
+function TimerModule:CheckAlert(eventKey, timeRemaining, alertTime)
+    if timeRemaining <= alertTime then
+        local barInfo = self.activeBars[eventKey]
+        local currentTime = GetTime()
+        
+        -- Only alert once per alert period (don't spam)
+        if not barInfo.lastAlertTime or (currentTime - barInfo.lastAlertTime) > 60 then
+            self:PlayAlertSound()
+            barInfo.lastAlertTime = currentTime
+            
+            local eventData = eventDatabase[eventKey]
+            THH:Print(string.format("%s starts in %s!", eventData.name, self:FormatTime(timeRemaining)))
+        end
+    end
+end
+
+function TimerModule:PlayAlertSound()
+    -- Play warning sound (same as WeakAura)
+    PlaySoundFile("Interface\\Addons\\Details\\sounds\\Details Warning 100.ogg", "Master")
+end
+
+function TimerModule:FormatTime(seconds)
+    if not seconds or seconds <= 0 then
+        return "0s"
+    end
+    
+    local hours = math.floor(seconds / 3600)
+    local minutes = math.floor((seconds % 3600) / 60)
+    local secs = math.floor(seconds % 60)
+    
+    if hours > 0 then
+        return string.format("%dh %dm", hours, minutes)
+    elseif minutes > 0 then
+        return string.format("%dm %ds", minutes, secs)
+    else
+        return string.format("%ds", secs)
+    end
+end
+
+function TimerModule:OnQuestComplete(event, questID)
+    -- Refresh when quests complete to update completion status
+    self:Update()
+end
+
+function TimerModule:OnQuestUpdate()
+    -- Refresh when quest log updates
+    self:Update()
+end
+
+-- Register the module with the main addon
+THH:RegisterModule("activities", TimerModule)

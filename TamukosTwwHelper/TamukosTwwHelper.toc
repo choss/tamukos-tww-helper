@@ -1,5 +1,5 @@
 ## Interface: 110100
-## Title: Tamukos TWW Helper
+## Title: Tamuko's TWW Helper
 ## Version: @project-version@
 ## Author: Tamuko
 ## SavedVariablesPerCharacter: TamukosHelperSV
@@ -8,6 +8,10 @@
 # External code + initialization
 embeds.xml
 
+# Core files
 progressbar.lua
 main.lua
+
+# Modules
+modules\TimerModule.lua
 
