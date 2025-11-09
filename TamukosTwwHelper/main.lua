@@ -1,10 +1,28 @@
-local addonName, addon = ...
+local addonName, THH = ...
 local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
 
 --[[
 ===============================================================================
 TAMUKO'S TWW HELPER - CORE FRAMEWORK
-===============================================================================
+===============================================================================    frame:SetBackdrop({
+        bgFile = THH.Config.borders.backdrop.bgFile,
+        edgeFile = THH.Config.borders.backdrop.edgeFile,
+        tile = THH.Config.borders.backdrop.tile,
+        tileSize = 0,
+        edgeSize = 1,
+        insets = {left = 0, right = 0, top = 0, bottom = 0}
+    })
+    frame:SetBackdropColor(THH.Config:GetColor("background", "frame")) -- Fully transparent background
+    frame:SetBackdropBorderColor(0, 0, 0, 0.8) -- Black border
+    
+    -- Title with WeakAura-style font and bigger top margin
+    local title = self:CreateStyledText(frame, "TWW Helper", 18, "TOPLEFT", frame, "TOPLEFT", 5, THH.Config.spacing.frame.titleMargin)
+    title:SetTextColor(THH.Config:GetColor("text", "white")) -- White title text
+    
+    -- Container for progress bars with proper padding (adjusted for bigger title margin)
+    local container = CreateFrame("Frame", nil, frame)
+    container:SetPoint("TOPLEFT", frame, "TOPLEFT", 5, THH.Config.spacing.container.topMargin)
+    container:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -5, 5)=============
 Main addon framework providing module management, event system, and UI
 components for tracking The War Within content.
 
@@ -33,16 +51,21 @@ Interface: 11.0.5+ (TWW)
 --]]
 
 -- Create main addon table with simple event system
-TamukosTwwHelper = {
-    events = {},
-    timers = {},
-    db = {},
-    modules = {},
-    activeModules = {},
-    bars = {},
-    barCount = 0
-}
-local THH = TamukosTwwHelper
+local THH = select(2, ...)
+if not THH then
+    THH = {}
+end
+
+-- Make it globally accessible
+TamukosTwwHelper = THH
+
+THH.events = THH.events or {}
+THH.timers = THH.timers or {}
+THH.db = THH.db or {}
+THH.modules = THH.modules or {}
+THH.activeModules = THH.activeModules or {}
+THH.bars = THH.bars or {}
+THH.barCount = THH.barCount or 0
 
 -- Simple event system
 function THH:RegisterEvent(event, callback)
@@ -133,12 +156,8 @@ local defaultSettings = {
             x = 0,
             y = 0,
             shown = true
-        },
-        barWidth = 200,
-        barHeight = 10,
-        barSpacing = 2,  -- Tighter spacing like WeakAura
-        font = "Expressway",
-        fontSize = 11
+        }
+        -- Visual settings (fonts, colors, borders, spacings) are now in config.lua
     }
 }
 
@@ -299,13 +318,14 @@ end
 
 -- Utility function for styled text
 function THH:CreateStyledText(parent, text, fontSize, ...)
+    local fontName, defaultSize = THH.Config:GetFont("normal")
     local fontPath = "Fonts\\FRIZQT__.TTF" -- Default WoW font
     if LSM then
-        fontPath = LSM:Fetch("font", "Expressway", true) or fontPath
+        fontPath = LSM:Fetch("font", fontName, true) or fontPath
     end
     
     local textFrame = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    textFrame:SetFont(fontPath, fontSize or 11, "OUTLINE")
+    textFrame:SetFont(fontPath, fontSize or defaultSize, "OUTLINE")
     textFrame:SetText(text)
     
     if ... then
@@ -390,9 +410,9 @@ function THH:CalculateNextYOffset()
     -- Calculate total offset
     for _, entry in ipairs(sortedBars) do
         if entry.item.isHeader then
-            totalOffset = totalOffset + 14 + self.db.ui.barSpacing
+            totalOffset = totalOffset + THH.Config.spacing.modules.headerHeight + THH.Config.spacing.bars.spacing
         else
-            totalOffset = totalOffset + self.db.ui.barHeight + self.db.ui.barSpacing
+            totalOffset = totalOffset + THH.Config.spacing.bars.height + THH.Config.spacing.bars.spacing
         end
     end
     
@@ -409,23 +429,24 @@ function THH:CreateModuleHeader(moduleName, displayName)
     
     -- Create a frame for the header
     local header = CreateFrame("Frame", nil, self.barContainer)
-    header:SetSize(self.db.ui.barWidth, 14) -- Slightly taller for header
+    header:SetSize(THH.Config.spacing.bars.width, THH.Config.spacing.modules.headerHeight)
     
     -- Position the header
     local yOffset = self:CalculateNextYOffset()
     header:SetPoint("TOPLEFT", self.barContainer, "TOPLEFT", 0, yOffset)
     
     -- Header text
+    local fontName, fontSize = THH.Config:GetFont("moduleHeader")
     local fontPath = "Fonts\\FRIZQT__.TTF"
     if LSM then
-        fontPath = LSM:Fetch("font", "Expressway", true) or fontPath
+        fontPath = LSM:Fetch("font", fontName, true) or fontPath
     end
     
     local headerText = header:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    headerText:SetFont(fontPath, 12, "OUTLINE") -- Slightly larger than bars
+    headerText:SetFont(fontPath, fontSize, "OUTLINE")
     headerText:SetPoint("LEFT", header, "LEFT", 0, 0)
     headerText:SetText(displayName or moduleName)
-    headerText:SetTextColor(1, 1, 1, 1) -- White color for headers
+    headerText:SetTextColor(THH.Config:GetColor("text", "white"))
     headerText:SetJustifyH("LEFT")
     
     -- Store the header
@@ -442,18 +463,20 @@ function THH:CreateProgressBar(id, name, color)
         return self.bars[id]
     end
     
+    local fontName, fontSize = THH.Config:GetFont("normal")
+    
     local bar = ProgressBar:Create(
         self.barContainer,
-        self.db.ui.barWidth,
-        self.db.ui.barHeight,
+        THH.Config.spacing.bars.width,
+        THH.Config.spacing.bars.height,
         color or {r = 0.3, g = 0.7, b = 0.9, a = 0.8},
         {r = 0.2, g = 0.2, b = 0.2, a = 0.8},  -- Darker unfilled color
         nil, nil,
         {
             borderSize = 1,
             borderColor = {r = 0, g = 0, b = 0, a = 0.8},  -- Black border like WeakAura
-            font = self.db.ui.font,
-            fontSize = self.db.ui.fontSize
+            font = fontName,
+            fontSize = fontSize
         }
     )
     
