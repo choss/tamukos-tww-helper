@@ -1,0 +1,275 @@
+local addonName, THH = ...
+
+--[[
+===============================================================================
+FACTION PROGRESS MODULE
+===============================================================================
+Tracks reputation with major and minor factions in The War Within.
+
+Major Factions (Renown):
+- Assembly of the Deeps (2594)
+- Council of Dornogal (2590)
+- Hallowfall Arathi (2570)
+- Severed Threads (2600)
+
+Minor Factions (Friendship):
+- Brann Bronzebeard (2640)
+- The General (2605)
+- The Vizier (2607)
+- The Weaver (2601)
+
+Uses APIs:
+- C_MajorFactions.GetMajorFactionData() for renown factions
+- C_GossipInfo.GetFriendshipReputation() for friendship factions
+===============================================================================
+--]]
+
+local FactionModule = {
+    name = "Factions",
+    headerCreated = false,
+    bars = {},
+    
+    -- Faction IDs
+    factions = {
+        -- Major factions (renown system)
+        major = {
+            {id = 2594, name = "Assembly of the Deeps", color = {r = 0.8, g = 0.6, b = 0.2, a = 0.8}},
+            {id = 2590, name = "Council of Dornogal", color = {r = 0.6, g = 0.7, b = 0.9, a = 0.8}},
+            {id = 2570, name = "Hallowfall Arathi", color = {r = 0.9, g = 0.8, b = 0.3, a = 0.8}},
+            {id = 2600, name = "Severed Threads", color = {r = 0.6, g = 0.3, b = 0.8, a = 0.8}},
+        },
+        -- Minor factions (friendship system)
+        minor = {
+            {id = 2640, name = "Brann Bronzebeard", color = {r = 0.8, g = 0.5, b = 0.3, a = 0.8}},
+            {id = 2605, name = "The General", color = {r = 0.7, g = 0.3, b = 0.3, a = 0.8}},
+            {id = 2607, name = "The Vizier", color = {r = 0.4, g = 0.6, b = 0.8, a = 0.8}},
+            {id = 2601, name = "The Weaver", color = {r = 0.5, g = 0.7, b = 0.5, a = 0.8}},
+        }
+    }
+}
+
+function FactionModule:Initialize()
+    THH:Print("Faction Progress Module initialized")
+end
+
+function FactionModule:Enable()
+    -- Create module header
+    if not self.headerCreated then
+        THH:CreateModuleHeader("factions", "Faction Progress")
+        self.headerCreated = true
+    end
+    
+    -- Register events
+    THH:RegisterEvent("MAJOR_FACTION_RENOWN_LEVEL_CHANGED", function()
+        self:Update()
+    end)
+    
+    THH:RegisterEvent("UPDATE_FACTION", function()
+        self:Update()
+    end)
+    
+    THH:RegisterEvent("CHAT_MSG_COMBAT_FACTION_CHANGE", function()
+        self:Update()
+    end)
+    
+    -- Initial update
+    self:Update()
+end
+
+function FactionModule:Disable()
+    -- Remove all faction bars
+    for barId, _ in pairs(self.bars) do
+        THH:RemoveProgressBar(barId)
+    end
+    self.bars = {}
+    
+    -- Remove module header
+    if self.headerCreated then
+        THH:RemoveProgressBar("header_factions")
+        self.headerCreated = false
+    end
+end
+
+function FactionModule:GetMajorFactionInfo(factionID)
+    local data = C_MajorFactions.GetMajorFactionData(factionID)
+    if not data then return nil end
+    
+    -- Clean up name (remove any trailing hyphens or extra text)
+    local name = data.name
+    if name:match("^(.-)%-") then
+        name = name:match("^(.-)%-")
+    end
+    
+    local current = data.renownReputationEarned or 0
+    local max = data.renownLevelThreshold or 1
+    
+    -- Check if at max renown - hasRewardPending is false and renownLevelThreshold is 0 or renownReputationEarned is 0
+    local isMaxed = (max == 0) or (current == 0 and data.renownLevel >= 25)
+    
+    -- If at max renown and current is 0, set it to a non-zero value so bar shows full
+    if isMaxed and current == 0 then
+        current = max > 0 and max or 2500
+    end
+    
+    return {
+        name = name,
+        renownLevel = data.renownLevel,
+        current = current,
+        max = max > 0 and max or 2500,
+        isMaxed = isMaxed,
+        type = "RENOWN"
+    }
+end
+
+function FactionModule:GetMinorFactionInfo(factionID)
+    local data = C_GossipInfo.GetFriendshipReputation(factionID)
+    if not data or not data.friendshipFactionID or data.friendshipFactionID == 0 then 
+        return nil 
+    end
+    
+    -- Clean up name
+    local name = data.name or "Unknown"
+    if name and name:match("^(.-)%-") then
+        name = name:match("^(.-)%-")
+    end
+    
+    -- Calculate current and max rep
+    local current = data.standing - data.reactionThreshold
+    local max = data.nextThreshold and (data.nextThreshold - data.reactionThreshold) or current
+    local isMaxed = not data.nextThreshold
+    
+    return {
+        name = name,
+        reaction = data.reaction or "Unknown",
+        current = current,
+        max = max,
+        isMaxed = isMaxed,
+        type = "FRIEND"
+    }
+end
+
+-- Abbreviate friendship reaction levels
+local function AbbreviateFriendshipLevel(reaction)
+    -- Handle "Level X" format (e.g., Brann's companion levels)
+    if reaction:match("^Level %d+$") then
+        local level = reaction:match("%d+")
+        return "L" .. level
+    end
+    
+    local abbrev = {
+        ["Stranger"] = "Str",
+        ["Acquaintance"] = "Acq",
+        ["Buddy"] = "Bud",
+        ["Friend"] = "Fri",
+        ["Good Friend"] = "GFr",
+        ["Best Friend"] = "BFr",
+        ["True Friend"] = "TFr",
+        ["Rank 1"] = "R1",
+        ["Rank 2"] = "R2",
+        ["Rank 3"] = "R3",
+        ["Rank 4"] = "R4",
+        ["Rank 5"] = "R5",
+        ["Rank 6"] = "R6",
+        ["Rank 7"] = "R7",
+        ["Rank 8"] = "R8",
+    }
+    return abbrev[reaction] or reaction
+end
+
+function FactionModule:Update()
+    if not THH.db.modules.factions.enabled then return end
+    
+    local showPercent = THH.db.modules.factions.showPercent
+    local sortByType = THH.db.modules.factions.sortByType
+    
+    -- Process major factions
+    for _, faction in ipairs(self.factions.major) do
+        if THH.db.modules.factions[tostring(faction.id)] ~= false then
+            local info = self:GetMajorFactionInfo(faction.id)
+            
+            if info then
+                local barId = "faction_" .. faction.id
+                local bar = THH:CreateProgressBar(barId, faction.name, faction.color)
+                
+                -- Ensure color is set (in case bar already existed)
+                bar:SetBarColor(faction.color)
+                
+                -- Format progress text
+                local progress
+                if info.isMaxed then
+                    progress = "MAX"
+                elseif showPercent then
+                    progress = math.floor(info.current / info.max * 100) .. "%"
+                else
+                    progress = info.current .. "/" .. info.max
+                end
+                
+                local rightText = "R" .. info.renownLevel .. " (" .. progress .. ")"
+                
+                -- Update bar (multiply by 100 for percentage)
+                local progressValue = 100  -- Default to full for maxed factions
+                if not info.isMaxed and info.max > 0 then
+                    progressValue = (info.current / info.max) * 100
+                end
+                
+                bar:UpdateProgress(
+                    progressValue,
+                    info.name,
+                    rightText
+                )
+                
+                -- Store color for sorting
+                bar.sortOrder = sortByType and "1_" .. info.name or info.name
+                
+                self.bars[barId] = true
+            end
+        end
+    end
+    
+    -- Process minor factions
+    for _, faction in ipairs(self.factions.minor) do
+        if THH.db.modules.factions[tostring(faction.id)] ~= false then
+            local info = self:GetMinorFactionInfo(faction.id)
+            
+            if info then
+                local barId = "faction_" .. faction.id
+                local bar = THH:CreateProgressBar(barId, faction.name, faction.color)
+                
+                -- Ensure color is set (in case bar already existed)
+                bar:SetBarColor(faction.color)
+                
+                -- Format progress text
+                local progress
+                if info.isMaxed then
+                    progress = "MAX"
+                elseif showPercent then
+                    progress = math.floor(info.current / info.max * 100) .. "%"
+                else
+                    progress = info.current .. "/" .. info.max
+                end
+                
+                local rightText = AbbreviateFriendshipLevel(info.reaction) .. " (" .. progress .. ")"
+                
+                -- Update bar (multiply by 100 for percentage)
+                local progressValue = 100  -- Default to full for maxed factions
+                if not info.isMaxed and info.max > 0 then
+                    progressValue = (info.current / info.max) * 100
+                end
+                
+                bar:UpdateProgress(
+                    progressValue,
+                    info.name,
+                    rightText
+                )
+                
+                -- Store sort order
+                bar.sortOrder = sortByType and "2_" .. info.name or info.name
+                
+                self.bars[barId] = true
+            end
+        end
+    end
+end
+
+-- Register the module
+THH:RegisterModule("factions", FactionModule)

@@ -16,4 +16,5 @@ main.lua
 # Modules
 modules\TimerModule.lua
 modules\BountifulDelvesModule.lua
+modules\FactionModule.lua
 

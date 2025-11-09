@@ -63,6 +63,7 @@ THH.events = THH.events or {}
 THH.timers = THH.timers or {}
 THH.db = THH.db or {}
 THH.modules = THH.modules or {}
+THH.moduleOrder = THH.moduleOrder or {}  -- Ordered list of module names
 THH.activeModules = THH.activeModules or {}
 THH.bars = THH.bars or {}
 THH.barCount = THH.barCount or 0
@@ -139,8 +140,18 @@ local defaultSettings = {
         },
         factions = {
             enabled = true,
-            usePercentage = true,
-            sortByType = true
+            showPercent = true,
+            sortByType = true,
+            -- Major factions
+            ["2594"] = true,  -- Assembly of the Deeps
+            ["2590"] = true,  -- Council of Dornogal
+            ["2570"] = true,  -- Hallowfall Arathi
+            ["2600"] = true,  -- Severed Threads
+            -- Minor factions
+            ["2640"] = true,  -- Brann Bronzebeard
+            ["2605"] = true,  -- The General
+            ["2607"] = true,  -- The Vizier
+            ["2601"] = true   -- The Weaver
         },
         vault = {
             enabled = true,
@@ -343,6 +354,7 @@ function THH:RegisterModule(name, moduleTable)
     end
     
     self.modules[name] = moduleTable
+    table.insert(self.moduleOrder, name)  -- Track registration order
     moduleTable.name = name
     moduleTable.addon = self
     
@@ -362,8 +374,10 @@ function THH:RegisterModule(name, moduleTable)
 end
 
 function THH:InitializeModules()
-    for name, module in pairs(self.modules) do
-        if self.db.modules[name] and self.db.modules[name].enabled then
+    -- Initialize modules in the order they were registered
+    for _, name in ipairs(self.moduleOrder) do
+        local module = self.modules[name]
+        if module and self.db.modules[name] and self.db.modules[name].enabled then
             self:EnableModule(name)
         end
     end
@@ -459,7 +473,11 @@ function THH:CreateModuleHeader(moduleName, displayName)
 end
 
 function THH:CreateProgressBar(id, name, color)
+    -- If bar already exists, update its color and return it
     if self.bars[id] then
+        if color then
+            self.bars[id]:SetBarColor(color)
+        end
         return self.bars[id]
     end
     

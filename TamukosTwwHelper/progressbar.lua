@@ -188,7 +188,12 @@ end
 function ProgressBar:SetBarColor(color)
     if color then
         self.filledColor = color
-        self.frame:SetStatusBarColor(color.r or color[1], color.g or color[2], color.b or color[3], color.a or color[4] or 1)
+        local r = color.r or color[1] or 0
+        local g = color.g or color[2] or 0
+        local b = color.b or color[3] or 0
+        local a = color.a or color[4] or 1
+        
+        self.frame:SetStatusBarColor(r, g, b, a)
     end
 end
 
