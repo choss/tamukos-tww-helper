@@ -36,8 +36,8 @@ function ProgressBar:Create(parent, width, height, filledColor, unfilledColor, i
 
     options = options or {}
     
-    -- Create the StatusBar frame
-    self.frame = CreateFrame("StatusBar", nil, parent, "BackdropTemplate")
+    -- Create the StatusBar frame (without BackdropTemplate to avoid black background)
+    self.frame = CreateFrame("StatusBar", nil, parent)
     self.frame:SetSize(width, height)
     self.width = width
     self.height = height
@@ -48,33 +48,57 @@ function ProgressBar:Create(parent, width, height, filledColor, unfilledColor, i
     self.unfilledColor = unfilledColor or {r = 0.33, g = 0.33, b = 0.33, a = 0.8}
     self.originalFilledColor = {r = self.filledColor.r, g = self.filledColor.g, b = self.filledColor.b, a = self.filledColor.a}
     
-    -- Border
+    -- Border settings
     local borderSize = options.borderSize or 1
+    
+    -- Set the status bar texture
+    local textureName = options.texture or "Blizzard"
+    local texture = "Interface\\TargetingFrame\\UI-StatusBar" -- Default texture
+    if LSM then
+        texture = LSM:Fetch("statusbar", textureName, true) or texture
+    end
+    
+    -- Background (unfilled part) - create a second status bar that is always 100% filled
+    -- This shows the "unfilled" portion with the same texture effect
+    self.backgroundBar = CreateFrame("StatusBar", nil, parent, "BackdropTemplate")
+    self.backgroundBar:SetSize(width, height)
+    self.backgroundBar:SetStatusBarTexture(texture)
+    self.backgroundBar:SetStatusBarColor(self.unfilledColor.r, self.unfilledColor.g, self.unfilledColor.b, self.unfilledColor.a)
+    self.backgroundBar:SetMinMaxValues(0, 100)
+    self.backgroundBar:SetValue(100)  -- Always 100% filled with gray
+    
+    -- Add border to background bar
     if borderSize > 0 then
-        local border = self.frame:CreateTexture(nil, "BORDER")
-        border:SetPoint("TOPLEFT", -borderSize, borderSize)
-        border:SetPoint("BOTTOMRIGHT", borderSize, -borderSize)
-        border:SetColorTexture(options.borderColor and options.borderColor.r or 0, 
+        local bgBorder = self.backgroundBar:CreateTexture(nil, "BORDER")
+        bgBorder:SetPoint("TOPLEFT", -borderSize, borderSize)
+        bgBorder:SetPoint("BOTTOMRIGHT", borderSize, -borderSize)
+        bgBorder:SetColorTexture(options.borderColor and options.borderColor.r or 0, 
                              options.borderColor and options.borderColor.g or 0, 
                              options.borderColor and options.borderColor.b or 0, 
                              options.borderColor and options.borderColor.a or 0.8)
     end
     
-    -- Set the status bar texture
-    local textureName = options.texture or "Melli"
-    local texture = "Interface\\TargetingFrame\\UI-StatusBar" -- Default texture
-    if LSM then
-        texture = LSM:Fetch("statusbar", textureName, true) or texture
-    end
+    -- Main progress bar (on top, with transparent background)
     self.frame:SetStatusBarTexture(texture)
     self.frame:SetStatusBarColor(self.filledColor.r, self.filledColor.g, self.filledColor.b, self.filledColor.a)
     self.frame:SetMinMaxValues(0, 100)
-
-    -- Background (unfilled part)
-    self.background = self.frame:CreateTexture(nil, "BACKGROUND")
-    self.background:SetAllPoints()
-    self.background:SetTexture(texture)
-    self.background:SetVertexColor(self.unfilledColor.r, self.unfilledColor.g, self.unfilledColor.b, self.unfilledColor.a)
+    -- Position main frame on top of background bar
+    self.frame:SetPoint("TOPLEFT", self.backgroundBar, "TOPLEFT", 0, 0)
+    -- Ensure main bar is above the background bar
+    self.frame:SetFrameLevel(self.backgroundBar:GetFrameLevel() + 1)
+    
+    -- Try to find and hide any background textures
+    for i = 1, self.frame:GetNumRegions() do
+        local region = select(i, self.frame:GetRegions())
+        if region and region:GetObjectType() == "Texture" then
+            -- Check if this is NOT the status bar texture
+            local statusBarTexture = self.frame:GetStatusBarTexture()
+            if region ~= statusBarTexture then
+                -- This might be a background texture, make it transparent
+                region:SetColorTexture(0, 0, 0, 0)
+            end
+        end
+    end
     
     -- Font settings
     local fontName = options.font or "Expressway"
@@ -87,13 +111,13 @@ function ProgressBar:Create(parent, width, height, filledColor, unfilledColor, i
     -- Left-aligned text
     self.leftText = self.frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     self.leftText:SetFont(fontPath, fontSize, "OUTLINE")
-    self.leftText:SetPoint("LEFT", self.frame, "LEFT", 2, 0)
+    self.leftText:SetPoint("BOTTOMLEFT", self.frame, "BOTTOMLEFT", 2, 2)
     self.leftText:SetJustifyH("LEFT")
     
     -- Right-aligned text  
     self.rightText = self.frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     self.rightText:SetFont(fontPath, fontSize, "OUTLINE")
-    self.rightText:SetPoint("RIGHT", self.frame, "RIGHT", -2, 0)
+    self.rightText:SetPoint("BOTTOMRIGHT", self.frame, "BOTTOMRIGHT", -2, 2)
     self.rightText:SetJustifyH("RIGHT")
 
     -- Icon support
@@ -113,7 +137,7 @@ function ProgressBar:Create(parent, width, height, filledColor, unfilledColor, i
         self.icon:SetPoint("RIGHT", self.frame, "RIGHT", -(size + 4), 0)
         
         -- Adjust right text position to make room for icon
-        self.rightText:SetPoint("RIGHT", self.frame, "RIGHT", -(size + 6), 0)
+        self.rightText:SetPoint("BOTTOMRIGHT", self.frame, "BOTTOMRIGHT", -(size + 6), 2)
     end
     
     -- Timer and animation support
@@ -148,6 +172,8 @@ function ProgressBar:UpdateProgress(progress, leftText, rightText, color)
     if progress then
         progress = math.max(0, math.min(100, progress))
         self.frame:SetValue(progress)
+        -- Background bar always stays at 100% to show the full gray texture
+        -- The main bar on top will cover the "filled" portion
     end
     
     if leftText then
@@ -258,8 +284,18 @@ end
 
 -- Method to set the position of the progress bar
 function ProgressBar:SetPosition(point, relativeTo, relativePoint, x, y)
+    -- Position the background bar first
+    if self.backgroundBar then
+        self.backgroundBar:ClearAllPoints()
+        self.backgroundBar:SetPoint(point, relativeTo, relativePoint, x, y)
+    end
+    -- Position the main frame on top of background bar
     self.frame:ClearAllPoints()
-    self.frame:SetPoint(point, relativeTo, relativePoint, x, y)
+    if self.backgroundBar then
+        self.frame:SetPoint("TOPLEFT", self.backgroundBar, "TOPLEFT", 0, 0)
+    else
+        self.frame:SetPoint(point, relativeTo, relativePoint, x, y)
+    end
 end
 
 -- Method to show/hide the progress bar

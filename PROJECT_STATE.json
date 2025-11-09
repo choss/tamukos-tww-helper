@@ -12,9 +12,10 @@
         },
         {
             "feature": "Progress Bar Component",
-            "description": "Reusable progress bar with customizable colors, fonts, borders, and text formatting",
+            "description": "Reusable progress bar with customizable colors, fonts, borders, and text formatting. Dual-layer system with textured background and colored fill.",
             "date": "2025-11-09",
-            "files": ["progressbar.lua"]
+            "files": ["progressbar.lua"],
+            "notes": "Uses dual StatusBar approach: background bar always 100% with gray texture, foreground bar shows colored progress"
         },
         {
             "feature": "Timer Module",
@@ -31,13 +32,23 @@
             "notes": "TomTom removed, uses only C_Map.SetUserWaypoint()"
         },
         {
+            "feature": "Faction Progress Module",
+            "description": "Track 4 major factions (renown) and 4 minor factions (friendship levels) with progress bars",
+            "date": "2025-11-09",
+            "files": ["modules/FactionModule.lua"],
+            "notes": "Abbreviations: R25 for Renown, L100 for Level, Str/Acq/Bud/Fri/GFr/BFr/TFr/R1-R8 for friendship levels. Deterministic load order with ipairs."
+        },
+        {
             "feature": "Visual Refinements",
-            "description": "Module headers, transparent background, white text scheme, optimized spacing",
+            "description": "Module headers, transparent background, white text scheme, optimized spacing, textured progress bars",
             "date": "2025-11-09",
             "commits": [
                 "Visual: Add module section headers",
                 "Visual: Transparent frame, white titles and headers",
-                "Visual: Bigger title margins and bar spacing"
+                "Visual: Bigger title margins and bar spacing",
+                "Visual: Textured gray background bars with proper borders",
+                "Visual: Smaller bars (8px) with larger text (11px) for prominence",
+                "Visual: Text anchored 2px above bar bottom with proper spacing"
             ]
         },
         {
@@ -45,7 +56,7 @@
             "description": "Separated visual settings into config.lua for easier maintenance",
             "date": "2025-11-09",
             "files": ["config.lua"],
-            "notes": "Centralized fonts, colors, borders, and spacing settings"
+            "notes": "Centralized fonts, colors, borders, and spacing settings. Bar height: 8px, text height: 5px (calculated as (11+2)-8)"
         }
     ],
     
@@ -53,25 +64,9 @@
     
     "pending": [
         {
-            "feature": "Faction Progress Module",
-            "description": "Track major factions using C_MajorFactions and C_GossipInfo APIs",
-            "priority": "Medium",
-            "apis": ["C_MajorFactions", "C_GossipInfo"],
-            "factions": [
-                "Assembly of the Deeps (2594)",
-                "Council of Dornogal (2590)",
-                "Hallowfall Arathi (2570)",
-                "Severed Threads (2600)",
-                "Brann Bronzebeard (2640)",
-                "The General (2605)",
-                "The Vizier (2607)",
-                "The Weaver (2601)"
-            ]
-        },
-        {
             "feature": "Great Vault Module",
             "description": "Track Great Vault progress for Mythic+, Delves, and Raid",
-            "priority": "Medium",
+            "priority": "High",
             "apis": ["C_WeeklyRewards"]
         },
         {
@@ -103,18 +98,45 @@
             },
             "colors": {
                 "text": "White (1,1,1,1)",
-                "background": "Transparent (0,0,0,0)"
+                "background": {
+                    "frame": "Transparent (0,0,0,0)",
+                    "bar": "Gray (0.333,0.333,0.333,0.8)"
+                }
             },
             "spacing": {
-                "barSpacing": 4,
+                "barSpacing": 2,
                 "barWidth": 200,
-                "barHeight": 10,
+                "barHeight": 8,
+                "textHeight": 5,
                 "moduleHeaderHeight": 14
+            },
+            "progressBars": {
+                "architecture": "Dual-layer system",
+                "backgroundBar": "StatusBar at 100% with gray textured fill",
+                "foregroundBar": "StatusBar on top showing colored progress",
+                "border": "1px black border on background bar only",
+                "texture": "Blizzard (via LibSharedMedia)"
             }
         }
     },
     
     "recentCommits": [
+        {
+            "message": "Feature: Faction Progress Module with textured progress bars",
+            "date": "2025-11-09",
+            "changes": [
+                "Implemented dual-layer progress bar system for proper texture rendering",
+                "Background bar: always 100% filled with gray texture (0.333, 0.333, 0.333, 0.8)",
+                "Foreground bar: colored progress overlay with transparent unfilled areas",
+                "Added FactionModule.lua tracking 8 factions (4 renown, 4 friendship)",
+                "Text abbreviations: R25, L100, Str/Acq/Bud/Fri/GFr/BFr/TFr/R1-R8",
+                "Bar sizing: 8px height, 11px font, text anchored 2px above bottom",
+                "Fixed spacing calculation to include textHeight (5px = (11+2)-8)",
+                "Border only on background bar to avoid double borders",
+                "Fixed max renown display bug (API returns current=0 at max level)",
+                "Deterministic module load order using ipairs instead of pairs"
+            ]
+        },
         {
             "hash": "c828833",
             "message": "Refactor: Extract visual settings to separate config.lua file",
@@ -146,7 +168,10 @@
         "Module header system allows organized display of different features",
         "TomTom integration removed in favor of native Blizzard waypoints",
         "WeakAura visual style matched: transparent frame, white text, clean spacing",
-        "Bar spacing increased to 4px for better visual separation",
-        "Namespace unified across all files using THH table"
+        "Bar spacing: 2px between bars, 4px accounting for text height above bars",
+        "Namespace unified across all files using THH table",
+        "Progress bars use dual-layer approach: background always shows full gray texture, foreground shows colored progress",
+        "Text positioning: BOTTOMLEFT/BOTTOMRIGHT anchors at 2px above bar bottom for proper alignment",
+        "Faction module uses deterministic ipairs() ordering to maintain consistent display order"
     ]
 }

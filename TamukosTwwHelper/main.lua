@@ -421,12 +421,14 @@ function THH:CalculateNextYOffset()
         table.insert(sortedBars, {id = id, item = item})
     end
     
-    -- Calculate total offset
+    -- Calculate total offset (bar height + text height above bar + spacing)
     for _, entry in ipairs(sortedBars) do
         if entry.item.isHeader then
             totalOffset = totalOffset + THH.Config.spacing.modules.headerHeight + THH.Config.spacing.bars.spacing
         else
-            totalOffset = totalOffset + THH.Config.spacing.bars.height + THH.Config.spacing.bars.spacing
+            -- Bar height + text height extending above + spacing between bars
+            local barTotalHeight = THH.Config.spacing.bars.height + THH.Config.spacing.bars.textHeight
+            totalOffset = totalOffset + barTotalHeight + THH.Config.spacing.bars.spacing
         end
     end
     
@@ -482,15 +484,17 @@ function THH:CreateProgressBar(id, name, color)
     end
     
     local fontName, fontSize = THH.Config:GetFont("normal")
+    local bgR, bgG, bgB, bgA = THH.Config:GetColor("background", "bar")
     
     local bar = ProgressBar:Create(
         self.barContainer,
         THH.Config.spacing.bars.width,
         THH.Config.spacing.bars.height,
         color or {r = 0.3, g = 0.7, b = 0.9, a = 0.8},
-        {r = 0.2, g = 0.2, b = 0.2, a = 0.8},  -- Darker unfilled color
+        {r = bgR, g = bgG, b = bgB, a = bgA},  -- Unfilled color from config
         nil, nil,
         {
+            texture = "Blizzard",  -- Use a commonly available texture
             borderSize = 1,
             borderColor = {r = 0, g = 0, b = 0, a = 0.8},  -- Black border like WeakAura
             font = fontName,

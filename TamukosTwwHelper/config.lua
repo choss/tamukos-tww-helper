@@ -22,8 +22,8 @@ THH.Config = {
             gold = {1, 0.82, 0, 1}     -- Accent color (if needed)
         },
         background = {
-            frame = {0, 0, 0, 0},      -- Fully transparent
-            bar = {0.2, 0.2, 0.2, 0.8} -- Progress bar background
+            frame = {0, 0, 0, 0},                      -- Fully transparent
+            bar = {0.333, 0.333, 0.333, 0.8}          -- Progress bar background (gray gradient)
         },
         progress = {
             complete = {0, 1, 0, 1},   -- Green for completed
@@ -54,9 +54,10 @@ THH.Config = {
             topMargin = -32        -- Container top offset from frame
         },
         bars = {
-            spacing = 4,           -- Space between progress bars
+            spacing = 2,           -- Space between progress bars
             width = 200,           -- Progress bar width
-            height = 10            -- Progress bar height
+            height = 8,            -- Progress bar height (reduced for text prominence)
+            textHeight = 5        -- Font height extending above bar
         },
         modules = {
             headerHeight = 14,     -- Module header height
