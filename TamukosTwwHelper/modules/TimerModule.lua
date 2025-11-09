@@ -96,8 +96,8 @@ end
 
 function TimerModule:Enable()
     self:Update()
-    -- Start update timer (update every 5 seconds)
-    self.updateTimer = THH:ScheduleRepeatingTimer(function() self:Update() end, 5)
+    -- Start update timer (update every 1 second for smooth countdown)
+    self.updateTimer = THH:ScheduleRepeatingTimer(function() self:Update() end, 1)
 end
 
 function TimerModule:Disable()
@@ -117,21 +117,16 @@ end
 
 function TimerModule:Update()
     if not THH.db.modules.activities.enabled then
-        THH:Print("[Timer] Activities module disabled")
         return
     end
     
     local currentTime = GetServerTime()
     local currentRegion = self:GetCurrentRegion()
     
-    THH:Print("[Timer] Update - Time: " .. currentTime .. ", Region: " .. currentRegion)
-    
     for eventKey, eventData in pairs(eventDatabase) do
         if THH.db.modules.activities[eventKey] then
-            THH:Print("[Timer] Processing " .. eventKey)
             self:UpdateEventTimer(eventKey, eventData, currentTime, currentRegion)
         else
-            THH:Print("[Timer] " .. eventKey .. " disabled in config")
             -- Remove bar if event is disabled
             if self.activeBars[eventKey] then
                 THH:RemoveProgressBar("timer_" .. eventKey)
@@ -139,10 +134,6 @@ function TimerModule:Update()
             end
         end
     end
-    
-    local activeCount = 0
-    for _ in pairs(self.activeBars) do activeCount = activeCount + 1 end
-    THH:Print("[Timer] Update complete. Active bars: " .. activeCount)
 end
 
 function TimerModule:UpdateEventTimer(eventKey, eventData, currentTime, region)

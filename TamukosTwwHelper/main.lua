@@ -235,13 +235,13 @@ function THH:CreateMainFrame()
     -- Background
     local bg = frame:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
-    bg:SetColorTexture(0, 0, 0, 0.7)
+    bg:SetColorTexture(0, 0, 0, 0.3) -- Dark semi-transparent background
     
     -- Border
     local border = frame:CreateTexture(nil, "BORDER")
     border:SetPoint("TOPLEFT", -1, 1)
     border:SetPoint("BOTTOMRIGHT", 1, -1)
-    border:SetColorTexture(0.8, 0.8, 0.8, 0.8)
+    border:SetColorTexture(0.2, 0.2, 0.2, 0.8) -- Dark border instead of white
     
     -- Title
     self:CreateStyledText(frame, "TWW Helper", 14, "TOPLEFT", frame, "TOPLEFT", 8, -8)
