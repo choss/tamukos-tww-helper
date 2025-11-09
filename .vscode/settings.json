@@ -16,7 +16,8 @@
     ],
     "Lua.diagnostics.globals": [
         "SlashCmdList",
-        "GameTooltip"
+        "GameTooltip",
+        "UiMapPoint"
     ],
     "Lua.type.weakUnionCheck": true
 }

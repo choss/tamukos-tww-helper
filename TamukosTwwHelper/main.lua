@@ -78,7 +78,10 @@ local defaultSettings = {
             }
         },
         delves = {
-            enabled = true
+            enabled = true,
+            currentZoneOnly = false,
+            showCoordinates = true,
+            autoWaypoints = false
         },
         factions = {
             enabled = true,
@@ -430,12 +433,24 @@ SlashCmdList["TAMUKOWWH"] = function(msg)
         else
             THH:Print("Activities module not found!")
         end
+    elseif cmd == "delves" then
+        THH:Print("=== DELVES DEBUG ===")
+        if THH.activeModules.delves then
+            THH.activeModules.delves:DebugDelves()
+            THH:Print(THH.activeModules.delves:GetStatus())
+        else
+            THH:Print("Delves module not loaded!")
+        end
+    elseif cmd == "waypoint" and THH.activeModules.delves then
+        THH.activeModules.delves:ClearWaypoints()
     else
         THH:Print("Commands:")
         THH:Print("  /twwh toggle - Hide/show frame")
         THH:Print("  /twwh reset - Reset position")
         THH:Print("  /twwh debug - Show debug info")
         THH:Print("  /twwh test - Test timer update")
+        THH:Print("  /twwh delves - Debug delve status")
+        THH:Print("  /twwh waypoint - Clear all waypoints")
     end
 end
 
