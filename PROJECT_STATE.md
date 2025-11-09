@@ -27,14 +27,16 @@ Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 
 #### 2. Progress Bar Component (`progressbar.lua`)
 - **Status:** ✅ Complete with enhanced features
 - **Features:**
-  - Multiple bar support with unique IDs
-  - Custom colors, text formatting, animations
-  - Tooltip support with custom content
-  - Glow effects for alerts
-  - Transparent background with dark borders
-  - Timer-specific progress calculations
-- **Key Methods:** `Create()`, `UpdateProgress()`, `SetGlow()`, tooltip handling
-- **Integration:** Works with both timer and indicator-style modules
+  - Dual-layer StatusBar system (background + foreground)
+  - Background bar: Always 100% filled with gray texture (0.333, 0.333, 0.333, 0.8)
+  - Foreground bar: Shows colored progress overlay
+  - Textured backgrounds using LibSharedMedia "Blizzard" texture
+  - Text anchored BOTTOMLEFT/BOTTOMRIGHT at 2px above bar bottom
+  - Bar dimensions: 8px height, 11px font, 200px width
+  - Custom colors, animations, tooltip support
+  - Border only on background bar (1px black)
+- **Key Methods:** `Create()`, `UpdateProgress()`, `SetPosition()`, `SetGlow()`, tooltip handling
+- **Integration:** Works with timer, indicator, and vault-style modules
 
 #### 3. Timer Module (`modules/TimerModule.lua`)
 - **Status:** ✅ Complete and tested
@@ -63,25 +65,46 @@ Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 
   - Auto-updates every 5 seconds + zone change events
 - **Key Functions:** `Update()`, `SetWaypoint()`, `DebugDelves()`
 
+#### 5. Faction Progress Module (`modules/FactionModule.lua`)
+- **Status:** ✅ Complete and committed
+- **Features:**
+  - Tracks 8 TWW major and minor factions
+  - Major: Assembly of the Deeps (2594), Council of Dornogal (2590), Hallowfall Arathi (2570), The Severed Threads (2600)
+  - Minor: Brann Bronzebeard (2640), The General (2605), The Vizier (2607), The Weaver (2601)
+  - Uses `C_MajorFactions.GetMajorFactionData()` API
+  - Progress bars with percentage and renown levels
+  - Color coding based on faction type
+  - Sort by type (major/minor) option
+  - Per-faction enable/disable
+  - Auto-updates every 10 seconds + MAJOR_FACTION_RENOWN_LEVEL_CHANGED event
+- **Key Functions:** `Update()`, `GetFactionProgress()`, `FormatProgress()`
+
+#### 6. Great Vault Module (`modules/GreatVaultModule.lua`)
+- **Status:** ✅ Complete with short style display
+- **Features:**
+  - Uses `C_WeeklyRewards` API (GetActivities, CanClaimRewards)
+  - Shows 3 bars (one per activity type) with tier indicators
+  - Activity types: M+ (code 1), Raid (code 3), Delves (code 6)
+  - Tier indicators: Color-coded completion levels
+    * M+: +10 (orange), +6 (purple), +3 (blue), +2 (green), TW/H/0, X (red)
+    * Delves: 11 (orange), 8-10 (purple), 4-7 (blue), 1-3 (green), X (red)
+    * Raid: M (orange), H (purple), N (blue), LFR (green), X (red)
+  - "Claim your vault!" bar when ready (gold color)
+  - Display order: Raid, M+, Delves
+  - Light blue bars (0.4, 0.7, 1.0, 0.8)
+  - Per-activity enable/disable (mythicPlus, delves, raid)
+  - Auto-updates with WEEKLY_REWARDS_UPDATE events
+- **Key Functions:** `Update()`, `FormatItemLevel()`
+
 ### 🔄 IN PROGRESS
 
-#### 5. Faction Progress Module
-- **Status:** 🔄 Next priority
-- **Planned Features:**
-  - Track major TWW factions using `C_MajorFactions` API
-  - Assembly of the Deeps, Council of Dornogal, Hallowfall Arathi, The Severed Threads
-  - Progress bars with reputation levels and rewards
-  - Renown system integration
-  - Percentage and numeric progress display
+None - Core modules complete
 
 ### 📋 PENDING MODULES
 
-#### 6. Great Vault Module
-- **API:** `C_WeeklyRewards`
-- **Features:** Mythic+, Delves, Raid progress tracking
-
 #### 7. Module Management System
 - **Features:** Enable/disable modules, positioning, configuration UI
+- **Priority:** Low - functional defaults in place
 
 ## Technical Architecture
 
@@ -91,10 +114,13 @@ TamukosTwwHelper/
 ├── TamukosTwwHelper.toc        # Addon manifest
 ├── embeds.xml                  # External libraries
 ├── main.lua                    # Core framework
-├── progressbar.lua             # UI component
+├── config.lua                  # Visual configuration
+├── progressbar.lua             # UI component (dual-layer)
 └── modules/
     ├── TimerModule.lua         # Event timers
-    └── BountifulDelvesModule.lua # Delve tracking
+    ├── BountifulDelvesModule.lua # Delve tracking
+    ├── FactionModule.lua       # Faction progress
+    └── GreatVaultModule.lua    # Weekly vault progress
 ```
 
 ### Configuration Schema
@@ -114,6 +140,25 @@ THH.db = {
             currentZoneOnly = false,
             showCoordinates = true,
             autoWaypoints = false
+        },
+        factions = {
+            enabled = true,
+            showPercent = true,
+            sortByType = true,
+            ["2594"] = true, -- Assembly of the Deeps
+            ["2590"] = true, -- Council of Dornogal
+            ["2570"] = true, -- Hallowfall Arathi
+            ["2600"] = true, -- The Severed Threads
+            ["2640"] = true, -- Brann Bronzebeard
+            ["2605"] = true, -- The General
+            ["2607"] = true, -- The Vizier
+            ["2601"] = true  -- The Weaver
+        },
+        vault = {
+            enabled = true,
+            mythicPlus = true,
+            delves = true,
+            raid = true
         }
     },
     ui = {
@@ -161,6 +206,8 @@ THH:RegisterModule("moduleName", MyModule)
 - **Delves:** `C_AreaPoiInfo.GetAreaPOIInfo()`
 - **Waypoints:** `C_Map.SetUserWaypoint()`, `C_Map.ClearUserWaypoint()`
 - **Region:** `GetRealmName()`, `GetLocale()`
+- **Factions:** `C_MajorFactions.GetMajorFactionData()`, `C_MajorFactions.HasMaximumRenown()`
+- **Weekly Vault:** `C_WeeklyRewards.GetActivities()`, `C_WeeklyRewards.CanClaimRewards()`
 
 ### External Integration
 - **TomTom:** `_G.TomTom.AddWaypoint()` with safety checks
@@ -193,35 +240,17 @@ git status             # Working tree status
 
 ## Next Steps for Continuation
 
-### Immediate Priority: Faction Progress Module
-1. **Research:** Check `Haldu.json` for faction implementation details
-2. **API Investigation:** `C_MajorFactions.GetMajorFactionData()`
-3. **Database:** Create faction mapping with IDs and configurations
-4. **Progress Tracking:** Reputation levels, renown unlocks
-5. **UI Integration:** Progress bars with percentage/level display
+### All Core Modules Complete
+1. **Timer Module:** ✅ Beledar's Shadow & Theater Troupe tracking
+2. **Bountiful Delves:** ✅ All 12 delves with waypoints
+3. **Faction Progress:** ✅ 8 TWW factions (major + minor)
+4. **Great Vault:** ✅ Short style with tier indicators
 
-### Development Flow
-1. Create `modules/FactionProgressModule.lua`
-2. Add to `TamukosTwwHelper.toc`
-3. Update `main.lua` default settings
-4. Implement debug commands
-5. Test in-game functionality
-6. Git commit with descriptive message
-
-### Module Template for Faction Progress
-```lua
-local FactionProgressModule = {}
-function FactionProgressModule:Initialize()
-    self.trackedFactions = {}
-    self.updateInterval = 10 -- Check every 10 seconds
-end
-function FactionProgressModule:Enable()
-    -- Register reputation change events
-    THH:RegisterEvent("UPDATE_FACTION", function() self:Update() end)
-end
--- ... implement Update(), GetFactionProgress(), etc.
-THH:RegisterModule("factions", FactionProgressModule)
-```
+### Potential Enhancements (Low Priority)
+1. **Configuration UI:** In-game options panel
+2. **Visual Customization:** Bar colors, fonts, sizes
+3. **Additional Features:** More timers, quests, currencies
+4. **Performance:** Optimization if needed
 
 ## Context Preservation Notes
 - User prefers incremental development with testing phases
@@ -232,10 +261,13 @@ THH:RegisterModule("factions", FactionProgressModule)
 - WeakAura source provides exact specifications for implementation
 
 ## Files Modified This Session
-- `modules/BountifulDelvesModule.lua` (NEW)
-- `TamukosTwwHelper.toc` (updated)
-- `main.lua` (added delves config + debug commands)
-- `PROJECT_STATE.md` (NEW - this file)
+- `progressbar.lua` (dual-layer system with textured backgrounds)
+- `config.lua` (NEW - visual configuration)
+- `modules/FactionModule.lua` (NEW - faction progress tracking)
+- `modules/GreatVaultModule.lua` (NEW - weekly vault short style)
+- `main.lua` (title border only, module configs)
+- `TamukosTwwHelper.toc` (added new modules)
+- `PROJECT_STATE.md` (updated with all modules)
 
 ---
-**End of Session State - Ready for Continuation**
+**End of Session State - Core Modules Complete**

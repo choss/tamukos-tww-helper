@@ -275,7 +275,7 @@ function THH:CreateMainFrame()
     if self.mainFrame then return end
     
     local frame = CreateFrame("Frame", "TamukosTwwHelperFrame", UIParent, "BackdropTemplate")
-    frame:SetSize(220, 300)
+    frame:SetSize(220, 30)
     frame:SetMovable(true)
     frame:EnableMouse(true)
     frame:RegisterForDrag("LeftButton")
@@ -296,8 +296,23 @@ function THH:CreateMainFrame()
     local ui = self.db.ui.mainFrame
     frame:SetPoint(ui.point or "CENTER", UIParent, ui.point or "CENTER", ui.x or 0, ui.y or 0)
     
-    -- Backdrop with proper styling
+    -- Backdrop - no border on main frame
     frame:SetBackdrop({
+        bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
+        edgeFile = nil,
+        tile = false,
+        tileSize = 0,
+        edgeSize = 0,
+        insets = {left = 0, right = 0, top = 0, bottom = 0}
+    })
+    frame:SetBackdropColor(0, 0, 0, 0) -- Fully transparent background
+    
+    -- Title frame with border
+    local titleFrame = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+    titleFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+    titleFrame:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
+    titleFrame:SetHeight(32)
+    titleFrame:SetBackdrop({
         bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
         edgeFile = "Interface\\Buttons\\WHITE8X8",
         tile = false,
@@ -305,11 +320,11 @@ function THH:CreateMainFrame()
         edgeSize = 1,
         insets = {left = 0, right = 0, top = 0, bottom = 0}
     })
-    frame:SetBackdropColor(0, 0, 0, 0) -- Fully transparent background
-    frame:SetBackdropBorderColor(0, 0, 0, 0.8) -- Black border
+    titleFrame:SetBackdropColor(0, 0, 0, 0) -- Transparent background
+    titleFrame:SetBackdropBorderColor(0, 0, 0, 0.8) -- Black border
     
     -- Title with WeakAura-style font and bigger top margin
-    local title = self:CreateStyledText(frame, "TWW Helper", 18, "TOPLEFT", frame, "TOPLEFT", 5, -8)
+    local title = self:CreateStyledText(titleFrame, "TWW Helper", 18, "TOPLEFT", titleFrame, "TOPLEFT", 5, -8)
     title:SetTextColor(1, 1, 1, 1) -- White title text
     
     -- Container for progress bars with proper padding (adjusted for bigger title margin)

@@ -1,7 +1,7 @@
 {
     "project": "Tamuko's TWW Helper - WeakAura to Addon Conversion",
     "lastUpdated": "2025-11-09",
-    "status": "In Progress - Core Features Implemented",
+    "status": "Complete - All Core Modules Implemented",
     
     "completed": [
         {
@@ -29,18 +29,25 @@
             "description": "Delve tracking with zone detection and Blizzard waypoint integration",
             "date": "2025-11-09",
             "files": ["modules/BountifulDelvesModule.lua"],
-            "notes": "TomTom removed, uses only C_Map.SetUserWaypoint()"
+            "notes": "Uses only C_Map.SetUserWaypoint() for waypoints"
         },
         {
             "feature": "Faction Progress Module",
             "description": "Track 4 major factions (renown) and 4 minor factions (friendship levels) with progress bars",
             "date": "2025-11-09",
             "files": ["modules/FactionModule.lua"],
-            "notes": "Abbreviations: R25 for Renown, L100 for Level, Str/Acq/Bud/Fri/GFr/BFr/TFr/R1-R8 for friendship levels. Deterministic load order with ipairs."
+            "notes": "Abbreviations: R25 for Renown, L100 for Level, Str/Acq/Bud/Fri/GFr/BFr/TFr/R1-R8 for friendship levels"
+        },
+        {
+            "feature": "Great Vault Module",
+            "description": "Weekly vault progress tracking with short style display showing tier indicators",
+            "date": "2025-11-09",
+            "files": ["modules/GreatVaultModule.lua"],
+            "notes": "Shows 3 bars (Raid, M+, Delves) with color-coded tier indicators. Light blue bars (0.4, 0.7, 1.0). Activity codes: M+=1, Raid=3, Delves=6"
         },
         {
             "feature": "Visual Refinements",
-            "description": "Module headers, transparent background, white text scheme, optimized spacing, textured progress bars",
+            "description": "Module headers, transparent background, white text scheme, optimized spacing, textured progress bars, title-only border",
             "date": "2025-11-09",
             "commits": [
                 "Visual: Add module section headers",
@@ -48,7 +55,8 @@
                 "Visual: Bigger title margins and bar spacing",
                 "Visual: Textured gray background bars with proper borders",
                 "Visual: Smaller bars (8px) with larger text (11px) for prominence",
-                "Visual: Text anchored 2px above bar bottom with proper spacing"
+                "Visual: Text anchored 2px above bar bottom with proper spacing",
+                "Visual: Border only around TWW Helper title frame"
             ]
         },
         {
@@ -56,7 +64,7 @@
             "description": "Separated visual settings into config.lua for easier maintenance",
             "date": "2025-11-09",
             "files": ["config.lua"],
-            "notes": "Centralized fonts, colors, borders, and spacing settings. Bar height: 8px, text height: 5px (calculated as (11+2)-8)"
+            "notes": "Centralized fonts, colors, borders, and spacing settings. Bar height: 8px, text height: 5px"
         }
     ],
     
@@ -64,14 +72,8 @@
     
     "pending": [
         {
-            "feature": "Great Vault Module",
-            "description": "Track Great Vault progress for Mythic+, Delves, and Raid",
-            "priority": "High",
-            "apis": ["C_WeeklyRewards"]
-        },
-        {
             "feature": "Module Management System",
-            "description": "Enable/disable modules, independent positioning, configuration UI",
+            "description": "In-game configuration UI for module settings",
             "priority": "Low"
         }
     ],
@@ -122,6 +124,32 @@
     
     "recentCommits": [
         {
+            "message": "Feature: Great Vault Module with short style display",
+            "date": "2025-11-09",
+            "changes": [
+                "Implemented Great Vault tracking with C_WeeklyRewards API",
+                "Short style: 3 bars (one per activity type) with tier indicators",
+                "Activity codes: M+=1, Raid=3, Delves=6",
+                "Color-coded tier indicators showing completion levels",
+                "M+: +10 (orange), +6 (purple), +3 (blue), +2 (green), TW/H/0, X (red)",
+                "Delves: 11 (orange), 8-10 (purple), 4-7 (blue), 1-3 (green), X (red)",
+                "Raid: M (orange), H (purple), N (blue), LFR (green), X (red)",
+                "Display order: Raid, M+, Delves",
+                "Light blue bar color (0.4, 0.7, 1.0, 0.8)",
+                "Gold 'Claim your vault!' bar when ready",
+                "Fixed db path: THH.db.modules.vault (not THH.db.global.vault)"
+            ]
+        },
+        {
+            "message": "Visual: Border only around TWW Helper title",
+            "date": "2025-11-09",
+            "changes": [
+                "Created separate titleFrame with border",
+                "Removed border from main frame",
+                "Title area height: 32px with 1px black border"
+            ]
+        },
+        {
             "message": "Feature: Faction Progress Module with textured progress bars",
             "date": "2025-11-09",
             "changes": [
@@ -132,46 +160,25 @@
                 "Text abbreviations: R25, L100, Str/Acq/Bud/Fri/GFr/BFr/TFr/R1-R8",
                 "Bar sizing: 8px height, 11px font, text anchored 2px above bottom",
                 "Fixed spacing calculation to include textHeight (5px = (11+2)-8)",
-                "Border only on background bar to avoid double borders",
-                "Fixed max renown display bug (API returns current=0 at max level)",
-                "Deterministic module load order using ipairs instead of pairs"
+                "Border only on background bar to avoid double borders"
             ]
         },
         {
             "hash": "c828833",
             "message": "Refactor: Extract visual settings to separate config.lua file",
-            "date": "2025-11-09",
-            "changes": [
-                "Created config.lua with organized settings",
-                "Added GetColor() and GetFont() helper functions",
-                "Updated main.lua to use THH.Config throughout",
-                "Fixed namespace issues between files",
-                "Updated TOC to load config.lua first"
-            ]
-        },
-        {
-            "message": "Visual: White module headers and increased bar spacing",
-            "date": "2025-11-09"
-        },
-        {
-            "message": "Visual: Transparent main frame with white title text",
-            "date": "2025-11-09"
-        },
-        {
-            "message": "Feature: Add module section headers",
             "date": "2025-11-09"
         }
     ],
     
     "notes": [
-        "All visual settings now centralized in config.lua for easy customization",
+        "All core modules from WeakAura successfully converted to native addon",
+        "Visual settings centralized in config.lua for easy customization",
         "Module header system allows organized display of different features",
-        "TomTom integration removed in favor of native Blizzard waypoints",
         "WeakAura visual style matched: transparent frame, white text, clean spacing",
-        "Bar spacing: 2px between bars, 4px accounting for text height above bars",
-        "Namespace unified across all files using THH table",
         "Progress bars use dual-layer approach: background always shows full gray texture, foreground shows colored progress",
-        "Text positioning: BOTTOMLEFT/BOTTOMRIGHT anchors at 2px above bar bottom for proper alignment",
-        "Faction module uses deterministic ipairs() ordering to maintain consistent display order"
+        "Text positioning: BOTTOMLEFT/BOTTOMRIGHT anchors at 2px above bar bottom",
+        "Great Vault short style matches WeakAura format with tier indicators",
+        "Border only around title area for clean, minimal appearance",
+        "All 4 major modules complete: Timers, Delves, Factions, Great Vault"
     ]
 }
