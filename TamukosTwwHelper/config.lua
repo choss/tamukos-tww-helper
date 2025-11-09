@@ -10,7 +10,7 @@ THH.Config = {
         size = {
             normal = 11,          -- Standard text size
             title = 14,           -- Main frame title
-            moduleHeader = 12     -- Module section headers
+            moduleHeader = 14     -- Module section headers
         }
     },
     
@@ -60,7 +60,7 @@ THH.Config = {
             textHeight = 5        -- Font height extending above bar
         },
         modules = {
-            headerHeight = 14,     -- Module header height
+            headerHeight = 26,     -- Module header height
             spacing = 8            -- Space between modules (if needed)
         }
     }
