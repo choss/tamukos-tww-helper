@@ -26,10 +26,10 @@
         },
         {
             "feature": "Bountiful Delves Module",
-            "description": "Delve tracking with zone detection and Blizzard waypoint integration",
+            "description": "Delve tracking with zone detection and Blizzard waypoint integration. Updated for Season 3 with all 15 delves across 6 zones.",
             "date": "2025-11-09",
             "files": ["modules/BountifulDelvesModule.lua"],
-            "notes": "Uses only C_Map.SetUserWaypoint() for waypoints"
+            "notes": "Uses only C_Map.SetUserWaypoint() for waypoints. Corrected zone map IDs. Abbreviated zone names for compact display."
         },
         {
             "feature": "Faction Progress Module",
@@ -124,6 +124,17 @@
     
     "recentCommits": [
         {
+            "message": "Feature: Updated Bountiful Delves with Season 3 content",
+            "date": "2025-11-09",
+            "changes": [
+                "Added 3 new delves: Excavation Site 9 (8181), Sidestreet Sluice (8246), Archival Assault (8273)",
+                "Added new zones: Undermine (2346), K'aresh (2371)",
+                "Corrected zone map IDs: IoD=2248, Deeps=2214, HFall=2215, AK=2255",
+                "Implemented abbreviated zone names: IoD, Deeps, HFall, AK, UM, K'aresh",
+                "Total delves tracked: 15 across 6 zones"
+            ]
+        },
+        {
             "message": "Feature: Great Vault Module with short style display",
             "date": "2025-11-09",
             "changes": [
@@ -179,6 +190,8 @@
         "Text positioning: BOTTOMLEFT/BOTTOMRIGHT anchors at 2px above bar bottom",
         "Great Vault short style matches WeakAura format with tier indicators",
         "Border only around title area for clean, minimal appearance",
-        "All 4 major modules complete: Timers, Delves, Factions, Great Vault"
+        "All 4 major modules complete: Timers, Delves, Factions, Great Vault",
+        "Delves module updated for Season 3: 15 delves across 6 zones with abbreviated zone names",
+        "Next section: Currencies tracking"
     ]
 }

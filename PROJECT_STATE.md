@@ -55,15 +55,20 @@ Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 
 #### 4. Bountiful Delves Module (`modules/BountifulDelvesModule.lua`)
 - **Status:** ✅ Complete and committed
 - **Features:**
-  - All 12 TWW delves with proper coordinates
+  - All 15 TWW delves across 6 zones (updated for Season 3)
+  - Core delves: 12 original + Excavation Site 9, Sidestreet Sluice, Archival Assault
   - `C_AreaPoiInfo.GetAreaPOIInfo()` integration for "delves-bountiful" detection
-  - Zone mapping: Isle of Dorn (2255), Ringing Deeps (2215), Hallowfall (2248), Azj-Kahet (2214)
+  - Zone mapping (corrected IDs): 
+    * Isle of Dorn (2248), Ringing Deeps (2214), Hallowfall (2215)
+    * Azj-Kahet (2255), Undermine (2346), K'aresh (2371)
+  - Abbreviated zone names: IoD, Deeps, HFall, AK, UM, K'aresh
   - Waypoint integration (TomTom + built-in support)
   - Color coding: Green (current zone), Yellow (other zones)
   - Zone filtering options
   - Debug commands: `/twwh delves`, `/twwh waypoint`
   - Auto-updates every 5 seconds + zone change events
 - **Key Functions:** `Update()`, `SetWaypoint()`, `DebugDelves()`
+- **Delve IDs:** 7779-7790 (original), 8181 (Excavation), 8246 (Sidestreet), 8273 (Archival)
 
 #### 5. Faction Progress Module (`modules/FactionModule.lua`)
 - **Status:** ✅ Complete and committed
