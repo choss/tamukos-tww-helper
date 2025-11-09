@@ -1,0 +1,152 @@
+{
+    "project": "Tamuko's TWW Helper - WeakAura to Addon Conversion",
+    "lastUpdated": "2025-11-09",
+    "status": "In Progress - Core Features Implemented",
+    
+    "completed": [
+        {
+            "feature": "Core Addon Framework",
+            "description": "Main addon structure with event system, module management, and saved variables",
+            "date": "2025-11-09",
+            "files": ["main.lua", "TamukosTwwHelper.toc"]
+        },
+        {
+            "feature": "Progress Bar Component",
+            "description": "Reusable progress bar with customizable colors, fonts, borders, and text formatting",
+            "date": "2025-11-09",
+            "files": ["progressbar.lua"]
+        },
+        {
+            "feature": "Timer Module",
+            "description": "Event timers for Beledar's Shadow and Theater Troupe with region-based calculations",
+            "date": "2025-11-09",
+            "files": ["modules/TimerModule.lua"],
+            "notes": "Tested and working in-game"
+        },
+        {
+            "feature": "Bountiful Delves Module",
+            "description": "Delve tracking with zone detection and Blizzard waypoint integration",
+            "date": "2025-11-09",
+            "files": ["modules/BountifulDelvesModule.lua"],
+            "notes": "TomTom removed, uses only C_Map.SetUserWaypoint()"
+        },
+        {
+            "feature": "Visual Refinements",
+            "description": "Module headers, transparent background, white text scheme, optimized spacing",
+            "date": "2025-11-09",
+            "commits": [
+                "Visual: Add module section headers",
+                "Visual: Transparent frame, white titles and headers",
+                "Visual: Bigger title margins and bar spacing"
+            ]
+        },
+        {
+            "feature": "Configuration System",
+            "description": "Separated visual settings into config.lua for easier maintenance",
+            "date": "2025-11-09",
+            "files": ["config.lua"],
+            "notes": "Centralized fonts, colors, borders, and spacing settings"
+        }
+    ],
+    
+    "inProgress": [],
+    
+    "pending": [
+        {
+            "feature": "Faction Progress Module",
+            "description": "Track major factions using C_MajorFactions and C_GossipInfo APIs",
+            "priority": "Medium",
+            "apis": ["C_MajorFactions", "C_GossipInfo"],
+            "factions": [
+                "Assembly of the Deeps (2594)",
+                "Council of Dornogal (2590)",
+                "Hallowfall Arathi (2570)",
+                "Severed Threads (2600)",
+                "Brann Bronzebeard (2640)",
+                "The General (2605)",
+                "The Vizier (2607)",
+                "The Weaver (2601)"
+            ]
+        },
+        {
+            "feature": "Great Vault Module",
+            "description": "Track Great Vault progress for Mythic+, Delves, and Raid",
+            "priority": "Medium",
+            "apis": ["C_WeeklyRewards"]
+        },
+        {
+            "feature": "Module Management System",
+            "description": "Enable/disable modules, independent positioning, configuration UI",
+            "priority": "Low"
+        }
+    ],
+    
+    "technicalDetails": {
+        "wowVersion": "11.0.5+",
+        "apiVersion": "110100",
+        "dependencies": ["LibStub", "CallbackHandler-1.0", "LibSharedMedia-3.0"],
+        "savedVariables": "TamukosHelperSV (per-character)",
+        "architecture": {
+            "main.lua": "Core framework, module system, UI management",
+            "config.lua": "Visual configuration (fonts, colors, borders, spacing)",
+            "progressbar.lua": "Reusable progress bar component",
+            "modules/": "Individual feature modules (Timer, Delves, etc.)"
+        },
+        "visualSettings": {
+            "fonts": {
+                "primary": "Expressway",
+                "sizes": {
+                    "normal": 11,
+                    "title": 14,
+                    "moduleHeader": 12
+                }
+            },
+            "colors": {
+                "text": "White (1,1,1,1)",
+                "background": "Transparent (0,0,0,0)"
+            },
+            "spacing": {
+                "barSpacing": 4,
+                "barWidth": 200,
+                "barHeight": 10,
+                "moduleHeaderHeight": 14
+            }
+        }
+    },
+    
+    "recentCommits": [
+        {
+            "hash": "c828833",
+            "message": "Refactor: Extract visual settings to separate config.lua file",
+            "date": "2025-11-09",
+            "changes": [
+                "Created config.lua with organized settings",
+                "Added GetColor() and GetFont() helper functions",
+                "Updated main.lua to use THH.Config throughout",
+                "Fixed namespace issues between files",
+                "Updated TOC to load config.lua first"
+            ]
+        },
+        {
+            "message": "Visual: White module headers and increased bar spacing",
+            "date": "2025-11-09"
+        },
+        {
+            "message": "Visual: Transparent main frame with white title text",
+            "date": "2025-11-09"
+        },
+        {
+            "message": "Feature: Add module section headers",
+            "date": "2025-11-09"
+        }
+    ],
+    
+    "notes": [
+        "All visual settings now centralized in config.lua for easy customization",
+        "Module header system allows organized display of different features",
+        "TomTom integration removed in favor of native Blizzard waypoints",
+        "WeakAura visual style matched: transparent frame, white text, clean spacing",
+        "Bar spacing increased to 4px for better visual separation",
+        "Namespace unified across all files using THH table"
+    ]
+}
