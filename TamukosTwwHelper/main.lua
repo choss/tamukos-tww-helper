@@ -219,6 +219,13 @@ local defaultSettings = {
             profQuest = true,        -- Profession trainer quests
             treatise = true,         -- Weekly craftable treatises
             ignoredProfessions = {}  -- Per-profession ignore list (index-based: 1-11)
+        },
+        mythicPlus = {
+            enabled = true,
+            ownKey = true,           -- Show player's own keystone
+            party = true,            -- Show party member keystones
+            raid = false,            -- Show raid member keystones (disabled by default)
+            guild = false            -- Show guild member keystones (disabled by default)
         }
     },
     ui = {
@@ -691,6 +698,13 @@ SlashCmdList["TAMUKOWWH"] = function(msg)
         else
             THH:Print("Delves module not loaded!")
         end
+    elseif cmd == "keys" or cmd == "mythicplus" or cmd == "mplus" then
+        THH:Print("=== MYTHIC+ KEYSTONE DEBUG ===")
+        if THH.activeModules.mythicPlus then
+            THH:Print(THH.activeModules.mythicPlus:GetStatus())
+        else
+            THH:Print("Mythic+ module not loaded!")
+        end
     elseif cmd == "waypoint" and THH.activeModules.delves then
         THH.activeModules.delves:ClearWaypoints()
     else
@@ -700,6 +714,7 @@ SlashCmdList["TAMUKOWWH"] = function(msg)
         THH:Print("  /twwh debug - Show debug info")
         THH:Print("  /twwh test - Test timer update")
         THH:Print("  /twwh delves - Debug delve status")
+        THH:Print("  /twwh keys - Check Mythic+ keystone library status")
         THH:Print("  /twwh waypoint - Clear waypoint")
     end
 end

@@ -127,18 +127,88 @@ Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 
 - **Configuration:** Extensive tracked currency config in `main.lua` defaults
 - **Note:** Needs configuration UI for enabling/disabling optional currencies
 
+#### 8. Weekly Quests Module (`modules/WeeklyQuestsModule.lua`)
+- **Status:** ✅ Complete with 10 activities
+- **Features:**
+  - Tracks 10 weekly activities with quest IDs
+  - Activities: Spread the Light (83240), Delve Disruptions (83333), Weekly Awakening (83363), Theater Troupe (83229), Special Assignment (82659), PvP Weeklies (82653, 82679), Emissary Quests (82355), Archive Weekly (84370), Dungeon Weekly (84446)
+  - Uses `C_QuestLog.IsQuestFlaggedCompleted()` for completion status
+  - Progress bars show activity name with checkmark when complete
+  - Green (incomplete) / Yellow (complete) color coding
+  - `hideCompleted` config option to hide finished activities
+  - Auto-updates with QUEST_LOG_UPDATE event
+  - Per-activity enable/disable configuration
+- **Key Functions:** `Update()`, `CheckQuestCompletion()`
+
+#### 9. Professions Module (`modules/ProfessionsModule.lua`)
+- **Status:** ✅ Complete with comprehensive tracking
+- **Features:**
+  - Tracks 11 professions: Alchemy, Blacksmithing, Enchanting, Engineering, Herbalism, Inscription, Jewelcrafting, Leatherworking, Mining, Skinning, Tailoring
+  - 6 event types per profession:
+    * Treasure/Chest tracking (quest completion)
+    * Artisan's Consortium weekly orders (quest completion)
+    * Darkmoon Faire profession quests (monthly, disabled by default)
+    * Gathering drops (tradeskill events)
+    * Profession trainer quests (quest completion)
+    * Weekly treatises (crafting/item tracking)
+  - Uses `C_TradeSkillUI` API for profession data
+  - Knowledge Points tracking and display
+  - Specialization progress (current/max)
+  - Smart filtering: `hideCompleted`, `hideMax` (maxed specializations)
+  - Per-profession ignore list (index-based 1-11)
+  - Per-event-type enable/disable
+  - Auto-updates with TRADE_SKILL_UPDATE, QUEST_LOG_UPDATE events
+  - Extensive quest ID database for all profession activities
+- **Key Functions:** `Update()`, `GetProfessionData()`, `CheckActivity()`
+
+#### 10. Mythic+ Keystones Module (`modules/MythicPlusModule.lua`)
+- **Status:** ✅ Complete with multi-library support
+- **Features:**
+  - **3-Tier Library System (runs simultaneously with deduplication):**
+    * Priority 1: LibKeystone (DBM/BigWigs) - callback-based keystone tracking
+    * Priority 2: LibOpenRaid-1.0 (Details) - synchronous keystone data
+    * Priority 3: Native WoW API - player's own keystone only
+  - **Library Integration:**
+    * LibKeystone: Uses `Register(callback)` for event-driven updates, `Request("PARTY"/"GUILD")` for data requests
+    * LibOpenRaid: Uses `GetAllKeystonesInfo()` for synchronous access
+    * Both libraries requested simultaneously, player deduplication ensures single display
+  - **Dungeon Abbreviations:**
+    * 60+ dungeons from Legion through TWW Season 2+
+    * Matches DBM naming conventions (max 6 characters)
+    * Hardcoded DUNGEON_NAMES table with auto-generation fallback
+    * Examples: ARAK (Ara-Kara), DAWN (Dawnbreaker), PRIORY, COT, SV, etc.
+  - **Display Features:**
+    * Class-colored player names using `C_ClassColor.GetClassColor()`
+    * Format: "|cFFXXXXXXPlayerName|r | DUNGEON+LEVEL" (e.g., "Tamuko | ARAK+15")
+    * Smart caching for dungeon name lookups
+  - **Configuration:**
+    * `ownKey` = true (show own keystone)
+    * `party` = true (show party keystones) - **default enabled**
+    * `raid` = false (show raid keystones)
+    * `guild` = false (show guild keystones) - **default disabled**
+  - **Debug Command:** `/twwh keys` shows "Tracking X keystones (LibKeystone + LibOpenRaid)" or single library
+  - **Guild Roster Tracking:** Maintains guild member list for filtering
+  - Auto-updates with CHALLENGE_MODE_COMPLETED, BAG_UPDATE, GROUP_ROSTER_UPDATE events
+- **Key Functions:** `Initialize()`, `RequestKeystoneData()`, `GetKeystoneData()`, `GetDungeonAbbreviation()`, `GetStatus()`
+- **Dependencies:** Optional LibKeystone (DBM/BigWigs) and LibOpenRaid-1.0 (Details) via LibStub
+
 ### 🔄 IN PROGRESS
 
-None - Core modules complete
+None - All 10 core modules complete
 
 ### 📋 PENDING MODULES
 
-#### 8. Currency Configuration UI
+#### 11. Rares Module
+- **Features:** Rare spawn tracking, loot tracking, completion status
+- **Priority:** Low - additional feature beyond core modules
+- **Note:** From WeakAura rare tracking section
+
+#### 12. Currency Configuration UI
 - **Features:** In-game interface to enable/disable optional currencies/items
 - **Priority:** Medium - many currencies disabled by default
 - **Note:** Currently requires manual `TamukosHelperSV` editing to enable optional items
 
-#### 9. Module Management System
+#### 13. Module Management System
 - **Features:** Enable/disable modules, positioning, configuration UI
 - **Priority:** Low - functional defaults in place
 
@@ -157,7 +227,10 @@ TamukosTwwHelper/
     ├── BountifulDelvesModule.lua # Delve tracking
     ├── FactionModule.lua       # Faction progress
     ├── GreatVaultModule.lua    # Weekly vault progress
-    └── CurrencyModule.lua      # Currency/item tracking
+    ├── CurrencyModule.lua      # Currency/item tracking
+    ├── WeeklyQuestsModule.lua  # Weekly activity tracking
+    ├── ProfessionsModule.lua   # Profession knowledge & activities
+    └── MythicPlusModule.lua    # Keystone tracking
 ```
 
 ### Configuration Schema
@@ -210,6 +283,30 @@ THH.db = {
                 ["211297"] = true,   -- Fractured Spark of Omens
                 -- 9 optional currencies disabled by default
             }
+        },
+        weeklyQuests = {
+            enabled = true,
+            hideCompleted = true,
+            -- Per-activity toggles
+        },
+        professions = {
+            enabled = true,
+            hideCompleted = true,
+            hideMax = false,
+            chest = true,
+            craftOrder = true,
+            dmfQuest = false,
+            drops = true,
+            profQuest = true,
+            treatise = true,
+            ignoredProfessions = {}
+        },
+        mythicPlus = {
+            enabled = true,
+            ownKey = true,
+            party = true,    -- Default enabled
+            raid = false,
+            guild = false    -- Default disabled
         }
     },
     ui = {
@@ -285,6 +382,7 @@ THH:RegisterModule("moduleName", MyModule)
 /twwh waypoint     # Clear all waypoints
 /twwh toggle       # Show/hide main frame
 /twwh reset        # Reset frame position
+/twwh keys         # Mythic+ keystone debug (shows active library)
 
 # Git status
 git log --oneline -5    # Recent commits
@@ -299,13 +397,17 @@ git status             # Working tree status
 3. **Faction Progress:** ✅ 8 TWW factions (major + minor)
 4. **Great Vault:** ✅ Short style with tier indicators
 5. **Currency Tracking:** ✅ Crests, PvP, and 13 individual currencies/items
+6. **Weekly Quests:** ✅ 10 weekly activities with completion tracking
+7. **Professions:** ✅ 11 professions × 6 activity types
+8. **Mythic+ Keystones:** ✅ Multi-library support with deduplication
 
 ### Potential Enhancements (Low Priority)
-1. **Currency Configuration UI:** In-game panel to enable optional currencies
-2. **Module Configuration UI:** In-game options panel for all modules
-3. **Visual Customization:** Bar colors, fonts, sizes
-4. **Additional Features:** More timers, quests, special events
-5. **Performance:** Optimization if needed
+1. **Rares Module:** Rare spawn tracking from WeakAura
+2. **Currency Configuration UI:** In-game panel to enable optional currencies
+3. **Module Configuration UI:** In-game options panel for all modules
+4. **Visual Customization:** Bar colors, fonts, sizes
+5. **Additional Features:** More timers, quests, special events
+6. **Performance:** Optimization if needed
 
 ## Context Preservation Notes
 - User prefers incremental development with testing phases
@@ -316,10 +418,8 @@ git status             # Working tree status
 - WeakAura source provides exact specifications for implementation
 
 ## Files Modified This Session
-- `modules/CurrencyModule.lua` (NEW - currency tracking with 3 display modes)
-- `main.lua` (added currency module config defaults)
-- `TamukosTwwHelper.toc` (added CurrencyModule.lua)
-- `PROJECT_STATE.md` (updated with currency tracking module)
+- `modules/MythicPlusModule.lua` (updated - multi-library deduplication)
+- `PROJECT_STATE.md` (updated - Mythic+ module documentation)
 
 ---
-**End of Session State - Core Modules Complete Including Currency Tracking**
+**End of Session State - 10 Core Modules Complete Including Mythic+ Keystones**

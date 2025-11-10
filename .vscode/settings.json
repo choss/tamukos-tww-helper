@@ -17,7 +17,8 @@
     "Lua.diagnostics.globals": [
         "SlashCmdList",
         "GameTooltip",
-        "UiMapPoint"
+        "UiMapPoint",
+        "RAID_CLASS_COLORS"
     ],
     "Lua.type.weakUnionCheck": true
 }
