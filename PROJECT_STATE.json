@@ -114,6 +114,12 @@
             "feature": "Module Management System",
             "description": "In-game configuration UI for all module settings",
             "priority": "Low"
+        },
+        {
+            "feature": "User-Configurable Module Ordering",
+            "description": "Allow users to manually define the display order of modules via drag-and-drop or saved preferences",
+            "priority": "Low",
+            "notes": "Currently modules display in fixed order: Activities→Delves→Factions→Vault→Currency→Weekly→Professions→Mythic+→Rares. Feature would allow customization stored in THH.db.ui.moduleOrder. TODO added in main.lua line 670."
         }
     ],
     

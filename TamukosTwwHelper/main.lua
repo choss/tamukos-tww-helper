@@ -667,6 +667,9 @@ function THH:RepositionAllBars()
         
         -- Define module ordering and mapping
         -- Some modules use different names for headers vs bars
+        -- TODO: Make module order user-configurable (drag-and-drop or manual order definition)
+        --       This would allow users to customize which modules appear first/last
+        --       Could be stored in SavedVariables as THH.db.ui.moduleOrder override
         local moduleMapping = {
             activities = "activities",  -- header_activities
             timer = "activities",       -- timer_* bars

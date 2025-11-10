@@ -408,6 +408,7 @@ git status             # Working tree status
 4. **Visual Customization:** Bar colors, fonts, sizes
 5. **Additional Features:** More timers, quests, special events
 6. **Performance:** Optimization if needed
+7. **User-Configurable Module Ordering:** Allow users to manually define the display order of modules (drag-and-drop or saved order preference). Currently modules are displayed in fixed order: Activities→Delves→Factions→Vault→Currency→Weekly→Professions→Mythic+→Rares. Feature would allow customization via SavedVariables override.
 
 ## Context Preservation Notes
 - User prefers incremental development with testing phases
