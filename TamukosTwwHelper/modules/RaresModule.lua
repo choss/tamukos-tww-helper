@@ -165,6 +165,7 @@ function RaresModule:Update()
                         local zoneBar = THH:CreateProgressBar(zoneHeaderId, zoneInfo.name, {r = 0.6, g = 0.6, b = 0.6, a = 0.8})
                         zoneBar:UpdateProgress(100, zoneInfo.name, "")
                         visibleBars[zoneHeaderId] = true
+                        self.activeBars[zoneHeaderId] = zoneBar  -- Track zone headers too
                     end
                     lastZone = rare.zone
                 end

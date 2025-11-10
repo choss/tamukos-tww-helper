@@ -321,6 +321,16 @@ function ProgressBar:Destroy()
     if self.glowAnimation then
         self.glowAnimation:Stop()
     end
+    if self.glowFrame then
+        self.glowFrame:Hide()
+        self.glowFrame:SetParent(nil)
+        self.glowFrame = nil
+    end
+    if self.backgroundBar then
+        self.backgroundBar:Hide()
+        self.backgroundBar:SetParent(nil)
+        self.backgroundBar = nil
+    end
     if self.frame then
         self.frame:Hide()
         self.frame:SetParent(nil)

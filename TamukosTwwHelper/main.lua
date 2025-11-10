@@ -301,6 +301,11 @@ function THH:OnAddonLoaded()
     -- Create main UI frame
     self:CreateMainFrame()
     
+    -- Initialize configuration UI
+    if self.ConfigUI and self.ConfigUI.Initialize then
+        self.ConfigUI:Initialize()
+    end
+    
     -- Initialize modules
     self:InitializeModules()
 end
@@ -613,11 +618,16 @@ function THH:RemoveProgressBar(id)
     if barOrHeader.isHeader then
         if barOrHeader.frame then
             barOrHeader.frame:Hide()
+            barOrHeader.frame:SetParent(nil)
             barOrHeader.frame = nil
         end
     else
-        if barOrHeader.frame then
+        -- Use Destroy method for proper cleanup of progress bars
+        if barOrHeader.Destroy then
+            barOrHeader:Destroy()
+        elseif barOrHeader.frame then
             barOrHeader.frame:Hide()
+            barOrHeader.frame:SetParent(nil)
             barOrHeader.frame = nil
         end
     end
@@ -795,6 +805,12 @@ SlashCmdList["TAMUKOWWH"] = function(msg)
         end
     elseif cmd == "waypoint" and THH.activeModules.delves then
         THH.activeModules.delves:ClearWaypoints()
+    elseif cmd == "config" then
+        if THH.ConfigUI and THH.ConfigUI.OpenSettings then
+            THH.ConfigUI:OpenSettings()
+        else
+            THH:Print("Config UI not loaded!")
+        end
     else
         THH:Print("Commands:")
         THH:Print("  /twwh toggle - Hide/show frame")
@@ -804,6 +820,7 @@ SlashCmdList["TAMUKOWWH"] = function(msg)
         THH:Print("  /twwh delves - Debug delve status")
         THH:Print("  /twwh keys - Check Mythic+ keystone library status")
         THH:Print("  /twwh waypoint - Clear waypoint")
+        THH:Print("  /twwh config - Open config panel")
     end
 end
 

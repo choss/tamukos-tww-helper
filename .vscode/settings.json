@@ -18,7 +18,9 @@
         "SlashCmdList",
         "GameTooltip",
         "UiMapPoint",
-        "RAID_CLASS_COLORS"
+        "RAID_CLASS_COLORS",
+        "Settings",
+        "CreateSettingsListSectionHeaderInitializer"
     ],
     "Lua.type.weakUnionCheck": true
 }
