@@ -29,23 +29,8 @@ local FactionModule = {
     headerCreated = false,
     bars = {},
     
-    -- Faction IDs
-    factions = {
-        -- Major factions (renown system)
-        major = {
-            {id = 2594, name = "Assembly of the Deeps", color = THH.Config:GetColorTable("modules", "assembly_of_the_deeps")},
-            {id = 2590, name = "Council of Dornogal", color = THH.Config:GetColorTable("modules", "council_of_dornogal")},
-            {id = 2570, name = "Hallowfall Arathi", color = THH.Config:GetColorTable("modules", "hallowfall_arathi")},
-            {id = 2600, name = "Severed Threads", color = THH.Config:GetColorTable("modules", "severed_threads")},
-        },
-        -- Minor factions (friendship system)
-        minor = {
-            {id = 2640, name = "Brann Bronzebeard", color = THH.Config:GetColorTable("modules", "brann_bronzebeard")},
-            {id = 2605, name = "The General", color = THH.Config:GetColorTable("modules", "the_general")},
-            {id = 2607, name = "The Vizier", color = THH.Config:GetColorTable("modules", "the_vizier")},
-            {id = 2601, name = "The Weaver", color = THH.Config:GetColorTable("modules", "the_weaver")},
-        }
-    }
+    -- Get faction data from THH.Data
+    factions = THH.Data.Factions
 }
 
 function FactionModule:Initialize()

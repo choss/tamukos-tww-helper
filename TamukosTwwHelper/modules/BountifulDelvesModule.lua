@@ -21,124 +21,14 @@ Version: 1.0
 
 local BountifulDelvesModule = {}
 
--- Zone ID mapping (TWW zones)
-local ZONE_IDS = {
-    [1] = 2248, -- Isle of Dorn
-    [2] = 2214, -- The Ringing Deeps  
-    [3] = 2215, -- Hallowfall
-    [4] = 2255, -- Azj-Kahet
-    [5] = 2346, -- Undermine (Season 2)
-    [6] = 2371  -- K'aresh (Season 3)
-}
+-- Use delve database and zone mapping from THH.Data
+local DELVE_DATABASE = THH.Data.Delves
 
--- Delve database with coordinates and information
-local DELVE_DATABASE = {
-    {
-        name = "The Dread Pit",
-        delveID = 7788,
-        zone = 2,
-        x = 74.2,
-        y = 37.3
-    },
-    {
-        name = "Earthcrawl Mines", 
-        delveID = 7787,
-        zone = 1, 
-        x = 38.6,
-        y = 74.0
-    },
-    {
-        name = "Fungal Folly",
-        delveID = 7779,
-        zone = 1,
-        x = 52.03,
-        y = 65.77
-    },
-    {
-        name = "Kriegval's Rest",
-        delveID = 7781,
-        zone = 1,
-        x = 62.19,
-        y = 42.7
-    },
-    {
-        name = "Mycomancer Cavern",
-        delveID = 7780,
-        zone = 3,
-        x = 71.3,
-        y = 31.2
-    },
-    {
-        name = "Nightfall Sanctum",
-        delveID = 7785,
-        zone = 3,
-        x = 34.32,
-        y = 47.43
-    },
-    {
-        name = "The Sinkhole",
-        delveID = 7783,
-        zone = 3,
-        x = 50.6,
-        y = 53.3
-    },
-    {
-        name = "Skittering Breach",
-        delveID = 7789,
-        zone = 3,
-        x = 65.48,
-        y = 61.74
-    },
-    {
-        name = "The Spiral Weave",
-        delveID = 7790,
-        zone = 4,
-        x = 45.0,
-        y = 19.0
-    },
-    {
-        name = "Tak-Rethan Abyss",
-        delveID = 7784,
-        zone = 4,
-        x = 55.0,
-        y = 73.92
-    },
-    {
-        name = "The Underkeep",
-        delveID = 7786,
-        zone = 4,
-        x = 51.85,
-        y = 88.3
-    },
-    {
-        name = "The Waterworks",
-        delveID = 7782,
-        zone = 2, 
-        x = 46.42,
-        y = 48.71
-    },
-    {
-        name = "Excavation Site 9",
-        delveID = 8181,
-        zone = 2,
-        x = 79.0,
-        y = 96.7
-    },
-    {
-        name = "Sidestreet Sluice",
-        delveID = 8246,
-        zone = 5,
-        x = 35.2,
-        y = 52.6
-    },
-    {
-        name = "Archival Assault",
-        delveID = 8273,
-        zone = 6,
-        x = 55.0,
-        y = 48.0
-    }
-}
+-- Build ZONE_IDS mapping from THH.Data.DelveZones
+local ZONE_IDS = {}
+for zoneNum, zoneData in pairs(THH.Data.DelveZones) do
+    ZONE_IDS[zoneNum] = zoneData.zoneID
+end
 
 function BountifulDelvesModule:Initialize()
     self.activeDelves = {}
@@ -307,17 +197,13 @@ function BountifulDelvesModule:CreateTooltip(delveInfo)
 end
 
 function BountifulDelvesModule:GetZoneName(mapID)
-    -- Abbreviated zone names for compact display
-    local zoneAbbreviations = {
-        [2248] = "IoD",      -- Isle of Dorn
-        [2214] = "Deeps",    -- The Ringing Deeps
-        [2215] = "HFall",    -- Hallowfall
-        [2255] = "AK",       -- Azj-Kahet
-        [2346] = "UM",       -- Undermine
-        [2371] = "K'aresh"   -- K'aresh
-    }
-    
-    return zoneAbbreviations[mapID] or "Unknown"
+    -- Use abbreviated zone names from THH.Data
+    for _, zoneData in pairs(THH.Data.DelveZones) do
+        if zoneData.zoneID == mapID then
+            return zoneData.abbr
+        end
+    end
+    return "Unknown"
 end
 
 function BountifulDelvesModule:SetWaypoint(delveInfo)

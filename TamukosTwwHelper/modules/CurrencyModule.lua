@@ -25,45 +25,8 @@ Version: 1.0
 
 local CurrencyModule = {}
 
--- Currency database with IDs, colors, and display info
-local CURRENCY_DATA = {
-    -- Crests (for compact bar) - Season 3 Harbinger Crests
-    crests = {
-        name = "Crests",
-        items = {
-            {id = 3284, name = "Weathered", color = THH.Config:GetColorTable("modules", "weathered")},
-            {id = 3286, name = "Carved", color = THH.Config:GetColorTable("modules", "carved")},
-            {id = 3288, name = "Runed", color = THH.Config:GetColorTable("modules", "runed")},
-            {id = 3290, name = "Gilded", color = THH.Config:GetColorTable("modules", "gilded")}
-        }
-    },
-    
-    -- PvP Currencies (for compact bar)
-    pvp = {
-        name = "PvP",
-        items = {
-            {id = 1792, name = "Honor", color = THH.Config:GetColorTable("modules", "honor")},
-            {id = 1602, name = "Conquest", color = THH.Config:GetColorTable("modules", "conquest")}
-        }
-    },
-    
-    -- Individual currencies/items
-    individual = {
-        {id = 3008, name = "Valorstones", type = "currency", color = THH.Config:GetColorTable("modules", "valorstones")},
-        {id = 3028, name = "Restored Coffer Key", type = "currency", color = THH.Config:GetColorTable("modules", "coffer_key")},
-        {id = 211296, name = "Spark of Omens", type = "item", color = THH.Config:GetColorTable("modules", "spark")},
-        {id = 211297, name = "Fractured Spark of Omens", type = "item", color = THH.Config:GetColorTable("modules", "fractured_spark")},
-        {id = 2815, name = "Resonance Crystals", type = "currency", color = THH.Config:GetColorTable("modules", "resonance"), enabled = false},
-        {id = 3056, name = "Kej", type = "currency", color = THH.Config:GetColorTable("modules", "kej"), enabled = false},
-        {id = 220769, name = "Algari Token of Merit", type = "item", color = THH.Config:GetColorTable("modules", "merit"), enabled = false},
-        {id = 210814, name = "Artisan's Acuity", type = "item", color = THH.Config:GetColorTable("modules", "acuity"), enabled = false},
-        {id = 229899, name = "Coffer Key Shard", type = "item", color = THH.Config:GetColorTable("modules", "shard"), enabled = false},
-        {id = 212493, name = "Odd Glob of Wax", type = "item", color = {r = 0.82, g = 0.45, b = 0.16}, enabled = false},
-        {id = 206350, name = "Radiant Remnant", type = "item", color = {r = 0.78, g = 0.69, b = 0.31}, enabled = false},
-        {id = 2123, name = "Bloody Tokens", type = "currency", color = {r = 0.48, g = 0.20, b = 0.22}, enabled = false},
-        {id = 137642, name = "Mark of Honor", type = "item", color = {r = 0.67, g = 0.48, b = 0.14}, enabled = false}
-    }
-}
+-- Get currency database from THH.Data
+local CURRENCY_DATA = THH.Data.Currency
 
 function CurrencyModule:Initialize()
     self.activeBars = {}

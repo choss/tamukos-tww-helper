@@ -10,6 +10,7 @@ embeds.xml
 
 # Core files
 theme.lua
+data.lua
 progressbar.lua
 main.lua
 

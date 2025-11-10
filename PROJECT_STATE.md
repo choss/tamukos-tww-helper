@@ -1,6 +1,6 @@
 # Tamuko's TWW Helper - Project State Documentation
-**Date:** November 9, 2025  
-**Session:** WeakAura to WoW Addon Conversion Project
+**Date:** November 10, 2025  
+**Session:** Database Extraction & Architecture Refactoring
 
 ## Project Overview
 Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 1:1 functionality using modern WoW API (11.0.5+). The project follows an incremental, module-based development approach.
@@ -11,6 +11,19 @@ Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 
 ## Current Progress Status
 
 ### ✅ COMPLETED MODULES
+
+#### 0. Architecture - Three-Layer Separation
+- **Status:** ✅ Complete - Major refactoring completed
+- **Files:**
+  - `theme.lua` - All visual styling (colors, fonts, spacing)
+  - `data.lua` - All tracking configuration (quest IDs, currency IDs, coordinates)
+  - `modules/*.lua` - Pure business logic referencing THH.Data and THH.Config
+- **Key Achievement:** Separation of concerns - data, styling, and logic are independent
+- **Benefits:**
+  - Single source of truth for quest IDs, coordinates, etc.
+  - Easy season updates (just modify data.lua)
+  - Preparation for future configuration UI
+  - Modules only contain logic, not hardcoded IDs
 
 #### 1. Core Addon Framework (`main.lua`)
 - **Status:** ✅ Complete and stable
@@ -192,16 +205,37 @@ Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 
 - **Key Functions:** `Initialize()`, `RequestKeystoneData()`, `GetKeystoneData()`, `GetDungeonAbbreviation()`, `GetStatus()`
 - **Dependencies:** Optional LibKeystone (DBM/BigWigs) and LibOpenRaid-1.0 (Details) via LibStub
 
+#### 11. Rares Module (`modules/RaresModule.lua`)
+- **Status:** ✅ Complete with tooltips and waypoints
+- **Features:**
+  - Tracks 60+ rare spawns across 4 TWW zones
+  - Zones: Azj-Kahet (2255), Hallowfall (2215), Isle of Dorn (2248), The Ringing Deeps (2214)
+  - Uses `C_QuestLog.IsQuestFlaggedCompleted()` for completion tracking
+  - **Interactive Tooltips:**
+    * Rare name
+    * Location with zone name and coordinates
+    * NPC ID and Quest ID
+    * Completion status (color-coded)
+    * "Ctrl + Left Click to set waypoint" instruction
+  - **Waypoint Integration:**
+    * Ctrl+Click to set waypoint using `C_Map.SetUserWaypoint()`
+    * `C_SuperTrack.SetSuperTrackedUserWaypoint()` for auto-tracking
+  - **Display Options:**
+    * Zone headers (optional grouping)
+    * Current zone filtering
+    * Hide completed rares
+    * Show coordinates on bars
+  - Color coding: Green (incomplete), Yellow (complete)
+  - Auto-updates every 1 second + quest events
+- **Key Functions:** `Update()`, `SetWaypoint()`, `IsRareCompleted()`, `GetCurrentZone()`
+- **Database:** Complete rare spawn data from THH.Data.Rares
+- **Configuration:** Zone filtering, completion hiding, coordinate display
+
 ### 🔄 IN PROGRESS
 
-None - All 10 core modules complete
+None - All 11 core modules complete + architecture refactoring done
 
 ### 📋 PENDING MODULES
-
-#### 11. Rares Module
-- **Features:** Rare spawn tracking, loot tracking, completion status
-- **Priority:** Low - additional feature beyond core modules
-- **Note:** From WeakAura rare tracking section
 
 #### 12. Currency Configuration UI
 - **Features:** In-game interface to enable/disable optional currencies/items
@@ -219,8 +253,9 @@ None - All 10 core modules complete
 TamukosTwwHelper/
 ├── TamukosTwwHelper.toc        # Addon manifest
 ├── embeds.xml                  # External libraries
+├── theme.lua                   # Visual configuration (colors, fonts)
+├── data.lua                    # Database configuration (IDs, coordinates)
 ├── main.lua                    # Core framework
-├── config.lua                  # Visual configuration
 ├── progressbar.lua             # UI component (dual-layer)
 └── modules/
     ├── TimerModule.lua         # Event timers
@@ -230,7 +265,68 @@ TamukosTwwHelper/
     ├── CurrencyModule.lua      # Currency/item tracking
     ├── WeeklyQuestsModule.lua  # Weekly activity tracking
     ├── ProfessionsModule.lua   # Profession knowledge & activities
-    └── MythicPlusModule.lua    # Keystone tracking
+    ├── MythicPlusModule.lua    # Keystone tracking
+    └── RaresModule.lua         # Rare spawn tracking
+```
+
+### Data Architecture (New)
+```lua
+-- theme.lua: Visual styling only
+THH.Config = {
+    colors = {
+        modules = {
+            assembly_of_the_deeps = {r, g, b, a},
+            weathered = {r, g, b, a},
+            -- ... all module colors
+        }
+    },
+    fonts = { ... },
+    spacing = { ... }
+}
+
+-- data.lua: All tracking configuration
+THH.Data = {
+    Timers = {
+        beledarShadow = { questID, interval, duration, epoch, ... },
+        theaterTroupe = { ... }
+    },
+    Delves = {
+        {name, delveID, zone, x, y},
+        -- ... 15 delves
+    },
+    DelveZones = {
+        [1] = {name, zoneID, abbr},
+        -- ... 6 zones
+    },
+    Factions = {
+        major = {{id, name, color}, ...},
+        minor = {{id, name, color}, ...}
+    },
+    Currency = {
+        crests = {name, items = {{id, name, color}, ...}},
+        pvp = {name, items = {{id, name, color}, ...}},
+        individual = {{id, name, type, color, enabled}, ...}
+    },
+    WeeklyQuests = {
+        spreadLight = {name, questIDs, required, showProgress, isWeekend, color},
+        -- ... 11 activities
+    },
+    Professions = {
+        {id, name, skillLineID, activities = {chest, craftOrder, ...}},
+        -- ... 11 professions
+    },
+    Rares = {
+        {name, npcID, questID, zone, x, y},
+        -- ... 60+ rares
+    },
+    RareZones = {
+        [1] = {name, zoneID},
+        -- ... 4 zones
+    }
+}
+
+-- modules/*.lua: Business logic only
+-- References: THH.Data.*, THH.Config.*
 ```
 
 ### Configuration Schema
@@ -397,9 +493,11 @@ git status             # Working tree status
 3. **Faction Progress:** ✅ 8 TWW factions (major + minor)
 4. **Great Vault:** ✅ Short style with tier indicators
 5. **Currency Tracking:** ✅ Crests, PvP, and 13 individual currencies/items
-6. **Weekly Quests:** ✅ 10 weekly activities with completion tracking
+6. **Weekly Quests:** ✅ 11 weekly activities with completion tracking
 7. **Professions:** ✅ 11 professions × 6 activity types
 8. **Mythic+ Keystones:** ✅ Multi-library support with deduplication
+9. **Rares Module:** ✅ 60+ rare spawns with tooltips and waypoints
+10. **Architecture Refactoring:** ✅ Three-layer separation (theme.lua, data.lua, modules)
 
 ### Potential Enhancements (Low Priority)
 1. **Rares Module:** Rare spawn tracking from WeakAura
@@ -419,8 +517,17 @@ git status             # Working tree status
 - WeakAura source provides exact specifications for implementation
 
 ## Files Modified This Session
-- `modules/MythicPlusModule.lua` (updated - multi-library deduplication)
-- `PROJECT_STATE.md` (updated - Mythic+ module documentation)
+- `theme.lua` (created - visual configuration separation)
+- `data.lua` (created - database centralization)
+- `modules/TimerModule.lua` (refactored - uses THH.Data.Timers)
+- `modules/BountifulDelvesModule.lua` (refactored - uses THH.Data.Delves, fixed coordinates)
+- `modules/FactionModule.lua` (refactored - uses THH.Data.Factions)
+- `modules/CurrencyModule.lua` (refactored - uses THH.Data.Currency)
+- `modules/WeeklyQuestsModule.lua` (refactored - uses THH.Data.WeeklyQuests)
+- `modules/ProfessionsModule.lua` (refactored - uses THH.Data.Professions)
+- `modules/RaresModule.lua` (completed - tooltips, waypoints, uses THH.Data.Rares)
+- `TamukosTwwHelper.toc` (updated - added theme.lua and data.lua load order)
+- `PROJECT_STATE.md` (updated - architecture refactoring documentation)
 
 ---
-**End of Session State - 10 Core Modules Complete Including Mythic+ Keystones**
+**End of Session State - 11 Core Modules Complete + Architecture Refactoring**

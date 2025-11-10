@@ -39,25 +39,21 @@ Version: 1.0
 
 local ProfessionsModule = {}
 
--- Profession database with skill IDs and abbreviated names
-local PROFESSIONS = {
-    [171] = {name = "AL", fullName = "Alchemy", skillID = 2871, index = 1},
-    [164] = {name = "BS", fullName = "Blacksmithing", skillID = 2872, index = 2},
-    [333] = {name = "EC", fullName = "Enchanting", skillID = 2874, index = 3},
-    [202] = {name = "EG", fullName = "Engineering", skillID = 2875, index = 4},
-    [182] = {name = "HB", fullName = "Herbalism", skillID = 2877, index = 5},
-    [773] = {name = "IS", fullName = "Inscription", skillID = 2878, index = 6},
-    [755] = {name = "JC", fullName = "Jewelcrafting", skillID = 2879, index = 7},
-    [165] = {name = "LW", fullName = "Leatherworking", skillID = 2880, index = 8},
-    [186] = {name = "MN", fullName = "Mining", skillID = 2881, index = 9},
-    [393] = {name = "SK", fullName = "Skinning", skillID = 2882, index = 10},
-    [197] = {name = "TL", fullName = "Tailoring", skillID = 2883, index = 11}
-}
+-- Profession database - build lookup from THH.Data
+local PROFESSIONS = {}
+for _, prof in ipairs(THH.Data.Professions) do
+    PROFESSIONS[prof.skillLineID] = {
+        name = prof.name:sub(1, 2):upper(),  -- First 2 letters abbreviated
+        fullName = prof.name,
+        skillID = prof.skillLineID,
+        index = prof.id
+    }
+end
 
 -- Ordered list for consistent display
 local PROFESSION_ORDER = {171, 164, 333, 202, 182, 773, 755, 165, 186, 393, 197}
 
--- Event types with quest data
+-- Event types with quest data from THH.Data
 local EVENT_TYPES = {
     chest = {
         name = "Chests",

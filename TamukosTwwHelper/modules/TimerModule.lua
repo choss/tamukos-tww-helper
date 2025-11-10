@@ -69,43 +69,37 @@ local L = {
 -- Get localized text
 local function GetLocalizedText(key)
     local locale = GetLocale()
+    -- Check if we have localized data in THH.Data
+    for eventKey, eventData in pairs(THH.Data.Timers) do
+        if eventData.name[locale] and eventData.name[locale] == key or eventData.name.enUS == key then
+            return eventData.name[locale] or eventData.name.enUS
+        end
+    end
+    -- Fallback to local L table
     return (L[locale] and L[locale][key]) or L["enUS"][key] or key
 end
 
--- Event database with timing information
+-- Build event database from THH.Data
 local eventDatabase = {
     ["beledarShadow"] = {
         name = GetLocalizedText("Beledar's Shadow"),
-        questID = {81763}, -- Quest that tracks completion
-        questRequired = 1,
+        questID = THH.Data.Timers.beledarShadow.questID,
+        questRequired = THH.Data.Timers.beledarShadow.questRequired,
         color = THH.Config:GetColorTable("modules", "beledars_shadow"),
-        interval = 10800, -- 3 hours
-        duration = 1800,  -- 30 minutes active
-        alertTime = 900,  -- 15 minutes before start
-        -- Region-specific epoch times (server time when event starts)
-        epoch = {
-            [1] = 1725735600, -- North America  
-            [2] = 1725753600, -- Korea
-            [3] = 1725728400, -- Europe
-            [4] = 1725750000, -- Taiwan
-            [5] = 1725753600  -- China
-        }
+        interval = THH.Data.Timers.beledarShadow.interval,
+        duration = THH.Data.Timers.beledarShadow.duration,
+        alertTime = THH.Data.Timers.beledarShadow.alertTime,
+        epoch = THH.Data.Timers.beledarShadow.epoch
     },
     ["theaterTroupe"] = {
         name = GetLocalizedText("Theater Troupe"),
-        questID = {83240},
-        questRequired = 1,
+        questID = THH.Data.Timers.theaterTroupe.questID,
+        questRequired = THH.Data.Timers.theaterTroupe.questRequired,
         color = THH.Config:GetColorTable("modules", "theater_troupe"),
-        interval = 3600,  -- 1 hour
-        duration = 600,   -- 10 minutes active
-        alertTime = 300,  -- 5 minutes before start
-        epoch = {
-            [1] = 1698494405, -- North America
-            [2] = 1698447605, -- Korea  
-            [3] = 1698483605, -- Europe
-            [4] = 1698483605, -- Taiwan
-            [5] = 1698480005  -- China
-        }
+        interval = THH.Data.Timers.theaterTroupe.interval,
+        duration = THH.Data.Timers.theaterTroupe.duration,
+        alertTime = THH.Data.Timers.theaterTroupe.alertTime,
+        epoch = THH.Data.Timers.theaterTroupe.epoch
     }
 }
 
