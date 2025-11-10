@@ -583,13 +583,16 @@ function THH:CreateProgressBar(id, name, color)
         }
     )
     
-    -- Position the bar
+    -- Position the bar - will be repositioned by RepositionAllBars later
     local yOffset = self:CalculateNextYOffset()
     bar:SetPosition("TOPLEFT", self.barContainer, "TOPLEFT", 0, yOffset)
     bar:UpdateProgress(0, name or "Unknown", "")
     
     self.bars[id] = bar
     table.insert(self.barOrder, id)
+    
+    -- Mark that repositioning is needed (will happen after all updates)
+    self.needsReposition = true
     
     return bar
 end
@@ -627,6 +630,79 @@ function THH:RemoveProgressBar(id)
 end
 
 function THH:RepositionAllBars()
+    -- Sort barOrder to ensure deterministic positioning
+    -- This ensures bars appear in the same order on first login and after reloads
+    table.sort(self.barOrder, function(a, b)
+        -- Extract module name from ID
+        -- Headers: "header_modulename"
+        -- Bars: "modulename_something"
+        local aIsHeader = a:match("^header_")
+        local bIsHeader = b:match("^header_")
+        
+        local aModule, aRest
+        local bModule, bRest
+        
+        if aIsHeader then
+            aModule = a:match("^header_(.+)$")
+            aRest = "0_header"  -- Headers sort before bars within module
+        else
+            aModule = a:match("^([^_]+)_") or a
+            aRest = a
+        end
+        
+        if bIsHeader then
+            bModule = b:match("^header_(.+)$")
+            bRest = "0_header"
+        else
+            bModule = b:match("^([^_]+)_") or b
+            bRest = b
+        end
+        
+        -- Define module ordering and mapping
+        -- Some modules use different names for headers vs bars
+        local moduleMapping = {
+            activities = "activities",  -- header_activities
+            timer = "activities",       -- timer_* bars
+            delves = "delves",          -- header_delves
+            delve = "delves",           -- delve_* bars
+            factions = "factions",      -- header_factions
+            faction = "factions",       -- faction_* bars
+            vault = "vault",            -- header_vault and vault_* bars
+            currency = "currency",      -- header_currency and currency_* bars
+            weekly = "weekly",          -- header_weekly and weekly_* bars
+            professions = "professions", -- header_professions
+            prof = "professions",       -- prof_* bars
+            mythicplus = "mythicplus",  -- header_mythicplus
+            key = "mythicplus",         -- key_* bars
+        }
+        
+        local moduleOrder = {
+            activities = 1,
+            delves = 2,
+            factions = 3,
+            vault = 4,
+            currency = 5,
+            weekly = 6,
+            professions = 7,
+            mythicplus = 8,
+        }
+        
+        -- Map extracted module names to canonical names
+        aModule = moduleMapping[aModule] or aModule
+        bModule = moduleMapping[bModule] or bModule
+        
+        local aOrder = moduleOrder[aModule] or 99
+        local bOrder = moduleOrder[bModule] or 99
+        
+        -- First sort by module order
+        if aOrder ~= bOrder then
+            return aOrder < bOrder
+        end
+        
+        -- Within same module, sort by rest (header comes first "0_header")
+        return aRest < bRest
+    end)
+    
     local yOffset = 0
     
     for _, id in ipairs(self.barOrder) do
@@ -719,10 +795,16 @@ SlashCmdList["TAMUKOWWH"] = function(msg)
     end
 end
 
--- Create update frame for timers
+-- Create update frame for timers and repositioning
 local updateFrame = CreateFrame("Frame")
 updateFrame:SetScript("OnUpdate", function()
     THH:UpdateTimers()
+    
+    -- Check if repositioning is needed and do it once per frame
+    if THH.needsReposition then
+        THH:RepositionAllBars()
+        THH.needsReposition = false
+    end
 end)
 
 -- Initialize addon when loaded

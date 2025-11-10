@@ -111,12 +111,21 @@ function FactionModule:GetMajorFactionInfo(factionID)
         current = max > 0 and max or 2500
     end
     
+    -- Check if there are unclaimed renown rewards
+    -- When you gain a renown level but haven't claimed the rewards yet, 
+    -- renownReputationEarned will be at or exceed the threshold
+    local hasRewards = false
+    if not isMaxed and current >= max then
+        hasRewards = true
+    end
+    
     return {
         name = name,
         renownLevel = data.renownLevel,
         current = current,
         max = max > 0 and max or 2500,
         isMaxed = isMaxed,
+        hasRewards = hasRewards,
         type = "RENOWN"
     }
 end
@@ -182,92 +191,121 @@ function FactionModule:Update()
     local showPercent = THH.db.modules.factions.showPercent
     local sortByType = THH.db.modules.factions.sortByType
     
+    -- Collect all faction bars that need updating
+    local factionBars = {}
+    
     -- Process major factions
-    for _, faction in ipairs(self.factions.major) do
+    for i, faction in ipairs(self.factions.major) do
         if THH.db.modules.factions[tostring(faction.id)] ~= false then
             local info = self:GetMajorFactionInfo(faction.id)
             
             if info then
                 local barId = "faction_" .. faction.id
-                local bar = THH:CreateProgressBar(barId, faction.name, faction.color)
                 
-                -- Ensure color is set (in case bar already existed)
-                bar:SetBarColor(faction.color)
-                
-                -- Format progress text
-                local progress
-                if info.isMaxed then
-                    progress = "MAX"
-                elseif showPercent then
-                    progress = math.floor(info.current / info.max * 100) .. "%"
-                else
-                    progress = info.current .. "/" .. info.max
-                end
-                
-                local rightText = "R" .. info.renownLevel .. " (" .. progress .. ")"
-                
-                -- Update bar (multiply by 100 for percentage)
-                local progressValue = 100  -- Default to full for maxed factions
-                if not info.isMaxed and info.max > 0 then
-                    progressValue = (info.current / info.max) * 100
-                end
-                
-                bar:UpdateProgress(
-                    progressValue,
-                    info.name,
-                    rightText
-                )
-                
-                -- Store color for sorting
-                bar.sortOrder = sortByType and "1_" .. info.name or info.name
-                
-                self.bars[barId] = true
+                -- Store faction data for sorting and creation
+                table.insert(factionBars, {
+                    barId = barId,
+                    faction = faction,
+                    info = info,
+                    sortOrder = sortByType and ("1_" .. string.format("%02d", i) .. "_" .. info.name) or ("major_" .. string.format("%02d", i)),
+                    isMajor = true
+                })
             end
         end
     end
     
     -- Process minor factions
-    for _, faction in ipairs(self.factions.minor) do
+    for i, faction in ipairs(self.factions.minor) do
         if THH.db.modules.factions[tostring(faction.id)] ~= false then
             local info = self:GetMinorFactionInfo(faction.id)
             
             if info then
                 local barId = "faction_" .. faction.id
-                local bar = THH:CreateProgressBar(barId, faction.name, faction.color)
                 
-                -- Ensure color is set (in case bar already existed)
-                bar:SetBarColor(faction.color)
-                
-                -- Format progress text
-                local progress
-                if info.isMaxed then
-                    progress = "MAX"
-                elseif showPercent then
-                    progress = math.floor(info.current / info.max * 100) .. "%"
-                else
-                    progress = info.current .. "/" .. info.max
-                end
-                
-                local rightText = AbbreviateFriendshipLevel(info.reaction) .. " (" .. progress .. ")"
-                
-                -- Update bar (multiply by 100 for percentage)
-                local progressValue = 100  -- Default to full for maxed factions
-                if not info.isMaxed and info.max > 0 then
-                    progressValue = (info.current / info.max) * 100
-                end
-                
-                bar:UpdateProgress(
-                    progressValue,
-                    info.name,
-                    rightText
-                )
-                
-                -- Store sort order
-                bar.sortOrder = sortByType and "2_" .. info.name or info.name
-                
-                self.bars[barId] = true
+                -- Store faction data for sorting and creation
+                table.insert(factionBars, {
+                    barId = barId,
+                    faction = faction,
+                    info = info,
+                    sortOrder = sortByType and ("2_" .. string.format("%02d", i) .. "_" .. info.name) or ("minor_" .. string.format("%02d", i)),
+                    isMajor = false
+                })
             end
         end
+    end
+    
+    -- Sort faction bars by sortOrder
+    table.sort(factionBars, function(a, b)
+        return a.sortOrder < b.sortOrder
+    end)
+    
+    -- Now create/update bars in the correct order
+    for _, data in ipairs(factionBars) do
+        local bar = THH:CreateProgressBar(data.barId, data.faction.name, data.faction.color)
+        
+        -- Ensure color is set (in case bar already existed)
+        bar:SetBarColor(data.faction.color)
+        
+        if data.isMajor then
+            -- Format progress text for major faction
+            local progress
+            if data.info.isMaxed then
+                progress = "MAX"
+            elseif showPercent then
+                progress = math.floor(data.info.current / data.info.max * 100) .. "%"
+            else
+                progress = data.info.current .. "/" .. data.info.max
+            end
+            
+            -- Add yellow question mark if there are unclaimed rewards
+            local rewardIndicator = ""
+            if data.info.hasRewards then
+                rewardIndicator = " |cFFFFD700?|r"  -- Yellow question mark
+            end
+            
+            local rightText = "R" .. data.info.renownLevel .. " (" .. progress .. ")" .. rewardIndicator
+            
+            -- Update bar (multiply by 100 for percentage)
+            local progressValue = 100  -- Default to full for maxed factions
+            if not data.info.isMaxed and data.info.max > 0 then
+                progressValue = (data.info.current / data.info.max) * 100
+            end
+            
+            bar:UpdateProgress(
+                progressValue,
+                data.info.name,
+                rightText
+            )
+        else
+            -- Format progress text for minor faction
+            local progress
+            if data.info.isMaxed then
+                progress = "MAX"
+            elseif showPercent then
+                progress = math.floor(data.info.current / data.info.max * 100) .. "%"
+            else
+                progress = data.info.current .. "/" .. data.info.max
+            end
+            
+            local rightText = AbbreviateFriendshipLevel(data.info.reaction) .. " (" .. progress .. ")"
+            
+            -- Update bar (multiply by 100 for percentage)
+            local progressValue = 100  -- Default to full for maxed factions
+            if not data.info.isMaxed and data.info.max > 0 then
+                progressValue = (data.info.current / data.info.max) * 100
+            end
+            
+            bar:UpdateProgress(
+                progressValue,
+                data.info.name,
+                rightText
+            )
+        end
+        
+        -- Store sort order on bar for reference
+        bar.sortOrder = data.sortOrder
+        
+        self.bars[data.barId] = true
     end
 end
 

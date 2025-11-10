@@ -219,15 +219,15 @@ function GreatVaultModule:Update()
                                        FormatItemLevel(tier2) .. " " .. 
                                        FormatItemLevel(tier3)
                 
-                -- Create or update bar (no progress, just display tiers)
+                -- Create or update bar (always 100% full with blue color)
                 if not self.bars[barId] then
-                    local bar = THH:CreateProgressBar(barId, activityName, {r = 0.4, g = 0.7, b = 1.0, a = 0.8})
-                    bar:UpdateProgress(0, activityName, tierIndicators)
+                    local bar = THH:CreateProgressBar(barId, activityName, {r = 0.4, g = 0.7, b = 1.0, a = 0.8} )
+                    bar:UpdateProgress(100, activityName, tierIndicators)
                     self.bars[barId] = bar
                 else
                     local bar = self.bars[barId]
                     bar:SetShown(true)
-                    bar:UpdateProgress(0, activityName, tierIndicators)
+                    bar:UpdateProgress(100, activityName, tierIndicators)
                 end
                 
                 activeBars[barId] = true
