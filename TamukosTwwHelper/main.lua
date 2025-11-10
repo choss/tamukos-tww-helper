@@ -226,6 +226,13 @@ local defaultSettings = {
             party = true,            -- Show party member keystones
             raid = false,            -- Show raid member keystones (disabled by default)
             guild = false            -- Show guild member keystones (disabled by default)
+        },
+        rares = {
+            enabled = true,
+            hideCompleted = true,    -- Hide completed rares
+            showZoneHeaders = true,  -- Show zone category headers
+            currentZoneOnly = false, -- Only show rares in current zone
+            showCoordinates = true   -- Show coordinates for waypoints
         }
     },
     ui = {
@@ -674,6 +681,7 @@ function THH:RepositionAllBars()
             prof = "professions",       -- prof_* bars
             mythicplus = "mythicplus",  -- header_mythicplus
             key = "mythicplus",         -- key_* bars
+            rares = "rares",            -- header_rares and rare_* bars
         }
         
         local moduleOrder = {
@@ -685,6 +693,7 @@ function THH:RepositionAllBars()
             weekly = 6,
             professions = 7,
             mythicplus = 8,
+            rares = 9,
         }
         
         -- Map extracted module names to canonical names

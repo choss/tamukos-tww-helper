@@ -22,4 +22,4 @@ modules\CurrencyModule.lua
 modules\WeeklyQuestsModule.lua
 modules\ProfessionsModule.lua
 modules\MythicPlusModule.lua
-
+modules\RaresModule.lua
