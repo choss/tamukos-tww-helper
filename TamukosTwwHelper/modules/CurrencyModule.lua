@@ -27,14 +27,14 @@ local CurrencyModule = {}
 
 -- Currency database with IDs, colors, and display info
 local CURRENCY_DATA = {
-    -- Crests (for compact bar)
+    -- Crests (for compact bar) - Season 3 Harbinger Crests
     crests = {
         name = "Crests",
         items = {
-            {id = 2914, name = "Carved", color = {r = 0.67, g = 0.01, b = 0.87}},      -- Purple
-            {id = 2915, name = "Weathered", color = {r = 0.22, g = 0.39, b = 0.89}},   -- Blue
-            {id = 2916, name = "Runed", color = {r = 0.78, g = 0.03, b = 0.81}},       -- Pink/Purple
-            {id = 2917, name = "Gilded", color = {r = 0.19, g = 0.56, b = 0.85}}       -- Light Blue
+            {id = 3284, name = "Weathered", color = {r = 0.180, g = 0.729, b = 0.125}},   -- Green
+            {id = 3286, name = "Carved", color = {r = 0.537, g = 0.776, b = 0.078}},      -- Yellow-Green
+            {id = 3288, name = "Runed", color = {r = 0.902, g = 0.557, b = 0.031}},       -- Orange
+            {id = 3290, name = "Gilded", color = {r = 0.780, g = 0.122, b = 0.059}}       -- Red
         }
     },
     

@@ -66,6 +66,7 @@ THH.modules = THH.modules or {}
 THH.moduleOrder = THH.moduleOrder or {}  -- Ordered list of module names
 THH.activeModules = THH.activeModules or {}
 THH.bars = THH.bars or {}
+THH.barOrder = THH.barOrder or {}  -- Ordered list of bar IDs
 THH.barCount = THH.barCount or 0
 
 -- Simple event system
@@ -366,6 +367,7 @@ function THH:CreateMainFrame()
     self.mainFrame = frame
     self.barContainer = container
     self.bars = {}
+    self.barOrder = {}
     self.barCount = 0
     
     if not self.db.ui.mainFrame.shown then
@@ -458,23 +460,20 @@ end
 
 -- Bar management for modules
 function THH:CalculateNextYOffset()
-    -- Calculate the next Y position by summing up heights of all existing bars/headers
+    -- Calculate the next Y position by summing up heights of all existing bars/headers in order
     local totalOffset = 0
-    local sortedBars = {}
     
-    -- Collect all bars/headers
-    for id, item in pairs(self.bars) do
-        table.insert(sortedBars, {id = id, item = item})
-    end
-    
-    -- Calculate total offset (bar height + text height above bar + spacing)
-    for _, entry in ipairs(sortedBars) do
-        if entry.item.isHeader then
-            totalOffset = totalOffset + THH.Config.spacing.modules.headerHeight + THH.Config.spacing.bars.spacing
-        else
-            -- Bar height + text height extending above + spacing between bars
-            local barTotalHeight = THH.Config.spacing.bars.height + THH.Config.spacing.bars.textHeight
-            totalOffset = totalOffset + barTotalHeight + THH.Config.spacing.bars.spacing
+    -- Use the ordered list to calculate positions
+    for _, id in ipairs(self.barOrder) do
+        local item = self.bars[id]
+        if item then
+            if item.isHeader then
+                totalOffset = totalOffset + THH.Config.spacing.modules.headerHeight + THH.Config.spacing.bars.spacing
+            else
+                -- Bar height + text height extending above + spacing between bars
+                local barTotalHeight = THH.Config.spacing.bars.height + THH.Config.spacing.bars.textHeight
+                totalOffset = totalOffset + barTotalHeight + THH.Config.spacing.bars.spacing
+            end
         end
     end
     
@@ -511,11 +510,12 @@ function THH:CreateModuleHeader(moduleName, displayName)
     headerText:SetTextColor(THH.Config:GetColor("text", "white"))
     headerText:SetJustifyH("LEFT")
     
-    -- Store the header
+    -- Store the header and track order
     self.bars[headerId] = {
         frame = header,
         isHeader = true
     }
+    table.insert(self.barOrder, headerId)
     
     return header
 end
@@ -554,6 +554,7 @@ function THH:CreateProgressBar(id, name, color)
     bar:UpdateProgress(0, name or "Unknown", "")
     
     self.bars[id] = bar
+    table.insert(self.barOrder, id)
     
     return bar
 end
@@ -578,7 +579,37 @@ function THH:RemoveProgressBar(id)
     
     self.bars[id] = nil
     
-    -- No need to reposition - bars are positioned dynamically when created
+    -- Remove from order list
+    for i, barId in ipairs(self.barOrder) do
+        if barId == id then
+            table.remove(self.barOrder, i)
+            break
+        end
+    end
+    
+    -- Reposition all remaining bars to fill the gap
+    self:RepositionAllBars()
+end
+
+function THH:RepositionAllBars()
+    local yOffset = 0
+    
+    for _, id in ipairs(self.barOrder) do
+        local item = self.bars[id]
+        if item then
+            if item.isHeader then
+                -- Reposition header
+                item.frame:ClearAllPoints()
+                item.frame:SetPoint("TOPLEFT", self.barContainer, "TOPLEFT", 0, -yOffset)
+                yOffset = yOffset + THH.Config.spacing.modules.headerHeight + THH.Config.spacing.bars.spacing
+            else
+                -- Reposition bar
+                item:SetPosition("TOPLEFT", self.barContainer, "TOPLEFT", 0, -yOffset)
+                local barTotalHeight = THH.Config.spacing.bars.height + THH.Config.spacing.bars.textHeight
+                yOffset = yOffset + barTotalHeight + THH.Config.spacing.bars.spacing
+            end
+        end
+    end
 end
 
 -- Commands
