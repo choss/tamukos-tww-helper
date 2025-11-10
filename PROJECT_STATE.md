@@ -101,13 +101,44 @@ Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 
   - Auto-updates with WEEKLY_REWARDS_UPDATE events
 - **Key Functions:** `Update()`, `FormatItemLevel()`
 
+#### 7. Currency Tracking Module (`modules/CurrencyModule.lua`)
+- **Status:** ✅ Complete with three display modes
+- **Features:**
+  - **Mode 1 - Crests (Compact Bar):**
+    * Single bar showing all 4 crest types: Carved (2914), Weathered (2915), Runed (2916), Gilded (2917)
+    * Color-coded quantities separated by " / "
+    * Purple/Blue/Pink/Light Blue color scheme
+  - **Mode 2 - PvP (Compact Bar):**
+    * Single bar showing Honor (1792) and Conquest (1602)
+    * Gold color scheme
+    * Format: Honor / Conquest
+  - **Mode 3 - Individual Tracking:**
+    * Separate bars for each tracked currency/item
+    * Default enabled: Valorstones (3008), Restored Coffer Key (3028), Spark of Omens (211296), Fractured Spark (211297)
+    * Optional: Resonance Crystals (2815), Kej (3056), Algari Token of Merit (220769), Artisan's Acuity (210814), Coffer Key Shard (229899), Odd Glob of Wax (212493), Radiant Remnant (206350), Bloody Tokens (2123), Mark of Honor (137642)
+  - Uses `C_CurrencyInfo.GetCurrencyInfo()` for currencies
+  - Uses `C_Item.GetItemCount()` for items
+  - Hide zero-count items option (`hideMissing`)
+  - Show currency caps as percentages (`showCap`)
+  - Custom colors per currency/item (RGB values from WeakAura)
+  - Auto-updates with CHAT_MSG_CURRENCY, BAG_UPDATE, CURRENCY_DISPLAY_UPDATE events
+  - Per-currency/item enable/disable in config
+- **Key Functions:** `UpdateCrestsBar()`, `UpdatePvPBar()`, `UpdateIndividualBars()`
+- **Configuration:** Extensive tracked currency config in `main.lua` defaults
+- **Note:** Needs configuration UI for enabling/disabling optional currencies
+
 ### 🔄 IN PROGRESS
 
 None - Core modules complete
 
 ### 📋 PENDING MODULES
 
-#### 7. Module Management System
+#### 8. Currency Configuration UI
+- **Features:** In-game interface to enable/disable optional currencies/items
+- **Priority:** Medium - many currencies disabled by default
+- **Note:** Currently requires manual `TamukosHelperSV` editing to enable optional items
+
+#### 9. Module Management System
 - **Features:** Enable/disable modules, positioning, configuration UI
 - **Priority:** Low - functional defaults in place
 
@@ -125,7 +156,8 @@ TamukosTwwHelper/
     ├── TimerModule.lua         # Event timers
     ├── BountifulDelvesModule.lua # Delve tracking
     ├── FactionModule.lua       # Faction progress
-    └── GreatVaultModule.lua    # Weekly vault progress
+    ├── GreatVaultModule.lua    # Weekly vault progress
+    └── CurrencyModule.lua      # Currency/item tracking
 ```
 
 ### Configuration Schema
@@ -164,6 +196,20 @@ THH.db = {
             mythicPlus = true,
             delves = true,
             raid = true
+        },
+        currency = {
+            enabled = true,
+            hideMissing = true,
+            showCap = true,
+            crests = { enabled = true, showIcons = false },
+            pvp = { enabled = true, showIcons = false },
+            tracked = {
+                ["3008"] = true,     -- Valorstones
+                ["3028"] = true,     -- Restored Coffer Key
+                ["211296"] = true,   -- Spark of Omens
+                ["211297"] = true,   -- Fractured Spark of Omens
+                -- 9 optional currencies disabled by default
+            }
         }
     },
     ui = {
@@ -213,6 +259,8 @@ THH:RegisterModule("moduleName", MyModule)
 - **Region:** `GetRealmName()`, `GetLocale()`
 - **Factions:** `C_MajorFactions.GetMajorFactionData()`, `C_MajorFactions.HasMaximumRenown()`
 - **Weekly Vault:** `C_WeeklyRewards.GetActivities()`, `C_WeeklyRewards.CanClaimRewards()`
+- **Currencies:** `C_CurrencyInfo.GetCurrencyInfo()`
+- **Items:** `C_Item.GetItemCount()`
 
 ### External Integration
 - **TomTom:** `_G.TomTom.AddWaypoint()` with safety checks
@@ -247,15 +295,17 @@ git status             # Working tree status
 
 ### All Core Modules Complete
 1. **Timer Module:** ✅ Beledar's Shadow & Theater Troupe tracking
-2. **Bountiful Delves:** ✅ All 12 delves with waypoints
+2. **Bountiful Delves:** ✅ All 15 delves with waypoints (Season 3)
 3. **Faction Progress:** ✅ 8 TWW factions (major + minor)
 4. **Great Vault:** ✅ Short style with tier indicators
+5. **Currency Tracking:** ✅ Crests, PvP, and 13 individual currencies/items
 
 ### Potential Enhancements (Low Priority)
-1. **Configuration UI:** In-game options panel
-2. **Visual Customization:** Bar colors, fonts, sizes
-3. **Additional Features:** More timers, quests, currencies
-4. **Performance:** Optimization if needed
+1. **Currency Configuration UI:** In-game panel to enable optional currencies
+2. **Module Configuration UI:** In-game options panel for all modules
+3. **Visual Customization:** Bar colors, fonts, sizes
+4. **Additional Features:** More timers, quests, special events
+5. **Performance:** Optimization if needed
 
 ## Context Preservation Notes
 - User prefers incremental development with testing phases
@@ -266,13 +316,10 @@ git status             # Working tree status
 - WeakAura source provides exact specifications for implementation
 
 ## Files Modified This Session
-- `progressbar.lua` (dual-layer system with textured backgrounds)
-- `config.lua` (NEW - visual configuration)
-- `modules/FactionModule.lua` (NEW - faction progress tracking)
-- `modules/GreatVaultModule.lua` (NEW - weekly vault short style)
-- `main.lua` (title border only, module configs)
-- `TamukosTwwHelper.toc` (added new modules)
-- `PROJECT_STATE.md` (updated with all modules)
+- `modules/CurrencyModule.lua` (NEW - currency tracking with 3 display modes)
+- `main.lua` (added currency module config defaults)
+- `TamukosTwwHelper.toc` (added CurrencyModule.lua)
+- `PROJECT_STATE.md` (updated with currency tracking module)
 
 ---
-**End of Session State - Core Modules Complete**
+**End of Session State - Core Modules Complete Including Currency Tracking**

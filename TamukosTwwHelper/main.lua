@@ -159,6 +159,37 @@ local defaultSettings = {
             mythicPlus = true,
             delves = true,
             raid = true
+        },
+        currency = {
+            enabled = true,
+            hideMissing = true,     -- Hide currencies/items with zero count
+            showCap = true,          -- Show percentage for capped currencies
+            crests = {
+                enabled = true,
+                showIcons = false
+            },
+            pvp = {
+                enabled = true,
+                showIcons = false
+            },
+            -- Individual currency/item tracking (by ID as string)
+            tracked = {
+                -- Enabled by default
+                ["3008"] = true,     -- Valorstones
+                ["3028"] = true,     -- Restored Coffer Key
+                ["211296"] = true,   -- Spark of Omens
+                ["211297"] = true,   -- Fractured Spark of Omens
+                -- Disabled by default (can be enabled via config UI later)
+                ["2815"] = false,    -- Resonance Crystals
+                ["3056"] = false,    -- Kej
+                ["220769"] = false,  -- Algari Token of Merit
+                ["210814"] = false,  -- Artisan's Acuity
+                ["229899"] = false,  -- Coffer Key Shard
+                ["212493"] = false,  -- Odd Glob of Wax
+                ["206350"] = false,  -- Radiant Remnant
+                ["2123"] = false,    -- Bloody Tokens
+                ["137642"] = false   -- Mark of Honor
+            }
         }
     },
     ui = {

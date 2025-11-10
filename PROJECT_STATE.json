@@ -1,7 +1,7 @@
 {
     "project": "Tamuko's TWW Helper - WeakAura to Addon Conversion",
-    "lastUpdated": "2025-11-09",
-    "status": "Complete - All Core Modules Implemented",
+    "lastUpdated": "2025-11-10",
+    "status": "Complete - All Core Modules Including Currency Tracking",
     
     "completed": [
         {
@@ -46,6 +46,13 @@
             "notes": "Shows 3 bars (Raid, M+, Delves) with color-coded tier indicators. Light blue bars (0.4, 0.7, 1.0). Activity codes: M+=1, Raid=3, Delves=6"
         },
         {
+            "feature": "Currency Tracking Module",
+            "description": "Comprehensive currency and item tracking with three display modes: Crests (compact), PvP (compact), and Individual tracking",
+            "date": "2025-11-10",
+            "files": ["modules/CurrencyModule.lua"],
+            "notes": "Mode 1: Single bar for 4 crest types (Carved, Weathered, Runed, Gilded). Mode 2: Single bar for PvP (Honor/Conquest). Mode 3: Individual bars for 13 currencies/items (4 enabled by default: Valorstones, Coffer Keys, Sparks). Uses C_CurrencyInfo and C_Item APIs. Config options: hideMissing, showCap, per-currency enable/disable."
+        },
+        {
             "feature": "Visual Refinements",
             "description": "Module headers, transparent background, white text scheme, optimized spacing, textured progress bars, title-only border",
             "date": "2025-11-09",
@@ -72,8 +79,13 @@
     
     "pending": [
         {
+            "feature": "Currency Configuration UI",
+            "description": "In-game panel to enable/disable optional currencies (9 disabled by default)",
+            "priority": "Medium"
+        },
+        {
             "feature": "Module Management System",
-            "description": "In-game configuration UI for module settings",
+            "description": "In-game configuration UI for all module settings",
             "priority": "Low"
         }
     ],
@@ -123,6 +135,27 @@
     },
     
     "recentCommits": [
+        {
+            "message": "Feature: Currency Tracking Module with three display modes",
+            "date": "2025-11-10",
+            "changes": [
+                "Implemented comprehensive currency/item tracking system",
+                "Mode 1 - Crests: Compact bar showing all 4 crest types with color-coded counts",
+                "Mode 2 - PvP: Compact bar showing Honor and Conquest",
+                "Mode 3 - Individual: Separate bars for each tracked currency/item",
+                "13 total currencies/items available: 4 enabled by default (Valorstones, Coffer Keys, 2 Sparks)",
+                "9 optional currencies disabled by default (Resonance Crystals, Kej, etc.)",
+                "Uses C_CurrencyInfo.GetCurrencyInfo() for currencies",
+                "Uses C_Item.GetItemCount() for items",
+                "Config options: hideMissing (hide zero-count items), showCap (percentage for capped currencies)",
+                "Per-currency/item enable/disable in saved variables",
+                "Custom RGB colors per currency from WeakAura source",
+                "Auto-updates with CHAT_MSG_CURRENCY, BAG_UPDATE, CURRENCY_DISPLAY_UPDATE events",
+                "Added extensive currency config section to main.lua defaults",
+                "Updated TamukosTwwHelper.toc with CurrencyModule.lua",
+                "Note: Configuration UI needed to easily enable/disable optional currencies"
+            ]
+        },
         {
             "message": "Feature: Updated Bountiful Delves with Season 3 content",
             "date": "2025-11-09",
@@ -190,8 +223,9 @@
         "Text positioning: BOTTOMLEFT/BOTTOMRIGHT anchors at 2px above bar bottom",
         "Great Vault short style matches WeakAura format with tier indicators",
         "Border only around title area for clean, minimal appearance",
-        "All 4 major modules complete: Timers, Delves, Factions, Great Vault",
+        "All 5 major modules complete: Timers, Delves, Factions, Great Vault, Currencies",
         "Delves module updated for Season 3: 15 delves across 6 zones with abbreviated zone names",
-        "Next section: Currencies tracking"
+        "Currency tracking: 3 display modes (Crests compact, PvP compact, Individual bars)",
+        "Configuration UI needed for easily managing optional currency tracking"
     ]
 }

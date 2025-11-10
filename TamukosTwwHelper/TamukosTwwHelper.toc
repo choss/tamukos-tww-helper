@@ -18,4 +18,5 @@ modules\TimerModule.lua
 modules\BountifulDelvesModule.lua
 modules\FactionModule.lua
 modules\GreatVaultModule.lua
+modules\CurrencyModule.lua
 
