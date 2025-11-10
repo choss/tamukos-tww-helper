@@ -1,7 +1,7 @@
 {
     "project": "Tamuko's TWW Helper - WeakAura to Addon Conversion",
     "lastUpdated": "2025-11-10",
-    "status": "Complete - All Core Modules Including Currency Tracking",
+    "status": "Complete - 10 Core Modules Including Mythic+ Keystones",
     
     "completed": [
         {
@@ -53,6 +53,27 @@
             "notes": "Mode 1: Single bar for 4 crest types (Carved, Weathered, Runed, Gilded). Mode 2: Single bar for PvP (Honor/Conquest). Mode 3: Individual bars for 13 currencies/items (4 enabled by default: Valorstones, Coffer Keys, Sparks). Uses C_CurrencyInfo and C_Item APIs. Config options: hideMissing, showCap, per-currency enable/disable."
         },
         {
+            "feature": "Weekly Quests Module",
+            "description": "Tracks 10 weekly activities with completion status and progress bars",
+            "date": "2025-11-10",
+            "files": ["modules/WeeklyQuestsModule.lua"],
+            "notes": "Activities: Spread the Light (83240), Delve Disruptions (83333), Weekly Awakening (83363), Theater Troupe (83229), Special Assignment (82659), PvP Weeklies (82653, 82679), Emissary Quests (82355), Archive Weekly (84370), Dungeon Weekly (84446). Color coding: Green (incomplete) / Yellow (complete). Per-activity enable/disable."
+        },
+        {
+            "feature": "Professions Module",
+            "description": "Comprehensive profession knowledge tracking with 11 professions and 6 activity types per profession",
+            "date": "2025-11-10",
+            "files": ["modules/ProfessionsModule.lua"],
+            "notes": "Professions: Alchemy, Blacksmithing, Enchanting, Engineering, Herbalism, Inscription, Jewelcrafting, Leatherworking, Mining, Skinning, Tailoring. Activity types: Treasure/Chest, Artisan's Consortium weekly, Darkmoon Faire (disabled by default), Gathering drops, Profession trainer quests, Weekly treatises. Knowledge Points and specialization progress tracking. Smart filtering: hideCompleted, hideMax. Per-profession ignore list."
+        },
+        {
+            "feature": "Mythic+ Keystones Module",
+            "description": "Keystone tracking with multi-library support and player deduplication",
+            "date": "2025-11-10",
+            "files": ["modules/MythicPlusModule.lua"],
+            "notes": "3-tier system: LibKeystone (DBM/BigWigs) highest priority, LibOpenRaid-1.0 (Details) fallback, Native WoW API final fallback. Both libraries requested simultaneously with deduplication. 60+ dungeon abbreviations matching DBM conventions (max 6 chars). Covers Legion through TWW Season 2+. Auto-generation for unknown dungeons. Class-colored player names using C_ClassColor API. Party enabled by default, guild disabled. Debug: /twwh keys"
+        },
+        {
             "feature": "Visual Refinements",
             "description": "Module headers, transparent background, white text scheme, optimized spacing, textured progress bars, title-only border",
             "date": "2025-11-09",
@@ -79,6 +100,12 @@
     
     "pending": [
         {
+            "feature": "Rares Module",
+            "description": "Rare spawn tracking with loot tracking and completion status",
+            "priority": "Low",
+            "notes": "From WeakAura rare tracking section"
+        },
+        {
             "feature": "Currency Configuration UI",
             "description": "In-game panel to enable/disable optional currencies (9 disabled by default)",
             "priority": "Medium"
@@ -99,7 +126,7 @@
             "main.lua": "Core framework, module system, UI management",
             "config.lua": "Visual configuration (fonts, colors, borders, spacing)",
             "progressbar.lua": "Reusable progress bar component",
-            "modules/": "Individual feature modules (Timer, Delves, etc.)"
+            "modules/": "Individual feature modules (Timer, Delves, Factions, Vault, Currency, Weekly Quests, Professions, Mythic+)"
         },
         "visualSettings": {
             "fonts": {
@@ -135,6 +162,29 @@
     },
     
     "recentCommits": [
+        {
+            "message": "Add Mythic+ Keystones Module with multi-library support",
+            "date": "2025-11-10",
+            "changes": [
+                "Implemented 3-tier keystone tracking system with priority fallback",
+                "LibKeystone (DBM/BigWigs): Callback-based tracking with Register() API",
+                "LibOpenRaid-1.0 (Details): Synchronous data access via GetAllKeystonesInfo()",
+                "Native WoW API: Player's own keystone via C_MythicPlus API",
+                "Both libraries requested simultaneously with player name deduplication",
+                "LibKeystone data takes priority over LibOpenRaid for same player",
+                "60+ dungeon abbreviations matching DBM conventions (max 6 characters)",
+                "Coverage: Legion, WoD, Cataclysm, BFA, Shadowlands, Dragonflight, TWW Season 1 & 2+",
+                "Auto-generation fallback using C_ChallengeMode.GetMapUIInfo() for unknown dungeons",
+                "Class-colored player names using C_ClassColor.GetClassColor() API",
+                "Display format: '|cFFXXXXXXPlayer|r | DUNGEON+LEVEL'",
+                "Configuration: party (default true), guild (default false), ownKey, raid",
+                "Debug command: /twwh keys shows 'Tracking X keystones (LibKeystone + LibOpenRaid)'",
+                "Guild roster tracking for filtering guild member keystones",
+                "Smart caching for dungeon name lookups",
+                "Updated main.lua with mythicPlus config defaults and debug command",
+                "Updated TamukosTwwHelper.toc with MythicPlusModule.lua"
+            ]
+        },
         {
             "message": "Feature: Currency Tracking Module with three display modes",
             "date": "2025-11-10",
@@ -215,7 +265,8 @@
     ],
     
     "notes": [
-        "All core modules from WeakAura successfully converted to native addon",
+        "All 10 core modules from WeakAura successfully converted to native addon",
+        "Modules: Timers, Delves, Factions, Great Vault, Currency, Weekly Quests, Professions, Mythic+ Keystones",
         "Visual settings centralized in config.lua for easy customization",
         "Module header system allows organized display of different features",
         "WeakAura visual style matched: transparent frame, white text, clean spacing",
@@ -223,9 +274,11 @@
         "Text positioning: BOTTOMLEFT/BOTTOMRIGHT anchors at 2px above bar bottom",
         "Great Vault short style matches WeakAura format with tier indicators",
         "Border only around title area for clean, minimal appearance",
-        "All 5 major modules complete: Timers, Delves, Factions, Great Vault, Currencies",
         "Delves module updated for Season 3: 15 delves across 6 zones with abbreviated zone names",
         "Currency tracking: 3 display modes (Crests compact, PvP compact, Individual bars)",
+        "Weekly Quests: 10 activities with completion tracking and color coding",
+        "Professions: 11 professions × 6 activity types with knowledge points tracking",
+        "Mythic+ Keystones: Multi-library support with deduplication, 60+ dungeon abbreviations",
         "Configuration UI needed for easily managing optional currency tracking"
     ]
 }
