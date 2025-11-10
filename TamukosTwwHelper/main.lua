@@ -191,6 +191,22 @@ local defaultSettings = {
                 ["2123"] = false,    -- Bloody Tokens
                 ["137642"] = false   -- Mark of Honor
             }
+        },
+        weekly = {
+            enabled = true,
+            hideComplete = true,     -- Hide completed weekly quests
+            hideWeekends = true,     -- Hide weekend events during weekdays (Mon-Fri)
+            -- Individual weekly quest tracking
+            adventureCache = true,
+            awakenMachine = true,
+            fishingDerby = false,    -- Weekend only, disabled by default
+            rollinDeep = true,
+            spreadLight = true,
+            theaterTroupe = true,
+            underworldOperative = true,
+            weeklyDungeon = true,
+            worldBoss = true,
+            worldSoul = true
         }
     },
     ui = {

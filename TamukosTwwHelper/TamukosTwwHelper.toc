@@ -15,8 +15,9 @@ main.lua
 
 # Modules
 modules\TimerModule.lua
+modules\GreatVaultModule.lua
 modules\BountifulDelvesModule.lua
 modules\FactionModule.lua
-modules\GreatVaultModule.lua
 modules\CurrencyModule.lua
+modules\WeeklyQuestsModule.lua
 
