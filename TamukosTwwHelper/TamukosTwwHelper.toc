@@ -9,7 +9,7 @@
 embeds.xml
 
 # Core files
-config.lua
+theme.lua
 progressbar.lua
 main.lua
 
