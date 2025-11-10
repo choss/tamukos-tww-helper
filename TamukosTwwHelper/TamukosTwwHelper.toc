@@ -20,4 +20,5 @@ modules\BountifulDelvesModule.lua
 modules\FactionModule.lua
 modules\CurrencyModule.lua
 modules\WeeklyQuestsModule.lua
+modules\ProfessionsModule.lua
 

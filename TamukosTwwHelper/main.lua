@@ -207,6 +207,18 @@ local defaultSettings = {
             weeklyDungeon = true,
             worldBoss = true,
             worldSoul = true
+        },
+        professions = {
+            enabled = true,
+            hideCompleted = true,    -- Hide completed activities
+            hideMax = false,         -- Hide professions with maxed specializations
+            chest = true,            -- Treasure/Chest tracking
+            craftOrder = true,       -- Artisan's Consortium weekly
+            dmfQuest = false,        -- Darkmoon Faire (monthly event, disabled by default)
+            drops = true,            -- Gathering drops (Enchanting, Herbalism, Mining, Skinning)
+            profQuest = true,        -- Profession trainer quests
+            treatise = true,         -- Weekly craftable treatises
+            ignoredProfessions = {}  -- Per-profession ignore list (index-based: 1-11)
         }
     },
     ui = {
