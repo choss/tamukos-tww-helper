@@ -174,6 +174,22 @@ function RaresModule:IsRareCompleted(rare)
     return C_QuestLog.IsQuestFlaggedCompleted(rare.questID)
 end
 
+function RaresModule:SetWaypoint(rare)
+    if not rare or not rare.x or not rare.y or not rare.zone then
+        return
+    end
+    
+    local zoneInfo = self.zones[rare.zone]
+    if not zoneInfo then
+        return
+    end
+    
+    C_Map.ClearUserWaypoint()
+    local point = UiMapPoint.CreateFromCoordinates(zoneInfo.zoneID, rare.x / 100, rare.y / 100)
+    C_Map.SetUserWaypoint(point)
+    C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+end
+
 function RaresModule:Update()
     local config = THH.db.modules.rares
     if not config.enabled then
@@ -235,6 +251,14 @@ function RaresModule:Update()
                     local color = isCompleted and {r = 0.8, g = 0.8, b = 0, a = 0.8} or {r = 0.3, g = 0.8, b = 0.3, a = 0.8}
                     bar = THH:CreateProgressBar(barId, rare.name, color)
                     self.activeBars[barId] = bar
+                    
+                    -- Add click handler for waypoint
+                    bar.frame:SetScript("OnMouseUp", function(_, button)
+                        if button == "LeftButton" then
+                            self:SetWaypoint(rare)
+                        end
+                    end)
+                    bar.frame:EnableMouse(true)
                 end
                 
                 -- Update bar
