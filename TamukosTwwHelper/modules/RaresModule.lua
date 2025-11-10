@@ -248,7 +248,9 @@ function RaresModule:Update()
                 
                 local bar = self.activeBars[barId]
                 if not bar then
-                    local color = isCompleted and {r = 0.8, g = 0.8, b = 0, a = 0.8} or {r = 0.3, g = 0.8, b = 0.3, a = 0.8}
+                    local color = isCompleted and 
+                        THH.Config:GetColorTable("modules", "completed") or 
+                        THH.Config:GetColorTable("modules", "incomplete")
                     bar = THH:CreateProgressBar(barId, rare.name, color)
                     self.activeBars[barId] = bar
                     
@@ -262,7 +264,9 @@ function RaresModule:Update()
                 end
                 
                 -- Update bar
-                local color = isCompleted and {r = 0.8, g = 0.8, b = 0, a = 0.8} or {r = 0.3, g = 0.8, b = 0.3, a = 0.8}
+                local color = isCompleted and 
+                    THH.Config:GetColorTable("modules", "completed") or 
+                    THH.Config:GetColorTable("modules", "incomplete")
                 bar:SetBarColor(color)
                 
                 local statusText = isCompleted and "✓" or ""

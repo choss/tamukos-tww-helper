@@ -57,7 +57,7 @@ local WEEKLY_QUESTS = {
         required = 4,
         showProgress = true,
         isWeekend = false,
-        color = {r = 0.627, g = 0.271, b = 0.812, a = 0.8}  -- Purple
+        color = THH.Config:GetColorTable("modules", "pvp_weekly")
     },
     
     awakenMachine = {
@@ -66,7 +66,7 @@ local WEEKLY_QUESTS = {
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = {r = 0.635, g = 0.404, b = 0.251, a = 0.8}  -- Brown
+        color = THH.Config:GetColorTable("modules", "awakening_machine")
     },
     
     fishingDerby = {
@@ -75,7 +75,7 @@ local WEEKLY_QUESTS = {
         required = 1,
         showProgress = false,
         isWeekend = true,
-        color = {r = 0.694, g = 0.188, b = 0.133, a = 0.8}  -- Red
+        color = THH.Config:GetColorTable("modules", "worldsoul_weekly")
     },
     
     rollinDeep = {
@@ -84,7 +84,7 @@ local WEEKLY_QUESTS = {
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = {r = 0.635, g = 0.404, b = 0.251, a = 0.8}  -- Brown
+        color = THH.Config:GetColorTable("modules", "rollin_down")
     },
     
     spreadLight = {
@@ -93,7 +93,7 @@ local WEEKLY_QUESTS = {
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = {r = 0.988, g = 0.953, b = 0.306, a = 0.8}  -- Yellow
+        color = THH.Config:GetColorTable("modules", "spreading_the_light")
     },
     
     theaterTroupe = {
@@ -102,7 +102,7 @@ local WEEKLY_QUESTS = {
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = {r = 0.043, g = 0.714, b = 0.804, a = 0.8}  -- Cyan
+        color = THH.Config:GetColorTable("modules", "delves")
     },
     
     underworldOperative = {
@@ -111,7 +111,7 @@ local WEEKLY_QUESTS = {
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = {r = 0.0, g = 0.333, b = 0.557, a = 0.8}  -- Dark Blue
+        color = THH.Config:GetColorTable("modules", "archives")
     },
     
     weeklyDungeon = {
@@ -120,7 +120,7 @@ local WEEKLY_QUESTS = {
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = {r = 0.043, g = 0.714, b = 0.804, a = 0.8}  -- Cyan
+        color = THH.Config:GetColorTable("modules", "dungeon_weekly")
     },
     
     worldBoss = {
@@ -129,7 +129,7 @@ local WEEKLY_QUESTS = {
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = {r = 1.0, g = 0.2, b = 0.2, a = 0.8},  -- Dark Gray
+        color = THH.Config:GetColorTable("modules", "severed_threads"),
         bossNames = {
             [82653] = "Aggregation of Horrors",
             [81653] = "Shurrai",

@@ -31,10 +31,10 @@ local CURRENCY_DATA = {
     crests = {
         name = "Crests",
         items = {
-            {id = 3284, name = "Weathered", color = {r = 0.180, g = 0.729, b = 0.125}},   -- Green
-            {id = 3286, name = "Carved", color = {r = 0.537, g = 0.776, b = 0.078}},      -- Yellow-Green
-            {id = 3288, name = "Runed", color = {r = 0.902, g = 0.557, b = 0.031}},       -- Orange
-            {id = 3290, name = "Gilded", color = {r = 0.780, g = 0.122, b = 0.059}}       -- Red
+            {id = 3284, name = "Weathered", color = THH.Config:GetColorTable("modules", "weathered")},
+            {id = 3286, name = "Carved", color = THH.Config:GetColorTable("modules", "carved")},
+            {id = 3288, name = "Runed", color = THH.Config:GetColorTable("modules", "runed")},
+            {id = 3290, name = "Gilded", color = THH.Config:GetColorTable("modules", "gilded")}
         }
     },
     
@@ -42,22 +42,22 @@ local CURRENCY_DATA = {
     pvp = {
         name = "PvP",
         items = {
-            {id = 1792, name = "Honor", color = {r = 0.93, g = 0.67, b = 0.27}},       -- Gold
-            {id = 1602, name = "Conquest", color = {r = 0.93, g = 0.67, b = 0.27}}     -- Gold
+            {id = 1792, name = "Honor", color = THH.Config:GetColorTable("modules", "honor")},
+            {id = 1602, name = "Conquest", color = THH.Config:GetColorTable("modules", "conquest")}
         }
     },
     
     -- Individual currencies/items
     individual = {
-        {id = 3008, name = "Valorstones", type = "currency", color = {r = 0.67, g = 0.73, b = 0.80}},
-        {id = 3028, name = "Restored Coffer Key", type = "currency", color = {r = 0.79, g = 0.51, b = 0.26}},
-        {id = 211296, name = "Spark of Omens", type = "item", color = {r = 0.59, g = 0.37, b = 0.67}},
-        {id = 211297, name = "Fractured Spark of Omens", type = "item", color = {r = 0.44, g = 0.34, b = 0.74}},
-        {id = 2815, name = "Resonance Crystals", type = "currency", color = {r = 0.98, g = 0.58, b = 0.17}, enabled = false},
-        {id = 3056, name = "Kej", type = "currency", color = {r = 0.88, g = 0.82, b = 0.69}, enabled = false},
-        {id = 220769, name = "Algari Token of Merit", type = "item", color = {r = 0.58, g = 0.72, b = 0.69}, enabled = false},
-        {id = 210814, name = "Artisan's Acuity", type = "item", color = {r = 0.34, g = 0.59, b = 0.71}, enabled = false},
-        {id = 229899, name = "Coffer Key Shard", type = "item", color = {r = 0.58, g = 0.62, b = 0.77}, enabled = false},
+        {id = 3008, name = "Valorstones", type = "currency", color = THH.Config:GetColorTable("modules", "valorstones")},
+        {id = 3028, name = "Restored Coffer Key", type = "currency", color = THH.Config:GetColorTable("modules", "coffer_key")},
+        {id = 211296, name = "Spark of Omens", type = "item", color = THH.Config:GetColorTable("modules", "spark")},
+        {id = 211297, name = "Fractured Spark of Omens", type = "item", color = THH.Config:GetColorTable("modules", "fractured_spark")},
+        {id = 2815, name = "Resonance Crystals", type = "currency", color = THH.Config:GetColorTable("modules", "resonance"), enabled = false},
+        {id = 3056, name = "Kej", type = "currency", color = THH.Config:GetColorTable("modules", "kej"), enabled = false},
+        {id = 220769, name = "Algari Token of Merit", type = "item", color = THH.Config:GetColorTable("modules", "merit"), enabled = false},
+        {id = 210814, name = "Artisan's Acuity", type = "item", color = THH.Config:GetColorTable("modules", "acuity"), enabled = false},
+        {id = 229899, name = "Coffer Key Shard", type = "item", color = THH.Config:GetColorTable("modules", "shard"), enabled = false},
         {id = 212493, name = "Odd Glob of Wax", type = "item", color = {r = 0.82, g = 0.45, b = 0.16}, enabled = false},
         {id = 206350, name = "Radiant Remnant", type = "item", color = {r = 0.78, g = 0.69, b = 0.31}, enabled = false},
         {id = 2123, name = "Bloody Tokens", type = "currency", color = {r = 0.48, g = 0.20, b = 0.22}, enabled = false},

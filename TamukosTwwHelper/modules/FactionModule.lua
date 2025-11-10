@@ -33,17 +33,17 @@ local FactionModule = {
     factions = {
         -- Major factions (renown system)
         major = {
-            {id = 2594, name = "Assembly of the Deeps", color = {r = 0.8, g = 0.6, b = 0.2, a = 0.8}},
-            {id = 2590, name = "Council of Dornogal", color = {r = 0.6, g = 0.7, b = 0.9, a = 0.8}},
-            {id = 2570, name = "Hallowfall Arathi", color = {r = 0.9, g = 0.8, b = 0.3, a = 0.8}},
-            {id = 2600, name = "Severed Threads", color = {r = 0.6, g = 0.3, b = 0.8, a = 0.8}},
+            {id = 2594, name = "Assembly of the Deeps", color = THH.Config:GetColorTable("modules", "assembly_of_the_deeps")},
+            {id = 2590, name = "Council of Dornogal", color = THH.Config:GetColorTable("modules", "council_of_dornogal")},
+            {id = 2570, name = "Hallowfall Arathi", color = THH.Config:GetColorTable("modules", "hallowfall_arathi")},
+            {id = 2600, name = "Severed Threads", color = THH.Config:GetColorTable("modules", "severed_threads")},
         },
         -- Minor factions (friendship system)
         minor = {
-            {id = 2640, name = "Brann Bronzebeard", color = {r = 0.8, g = 0.5, b = 0.3, a = 0.8}},
-            {id = 2605, name = "The General", color = {r = 0.7, g = 0.3, b = 0.3, a = 0.8}},
-            {id = 2607, name = "The Vizier", color = {r = 0.4, g = 0.6, b = 0.8, a = 0.8}},
-            {id = 2601, name = "The Weaver", color = {r = 0.5, g = 0.7, b = 0.5, a = 0.8}},
+            {id = 2640, name = "Brann Bronzebeard", color = THH.Config:GetColorTable("modules", "brann_bronzebeard")},
+            {id = 2605, name = "The General", color = THH.Config:GetColorTable("modules", "the_general")},
+            {id = 2607, name = "The Vizier", color = THH.Config:GetColorTable("modules", "the_vizier")},
+            {id = 2601, name = "The Weaver", color = THH.Config:GetColorTable("modules", "the_weaver")},
         }
     }
 }

@@ -153,7 +153,7 @@ function GreatVaultModule:Update()
         local barId = "vault_claim"
         if not self.bars[barId] then
             THH:CreateModuleHeader("vault", "Great Vault")
-            local bar = THH:CreateProgressBar(barId, "Claim your vault!", {r = 1, g = 0.82, b = 0, a = 0.8})
+            local bar = THH:CreateProgressBar(barId, "Claim your vault!", THH.Config:GetColorTable("modules", "claimable"))
             bar:UpdateProgress(100, "Claim your vault!", "")
             self.bars[barId] = bar
         end
@@ -221,7 +221,7 @@ function GreatVaultModule:Update()
                 
                 -- Create or update bar (always 100% full with blue color)
                 if not self.bars[barId] then
-                    local bar = THH:CreateProgressBar(barId, activityName, {r = 0.4, g = 0.7, b = 1.0, a = 0.8} )
+                    local bar = THH:CreateProgressBar(barId, activityName, THH.Config:GetColorTable("modules", "activity"))
                     bar:UpdateProgress(100, activityName, tierIndicators)
                     self.bars[barId] = bar
                 else

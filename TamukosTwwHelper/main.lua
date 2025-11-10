@@ -395,7 +395,7 @@ function THH:CreateMainFrame()
         insets = {left = 0, right = 0, top = 0, bottom = 0}
     })
     titleFrame:SetBackdropColor(0, 0, 0, 0) -- Transparent background
-    titleFrame:SetBackdropBorderColor(0, 0, 0, 0.8) -- Black border
+    titleFrame:SetBackdropBorderColor(THH.Config:GetColor("border", "title")) -- Black border
     
     -- Title with WeakAura-style font and bigger top margin
     local title = self:CreateStyledText(titleFrame, "TWW Helper", 18, "TOPLEFT", titleFrame, "TOPLEFT", 5, -8)
@@ -578,13 +578,13 @@ function THH:CreateProgressBar(id, name, color)
         self.barContainer,
         THH.Config.spacing.bars.width,
         THH.Config.spacing.bars.height,
-        color or {r = 0.3, g = 0.7, b = 0.9, a = 0.8},
+        color or THH.Config:GetColorTable("progress", "default"),
         {r = bgR, g = bgG, b = bgB, a = bgA},  -- Unfilled color from config
         nil, nil,
         {
             texture = "Blizzard",  -- Use a commonly available texture
             borderSize = 1,
-            borderColor = {r = 0, g = 0, b = 0, a = 0.8},  -- Black border like WeakAura
+            borderColor = THH.Config:GetColorTable("border", "frame"),  -- Black border from theme
             font = fontName,
             fontSize = fontSize
         }

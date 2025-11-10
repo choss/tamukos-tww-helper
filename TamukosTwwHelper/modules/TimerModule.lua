@@ -78,7 +78,7 @@ local eventDatabase = {
         name = GetLocalizedText("Beledar's Shadow"),
         questID = {81763}, -- Quest that tracks completion
         questRequired = 1,
-        color = {r = 148/255, g = 130/255, b = 201/255, a = 0.8},
+        color = THH.Config:GetColorTable("modules", "beledars_shadow"),
         interval = 10800, -- 3 hours
         duration = 1800,  -- 30 minutes active
         alertTime = 900,  -- 15 minutes before start
@@ -95,7 +95,7 @@ local eventDatabase = {
         name = GetLocalizedText("Theater Troupe"),
         questID = {83240},
         questRequired = 1,
-        color = {r = 11/255, g = 182/255, b = 205/255, a = 0.8},
+        color = THH.Config:GetColorTable("modules", "theater_troupe"),
         interval = 3600,  -- 1 hour
         duration = 600,   -- 10 minutes active
         alertTime = 300,  -- 5 minutes before start

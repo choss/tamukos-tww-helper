@@ -248,8 +248,8 @@ function BountifulDelvesModule:UpdateDisplay(bountifulDelves)
         if not bar then
             -- Create new progress bar
             local color = delveInfo.isInCurrentZone and 
-                         {r = 0, g = 1, b = 0, a = 0.8} or  -- Green for current zone
-                         {r = 1, g = 1, b = 0, a = 0.8}     -- Yellow for other zones
+                         THH.Config:GetColorTable("modules", "current_zone") or
+                         THH.Config:GetColorTable("modules", "other_zone")
             
             bar = THH:CreateProgressBar(barId, delveInfo.data.name, color)
             
@@ -267,8 +267,8 @@ function BountifulDelvesModule:UpdateDisplay(bountifulDelves)
         -- Progress is always 100% for bountiful delves (just an indicator)
         bar:UpdateProgress(100, delveInfo.data.name, statusText, 
                           delveInfo.isInCurrentZone and 
-                          {r = 0, g = 1, b = 0, a = 0.8} or 
-                          {r = 1, g = 1, b = 0, a = 0.8})
+                          THH.Config:GetColorTable("modules", "current_zone") or
+                          THH.Config:GetColorTable("modules", "other_zone"))
         
         -- Set tooltip
         bar.frame:SetScript("OnEnter", function(self)
