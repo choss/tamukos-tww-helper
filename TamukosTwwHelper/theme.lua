@@ -86,7 +86,16 @@ THH.Config = {
             delves = {0.043, 0.714, 0.804, 0.8},           -- Cyan
             -- Rares
             completed = {0.8, 0.8, 0, 0.8},      -- Yellow
-            incomplete = {0.3, 0.8, 0.3, 0.8}    -- Green
+            incomplete = {0.3, 0.8, 0.3, 0.8},   -- Green
+            -- Character Stats
+            versatility = {0.0, 0.8, 0.8, 0.8},  -- Cyan
+            crit = {1.0, 0.4, 0.0, 0.8},         -- Orange
+            haste = {1.0, 0.9, 0.0, 0.8},        -- Yellow
+            mastery = {0.5, 1.0, 0.5, 0.8},      -- Green
+            speed = {0.7, 0.5, 1.0, 0.8},        -- Purple
+            leech = {1.0, 0.2, 0.2, 0.8},        -- Red
+            avoidance = {0.5, 0.7, 1.0, 0.8},    -- Light Blue
+            durability = {0.8, 0.8, 0.8, 0.8}    -- Gray
         }
     },
     

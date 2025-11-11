@@ -17,6 +17,7 @@ main.lua
 config_ui.lua
 
 # Modules
+# Note: Any module can be safely commented out to disable it
 modules\TimerModule.lua
 modules\GreatVaultModule.lua
 modules\BountifulDelvesModule.lua
@@ -26,3 +27,4 @@ modules\WeeklyQuestsModule.lua
 modules\ProfessionsModule.lua
 modules\MythicPlusModule.lua
 modules\RaresModule.lua
+modules\CharacterStatsModule.lua

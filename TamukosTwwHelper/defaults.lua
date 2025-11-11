@@ -70,6 +70,21 @@ THH.Defaults = {
             currentZoneOnly = false,
             showZoneHeaders = true,
             showCoordinates = true
+        },
+        characterstats = {
+            enabled = false,
+            showPrimary = true,      -- Show primary stats category
+            showSecondary = true,    -- Show secondary stats category
+            showDurability = true,   -- Show equipment category
+            -- Individual stat toggles (nil = use stat.enabled default from module)
+            versatility = nil,
+            crit = nil,
+            haste = nil,
+            mastery = nil,
+            speed = nil,
+            leech = nil,
+            avoidance = nil,
+            durability = nil
         }
     },
     ui = {
