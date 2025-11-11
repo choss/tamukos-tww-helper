@@ -603,6 +603,52 @@ local function CreateRaresSubcategory(mainCategory)
     end
 end
 
+local function CreateCharacterStatsSubcategory(mainCategory)
+    local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Character Stats")
+    THH.ConfigUI.subcategories.characterstats = category
+    
+    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
+    
+    -- Show primary stats
+    do
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.characterstats.showPrimary",
+            Settings.VarType.Boolean, "Show Primary Stats", true,
+            function() return THH.db.modules.characterstats.showPrimary end,
+            function(value)
+                THH.db.modules.characterstats.showPrimary = value
+                if THH.activeModules.characterstats then THH.activeModules.characterstats:Update() end
+            end
+        )
+        Settings.CreateCheckbox(category, setting, "Show Versatility, Crit, Haste, Mastery")
+    end
+    
+    -- Show secondary stats
+    do
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.characterstats.showSecondary",
+            Settings.VarType.Boolean, "Show Secondary Stats", true,
+            function() return THH.db.modules.characterstats.showSecondary end,
+            function(value)
+                THH.db.modules.characterstats.showSecondary = value
+                if THH.activeModules.characterstats then THH.activeModules.characterstats:Update() end
+            end
+        )
+        Settings.CreateCheckbox(category, setting, "Show Speed, Leech, Avoidance")
+    end
+    
+    -- Show durability
+    do
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.characterstats.showDurability",
+            Settings.VarType.Boolean, "Show Durability", true,
+            function() return THH.db.modules.characterstats.showDurability end,
+            function(value)
+                THH.db.modules.characterstats.showDurability = value
+                if THH.activeModules.characterstats then THH.activeModules.characterstats:Update() end
+            end
+        )
+        Settings.CreateCheckbox(category, setting, "Show equipment durability percentage")
+    end
+end
+
 local function CreateSettingsPanel()
     -- Create the main category
     local category, layout = Settings.RegisterVerticalLayoutCategory("Tamuko's TWW Helper")
@@ -821,6 +867,29 @@ local function CreateSettingsPanel()
         Settings.CreateCheckbox(category, setting, tooltip)
     end
     
+    -- Character Stats Module
+    do
+        local variable = "TamukosTwwHelper.modules.characterstats.enabled"
+        local name = "Character Stats"
+        local tooltip = "Track character statistics (Versatility, Crit, Haste, Mastery, Speed, Leech, Avoidance, Durability)"
+        local defaultValue = false
+        
+        local setting = Settings.RegisterProxySetting(category, variable,
+            Settings.VarType.Boolean, name, defaultValue,
+            function() return THH.db.modules.characterstats.enabled end,
+            function(value)
+                THH.db.modules.characterstats.enabled = value
+                if value then
+                    THH:EnableModule("characterstats")
+                else
+                    THH:DisableModule("characterstats")
+                end
+            end
+        )
+        
+        Settings.CreateCheckbox(category, setting, tooltip)
+    end
+    
     -- Register the main category
     Settings.RegisterAddOnCategory(category)
     
@@ -834,6 +903,7 @@ local function CreateSettingsPanel()
     CreateProfessionsSubcategory(category)
     CreateMythicPlusSubcategory(category)
     CreateRaresSubcategory(category)
+    CreateCharacterStatsSubcategory(category)
     
     THH:Print("Configuration UI registered with per-module settings. Access via /twwh config")
 end

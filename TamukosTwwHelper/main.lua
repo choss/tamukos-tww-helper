@@ -585,6 +585,8 @@ function THH:RepositionAllBars()
             mythicplus = "mythicplus",  -- header_mythicplus
             key = "mythicplus",         -- key_* bars
             rares = "rares",            -- header_rares and rare_* bars
+            characterstats = "characterstats", -- header_characterstats and stat_* bars
+            stat = "characterstats",    -- stat_* bars
         }
         
         local moduleOrder = {
@@ -597,6 +599,7 @@ function THH:RepositionAllBars()
             professions = 7,
             mythicplus = 8,
             rares = 9,
+            characterstats = 10,
         }
         
         -- Map extracted module names to canonical names
