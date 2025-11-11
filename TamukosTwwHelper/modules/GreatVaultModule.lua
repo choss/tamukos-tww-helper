@@ -235,10 +235,11 @@ function GreatVaultModule:Update()
         end
     end
     
-    -- Hide bars that are no longer active
+    -- Remove bars that are no longer active
     for barId, bar in pairs(self.bars) do
         if not activeBars[barId] and barId ~= "vault_claim" then
-            bar:SetShown(false)
+            THH:RemoveProgressBar(barId)
+            self.bars[barId] = nil
         end
     end
 end

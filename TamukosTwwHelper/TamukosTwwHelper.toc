@@ -2,7 +2,7 @@
 ## Title: Tamuko's TWW Helper
 ## Version: @project-version@
 ## Author: Tamuko
-## SavedVariablesPerCharacter: TamukosHelperSV
+## SavedVariablesPerCharacter: TamukosTwwHelper
 ## Category-enUS: A_Testing
 
 # External code + initialization

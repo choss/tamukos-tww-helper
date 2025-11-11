@@ -178,6 +178,7 @@ function FactionModule:Update()
     
     -- Collect all faction bars that need updating
     local factionBars = {}
+    local visibleBars = {}
     
     -- Process major factions
     for i, faction in ipairs(self.factions.major) do
@@ -186,6 +187,7 @@ function FactionModule:Update()
             
             if info then
                 local barId = "faction_" .. faction.id
+                visibleBars[barId] = true
                 
                 -- Store faction data for sorting and creation
                 table.insert(factionBars, {
@@ -206,6 +208,7 @@ function FactionModule:Update()
             
             if info then
                 local barId = "faction_" .. faction.id
+                visibleBars[barId] = true
                 
                 -- Store faction data for sorting and creation
                 table.insert(factionBars, {
@@ -291,6 +294,14 @@ function FactionModule:Update()
         bar.sortOrder = data.sortOrder
         
         self.bars[data.barId] = true
+    end
+    
+    -- Remove bars that should no longer be visible
+    for barId, _ in pairs(self.bars) do
+        if not visibleBars[barId] then
+            THH:RemoveProgressBar(barId)
+            self.bars[barId] = nil
+        end
     end
 end
 
