@@ -128,7 +128,8 @@ THH.Data.Currency = {
             {id = 3286, name = "Carved", color = THH.Config:GetColorTable("modules", "carved")},
             {id = 3288, name = "Runed", color = THH.Config:GetColorTable("modules", "runed")},
             {id = 3290, name = "Gilded", color = THH.Config:GetColorTable("modules", "gilded")}
-        }
+        },
+        sortOrder = 1
     },
     
     -- PvP Currencies (for compact bar)
@@ -137,13 +138,14 @@ THH.Data.Currency = {
         items = {
             {id = 1792, name = "Honor", color = THH.Config:GetColorTable("modules", "honor")},
             {id = 1602, name = "Conquest", color = THH.Config:GetColorTable("modules", "conquest")}
-        }
+        },
+        sortOrder = 2
     },
     
     -- Individual currencies/items
     individual = {
         -- Essential Currencies (Enabled by default)
-        {id = 3008, name = "Valorstones", type = "currency", category = "Essential", color = THH.Config:GetColorTable("modules", "valorstones"), enabled = true, sortOrder = 0},
+        {id = 3008, name = "Valorstones", type = "currency", category = "Essential", color = THH.Config:GetColorTable("modules", "valorstones"), enabled = true, sortOrder = 3},
         {id = 3028, name = "Restored Coffer Key", type = "currency", category = "Essential", color = THH.Config:GetColorTable("modules", "coffer_key"), enabled = true},
         {id = 211296, name = "Spark of Omens", type = "item", category = "Essential", color = THH.Config:GetColorTable("modules", "spark"), enabled = true},
         {id = 211297, name = "Fractured Spark of Omens", type = "item", category = "Essential", color = THH.Config:GetColorTable("modules", "fractured_spark"), enabled = true},

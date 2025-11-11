@@ -135,8 +135,10 @@ function CurrencyModule:UpdateCrestsBar()
     -- Create or get bar
     local bar = self.activeBars[barId]
     if not bar then
-        bar = THH:CreateProgressBar(barId, data.name, {r = 0.5, g = 0.5, b = 0.5, a = 0.8})
+        bar = THH:CreateProgressBar(barId, data.name, {r = 0.5, g = 0.5, b = 0.5, a = 0.8}, CURRENCY_DATA.crests.sortOrder)
         self.activeBars[barId] = bar
+    else
+        bar.sortOrder = CURRENCY_DATA.crests.sortOrder
     end
     
     -- Update bar (no actual progress, just display)
@@ -176,8 +178,10 @@ function CurrencyModule:UpdatePvPBar()
     -- Create or get bar
     local bar = self.activeBars[barId]
     if not bar then
-        bar = THH:CreateProgressBar(barId, data.name, {r = 0.5, g = 0.5, b = 0.5, a = 0.8})
+        bar = THH:CreateProgressBar(barId, data.name, {r = 0.5, g = 0.5, b = 0.5, a = 0.8}, CURRENCY_DATA.pvp.sortOrder)
         self.activeBars[barId] = bar
+    else
+        bar.sortOrder = CURRENCY_DATA.pvp.sortOrder
     end
     
     -- Update bar (no actual progress, just display)

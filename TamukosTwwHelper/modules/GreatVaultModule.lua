@@ -183,10 +183,10 @@ function GreatVaultModule:Update()
     local activeBars = {}
     
     -- Process each activity type (3 bars total, one per activity type)
-    -- Order: Raid, M+, Delves
+    -- Order: Raid, M+, Delves (change order here to reorder bars)
     local activityOrder = {ACTIVITY_TYPE.RAID, ACTIVITY_TYPE.DUNGEON, ACTIVITY_TYPE.WORLD}
     
-    for _, activityType in ipairs(activityOrder) do
+    for orderIndex, activityType in ipairs(activityOrder) do
         -- Check if this activity type is enabled in settings
         local enabled = false
         if activityType == ACTIVITY_TYPE.DUNGEON then
@@ -220,12 +220,14 @@ function GreatVaultModule:Update()
                                        FormatItemLevel(tier3)
                 
                 -- Create or update bar (always 100% full with blue color)
+                -- Pass orderIndex as sortOrder to maintain desired order
                 if not self.bars[barId] then
-                    local bar = THH:CreateProgressBar(barId, activityName, THH.Config:GetColorTable("modules", "activity"))
+                    local bar = THH:CreateProgressBar(barId, activityName, THH.Config:GetColorTable("modules", "activity"), orderIndex)
                     bar:UpdateProgress(100, activityName, tierIndicators)
                     self.bars[barId] = bar
                 else
                     local bar = self.bars[barId]
+                    bar.sortOrder = orderIndex  -- Update sortOrder on existing bar
                     bar:SetShown(true)
                     bar:UpdateProgress(100, activityName, tierIndicators)
                 end
