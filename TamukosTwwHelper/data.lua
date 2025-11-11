@@ -501,3 +501,23 @@ THH.Data.RareZones = {
     [3] = {name = "Isle of Dorn", zoneID = 2248},
     [4] = {name = "The Ringing Deeps", zoneID = 2214}
 }
+
+-- ============================================================================
+-- CHARACTER STATS DATA
+-- ============================================================================
+THH.Data.CharacterStats = {
+    primary = {
+        {id = 29, key = "versatility", name = "Versatility", enabled = true, sortOrder = 1},  -- CR_VERSATILITY_DAMAGE_DONE
+        {id = 9, key = "crit", name = "Crit", enabled = true, sortOrder = 2},                 -- CR_CRIT_MELEE (unified in modern WoW)
+        {id = 18, key = "haste", name = "Haste", enabled = true, sortOrder = 3},              -- CR_HASTE_MELEE
+        {id = 26, key = "mastery", name = "Mastery", enabled = true, sortOrder = 4}           -- CR_MASTERY
+    },
+    secondary = {
+        {id = 20, key = "speed", name = "Speed", enabled = true, sortOrder = 5},              -- CR_SPEED
+        {id = 30, key = "leech", name = "Leech", enabled = true, sortOrder = 6},              -- CR_LIFESTEAL
+        {id = 19, key = "avoidance", name = "Avoidance", enabled = true, sortOrder = 7}       -- CR_AVOIDANCE
+    },
+    equipment = {
+        {key = "durability", name = "Durability", enabled = true, sortOrder = 8}
+    }
+}
