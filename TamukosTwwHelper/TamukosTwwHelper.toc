@@ -11,6 +11,7 @@ embeds.xml
 # Core files
 theme.lua
 data.lua
+defaults.lua
 progressbar.lua
 main.lua
 config_ui.lua

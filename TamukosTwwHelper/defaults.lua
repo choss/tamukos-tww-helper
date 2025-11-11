@@ -1,0 +1,83 @@
+local addonName, THH = ...
+
+--[[
+===============================================================================
+DEFAULT SETTINGS
+===============================================================================
+Default configuration values for SavedVariables.
+These are merged with saved settings on addon load using DeepMerge.
+
+Structure:
+- modules: Per-module enable/disable and configuration
+- ui: Frame positions and visibility
+
+Author: Tamuko
+Version: 1.0
+===============================================================================
+--]]
+
+THH.Defaults = {
+    modules = {
+        activities = {
+            enabled = true,
+            beledarShadow = true,
+            theaterTroupe = true
+        },
+        delves = {
+            enabled = true,
+            autoWaypoints = false
+        },
+        factions = {
+            enabled = true,
+            showPercent = false,
+            sortByType = false
+            -- Individual faction tracking uses data.lua defaults
+        },
+        vault = {
+            enabled = true,
+            raid = true,
+            mythicPlus = true,
+            delves = true
+        },
+        currency = {
+            enabled = true,
+            showCap = true,
+            hideMissing = false,
+            crests = {
+                enabled = true
+            },
+            pvp = {
+                enabled = false
+            },
+            tracked = {}  -- Individual currency tracking uses data.lua defaults (item.enabled)
+        },
+        weekly = {
+            enabled = true,
+            hideComplete = false,
+            hideWeekends = false
+            -- Individual weekly quests use data.lua defaults
+        },
+        professions = {
+            enabled = false,
+            hideComplete = false
+        },
+        mythicplus = {
+            enabled = false
+        },
+        rares = {
+            enabled = false,
+            hideCompleted = false,
+            currentZoneOnly = false,
+            showZoneHeaders = true,
+            showCoordinates = true
+        }
+    },
+    ui = {
+        mainFrame = {
+            point = "CENTER",
+            x = 0,
+            y = 0,
+            shown = true
+        }
+    }
+}
