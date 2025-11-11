@@ -35,22 +35,39 @@ Version: 1.0
 
 local WeeklyQuestsModule = {}
 
--- Ordered list of weekly quest keys (defines display order)
-local WEEKLY_QUEST_ORDER = {
-    "adventureCache",
-    "awakenMachine",
-    "fishingDerby",
-    "rollinDeep",
-    "spreadLight",
-    "theaterTroupe",
-    "underworldOperative",
-    "weeklyDungeon",
-    "worldBoss",
-    "worldSoul"
-}
-
 -- Get weekly quest database from THH.Data
 local WEEKLY_QUESTS = THH.Data.WeeklyQuests
+
+-- Build sorted list of quest keys based on sortOrder (manual first, then default order)
+local function GetSortedQuestKeys()
+    local questList = {}
+    for questKey, questData in pairs(WEEKLY_QUESTS) do
+        table.insert(questList, {
+            key = questKey,
+            sortOrder = questData.sortOrder,
+            name = questData.name
+        })
+    end
+    
+    -- Sort: manual sortOrder first (ascending), then by name
+    table.sort(questList, function(a, b)
+        if a.sortOrder and b.sortOrder then
+            return a.sortOrder < b.sortOrder
+        elseif a.sortOrder then
+            return true  -- Items with sortOrder come first
+        elseif b.sortOrder then
+            return false
+        else
+            return a.name < b.name  -- Default: alphabetical by name
+        end
+    end)
+    
+    local keys = {}
+    for _, item in ipairs(questList) do
+        table.insert(keys, item.key)
+    end
+    return keys
+end
 
 function WeeklyQuestsModule:Initialize()
     self.activeBars = {}
@@ -114,7 +131,10 @@ function WeeklyQuestsModule:Update()
     -- Track which bars should be visible
     local visibleBars = {}
     
-    for _, questKey in ipairs(WEEKLY_QUEST_ORDER) do
+    -- Get dynamically sorted quest keys
+    local sortedQuestKeys = GetSortedQuestKeys()
+    
+    for _, questKey in ipairs(sortedQuestKeys) do
         local questData = WEEKLY_QUESTS[questKey]
         -- Check if this quest is enabled in config (default to true if not set)
         local isEnabled = THH.db.modules.weekly[questKey]

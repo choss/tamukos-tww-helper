@@ -143,7 +143,7 @@ THH.Data.Currency = {
     -- Individual currencies/items
     individual = {
         -- Essential Currencies (Enabled by default)
-        {id = 3008, name = "Valorstones", type = "currency", category = "Essential", color = THH.Config:GetColorTable("modules", "valorstones"), enabled = true},
+        {id = 3008, name = "Valorstones", type = "currency", category = "Essential", color = THH.Config:GetColorTable("modules", "valorstones"), enabled = true, sortOrder = 0},
         {id = 3028, name = "Restored Coffer Key", type = "currency", category = "Essential", color = THH.Config:GetColorTable("modules", "coffer_key"), enabled = true},
         {id = 211296, name = "Spark of Omens", type = "item", category = "Essential", color = THH.Config:GetColorTable("modules", "spark"), enabled = true},
         {id = 211297, name = "Fractured Spark of Omens", type = "item", category = "Essential", color = THH.Config:GetColorTable("modules", "fractured_spark"), enabled = true},

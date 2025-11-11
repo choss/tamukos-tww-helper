@@ -186,7 +186,9 @@ end
 
 function CurrencyModule:UpdateIndividualBars()
     local trackedBars = {}
+    local currencyList = {}
     
+    -- Build list of enabled currencies with their data
     for _, item in ipairs(CURRENCY_DATA.individual) do
         -- Check if this item is enabled (check config first, fall back to default)
         local configValue = THH.db.modules.currency.tracked[tostring(item.id)]
@@ -218,27 +220,54 @@ function CurrencyModule:UpdateIndividualBars()
                 count = C_Item.GetItemCount(item.id, true, true, true) or 0
             end
             
-            -- Hide if zero and hideMissing is enabled
-            if THH.db.modules.currency.hideMissing and count == 0 then
-                self:RemoveBar(barId)
+            -- Skip if zero and hideMissing is enabled
+            if not (THH.db.modules.currency.hideMissing and count == 0) then
+                table.insert(currencyList, {
+                    barId = barId,
+                    item = item,
+                    count = count,
+                    percentText = percentText,
+                    sortOrder = item.sortOrder
+                })
             else
-                trackedBars[barId] = true
-                
-                -- Create or get bar
-                local bar = self.activeBars[barId]
-                if not bar then
-                    bar = THH:CreateProgressBar(barId, item.name, item.color)
-                    self.activeBars[barId] = bar
-                end
-                
-                -- Update bar
-                local displayText = count .. percentText
-                bar:UpdateProgress(100, item.name, displayText, item.color)
+                self:RemoveBar(barId)
             end
         else
             -- Remove bar if disabled
             self:RemoveBar("currency_" .. item.id)
         end
+    end
+    
+    -- Sort currencies: manual sortOrder first (ascending), then by name
+    table.sort(currencyList, function(a, b)
+        if a.sortOrder and b.sortOrder then
+            return a.sortOrder < b.sortOrder
+        elseif a.sortOrder then
+            return true  -- Items with sortOrder come first
+        elseif b.sortOrder then
+            return false
+        else
+            return a.item.name < b.item.name  -- Default: alphabetical by name
+        end
+    end)
+    
+    -- Create/update bars in sorted order
+    for i, data in ipairs(currencyList) do
+        trackedBars[data.barId] = true
+        
+        -- Create or get bar, passing sortOrder
+        local bar = self.activeBars[data.barId]
+        if not bar then
+            bar = THH:CreateProgressBar(data.barId, data.item.name, data.item.color, data.sortOrder)
+            self.activeBars[data.barId] = bar
+        else
+            -- Update sortOrder on existing bar
+            bar.sortOrder = data.sortOrder
+        end
+        
+        -- Update bar
+        local displayText = data.count .. data.percentText
+        bar:UpdateProgress(100, data.item.name, displayText, data.item.color)
     end
     
     -- Remove any bars that are no longer tracked

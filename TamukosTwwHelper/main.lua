@@ -581,11 +581,14 @@ function THH:CreateModuleHeader(moduleName, displayName)
     return header
 end
 
-function THH:CreateProgressBar(id, name, color)
-    -- If bar already exists, update its color and return it
+function THH:CreateProgressBar(id, name, color, sortOrder)
+    -- If bar already exists, update its color and sortOrder
     if self.bars[id] then
         if color then
             self.bars[id]:SetBarColor(color)
+        end
+        if sortOrder ~= nil then
+            self.bars[id].sortOrder = sortOrder
         end
         return self.bars[id]
     end
@@ -613,6 +616,9 @@ function THH:CreateProgressBar(id, name, color)
     local yOffset = self:CalculateNextYOffset()
     bar:SetPosition("TOPLEFT", self.barContainer, "TOPLEFT", 0, yOffset)
     bar:UpdateProgress(0, name or "Unknown", "")
+    
+    -- Store sortOrder if provided
+    bar.sortOrder = sortOrder
     
     self.bars[id] = bar
     table.insert(self.barOrder, id)
@@ -735,7 +741,32 @@ function THH:RepositionAllBars()
             return aOrder < bOrder
         end
         
-        -- Within same module, sort by rest (header comes first "0_header")
+        -- Within same module, headers always come first
+        if aIsHeader and not bIsHeader then
+            return true
+        elseif not aIsHeader and bIsHeader then
+            return false
+        end
+        
+        -- Both are bars (or both headers), check for sortOrder
+        local aBar = self.bars[a]
+        local bBar = self.bars[b]
+        
+        if aBar and bBar and not aIsHeader and not bIsHeader then
+            local aSortOrder = aBar.sortOrder
+            local bSortOrder = bBar.sortOrder
+            
+            -- If both have sortOrder, compare them
+            if aSortOrder and bSortOrder then
+                return aSortOrder < bSortOrder
+            elseif aSortOrder then
+                return true  -- Items with sortOrder come first
+            elseif bSortOrder then
+                return false
+            end
+        end
+        
+        -- Fall back to ID-based sorting (header comes first "0_header")
         return aRest < bRest
     end)
     

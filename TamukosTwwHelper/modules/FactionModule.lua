@@ -189,12 +189,22 @@ function FactionModule:Update()
                 local barId = "faction_" .. faction.id
                 visibleBars[barId] = true
                 
+                -- Build sort key: manual sortOrder (if set) takes priority, then type+index
+                local sortKey
+                if faction.sortOrder then
+                    sortKey = string.format("0_%04d", faction.sortOrder)  -- Manual sort first (prefix 0)
+                elseif sortByType then
+                    sortKey = "1_" .. string.format("%02d", i) .. "_" .. info.name
+                else
+                    sortKey = "major_" .. string.format("%02d", i)
+                end
+                
                 -- Store faction data for sorting and creation
                 table.insert(factionBars, {
                     barId = barId,
                     faction = faction,
                     info = info,
-                    sortOrder = sortByType and ("1_" .. string.format("%02d", i) .. "_" .. info.name) or ("major_" .. string.format("%02d", i)),
+                    sortOrder = sortKey,
                     isMajor = true
                 })
             end
@@ -210,12 +220,22 @@ function FactionModule:Update()
                 local barId = "faction_" .. faction.id
                 visibleBars[barId] = true
                 
+                -- Build sort key: manual sortOrder (if set) takes priority, then type+index
+                local sortKey
+                if faction.sortOrder then
+                    sortKey = string.format("0_%04d", faction.sortOrder)  -- Manual sort first (prefix 0)
+                elseif sortByType then
+                    sortKey = "2_" .. string.format("%02d", i) .. "_" .. info.name
+                else
+                    sortKey = "minor_" .. string.format("%02d", i)
+                end
+                
                 -- Store faction data for sorting and creation
                 table.insert(factionBars, {
                     barId = barId,
                     faction = faction,
                     info = info,
-                    sortOrder = sortByType and ("2_" .. string.format("%02d", i) .. "_" .. info.name) or ("minor_" .. string.format("%02d", i)),
+                    sortOrder = sortKey,
                     isMajor = false
                 })
             end

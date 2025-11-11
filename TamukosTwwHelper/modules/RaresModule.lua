@@ -132,17 +132,26 @@ function RaresModule:Update()
     local currentZone = self:GetCurrentZone()
     local visibleBars = {}
     
-    -- Sort rares by zone and name
+    -- Sort rares: manual sortOrder first (ascending), then by zone and name
     local sortedRares = {}
     for _, rare in ipairs(self.rares) do
         table.insert(sortedRares, rare)
     end
     
     table.sort(sortedRares, function(a, b)
-        if a.zone ~= b.zone then
+        -- Manual sortOrder takes priority
+        if a.sortOrder and b.sortOrder then
+            return a.sortOrder < b.sortOrder
+        elseif a.sortOrder then
+            return true  -- Items with sortOrder come first
+        elseif b.sortOrder then
+            return false
+        -- Default sorting: zone then name
+        elseif a.zone ~= b.zone then
             return a.zone < b.zone
+        else
+            return a.name < b.name
         end
-        return a.name < b.name
     end)
     
     -- Track zone headers
