@@ -59,6 +59,9 @@ end
 -- Make it globally accessible
 TamukosTwwHelper = THH
 
+-- SavedVariables name (must match TOC file)
+local SAVED_VARS_NAME = "TamukosTwwHelper"
+
 THH.events = THH.events or {}
 THH.timers = THH.timers or {}
 THH.db = THH.db or {}
@@ -259,14 +262,15 @@ function THH:Initialize()
     end)
     
     -- Initialize saved variables
-    TamukosHelperSV = TamukosHelperSV or {}
+    _G[SAVED_VARS_NAME] = _G[SAVED_VARS_NAME] or {}
+    local savedVars = _G[SAVED_VARS_NAME]
     
     -- Merge default settings with saved variables
     for key, value in pairs(defaultSettings) do
-        if TamukosHelperSV[key] == nil then
-            TamukosHelperSV[key] = value
+        if savedVars[key] == nil then
+            savedVars[key] = value
         end
-        self.db[key] = TamukosHelperSV[key]
+        self.db[key] = savedVars[key]
     end
     
     self:Print("Tamuko's TWW Helper v" .. ADDON_VERSION .. " loaded for WoW " .. API_VERSION)
@@ -366,7 +370,7 @@ function THH:CreateMainFrame()
         self.db.ui.mainFrame.point = point
         self.db.ui.mainFrame.x = x
         self.db.ui.mainFrame.y = y
-        TamukosHelperSV.ui = self.db.ui
+        _G[SAVED_VARS_NAME].ui = self.db.ui
     end)
     frame:SetFrameStrata("MEDIUM")
     frame:SetFrameLevel(1)
@@ -759,14 +763,14 @@ SlashCmdList["TAMUKOWWH"] = function(msg)
             THH.mainFrame:Show()
             THH.db.ui.mainFrame.shown = true
         end
-        TamukosHelperSV.ui = THH.db.ui
+        _G[SAVED_VARS_NAME].ui = THH.db.ui
     elseif cmd == "reset" then
         THH.mainFrame:ClearAllPoints()
         THH.mainFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
         THH.db.ui.mainFrame.point = "CENTER"
         THH.db.ui.mainFrame.x = 0
         THH.db.ui.mainFrame.y = 0
-        TamukosHelperSV.ui = THH.db.ui
+        _G[SAVED_VARS_NAME].ui = THH.db.ui
         THH:Print("Frame position reset to center")
     elseif cmd == "debug" then
         THH:Print("=== DEBUG INFO ===")

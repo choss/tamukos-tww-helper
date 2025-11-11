@@ -26,7 +26,7 @@ local function CreateActivitiesSubcategory(mainCategory)
     
     -- Beledar's Shadow
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.activities.beledarShadow",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.activities.beledarShadow",
             Settings.VarType.Boolean, "Beledar's Shadow", true,
             function() return THH.db.modules.activities.beledarShadow end,
             function(value)
@@ -39,7 +39,7 @@ local function CreateActivitiesSubcategory(mainCategory)
     
     -- Theater Troupe
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.activities.theaterTroupe",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.activities.theaterTroupe",
             Settings.VarType.Boolean, "Theater Troupe", true,
             function() return THH.db.modules.activities.theaterTroupe end,
             function(value)
@@ -54,7 +54,7 @@ local function CreateActivitiesSubcategory(mainCategory)
     
     -- Hide completed
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.activities.hideCompleted",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.activities.hideCompleted",
             Settings.VarType.Boolean, "Hide Completed Events", false,
             function() return THH.db.modules.activities.hideCompleted end,
             function(value)
@@ -74,7 +74,7 @@ local function CreateDelvesSubcategory(mainCategory)
     
     -- Show coordinates
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.delves.showCoordinates",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.delves.showCoordinates",
             Settings.VarType.Boolean, "Show Coordinates", true,
             function() return THH.db.modules.delves.showCoordinates end,
             function(value)
@@ -87,7 +87,7 @@ local function CreateDelvesSubcategory(mainCategory)
     
     -- Current zone only
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.delves.currentZoneOnly",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.delves.currentZoneOnly",
             Settings.VarType.Boolean, "Current Zone Only", false,
             function() return THH.db.modules.delves.currentZoneOnly end,
             function(value)
@@ -100,7 +100,7 @@ local function CreateDelvesSubcategory(mainCategory)
     
     -- Auto waypoints
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.delves.autoWaypoints",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.delves.autoWaypoints",
             Settings.VarType.Boolean, "Auto Waypoints", false,
             function() return THH.db.modules.delves.autoWaypoints end,
             function(value)
@@ -120,7 +120,7 @@ local function CreateFactionsSubcategory(mainCategory)
     
     -- Show percent
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.factions.showPercent",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.showPercent",
             Settings.VarType.Boolean, "Show as Percentage", true,
             function() return THH.db.modules.factions.showPercent end,
             function(value)
@@ -133,7 +133,7 @@ local function CreateFactionsSubcategory(mainCategory)
     
     -- Sort by type
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.factions.sortByType",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.sortByType",
             Settings.VarType.Boolean, "Group by Type", true,
             function() return THH.db.modules.factions.sortByType end,
             function(value)
@@ -149,7 +149,7 @@ local function CreateFactionsSubcategory(mainCategory)
     
     -- Council of Dornogal
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.factions.2590",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2590",
             Settings.VarType.Boolean, "Council of Dornogal", true,
             function() return THH.db.modules.factions["2590"] end,
             function(value)
@@ -162,7 +162,7 @@ local function CreateFactionsSubcategory(mainCategory)
     
     -- Hallowfall Arathi
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.factions.2570",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2570",
             Settings.VarType.Boolean, "Hallowfall Arathi", true,
             function() return THH.db.modules.factions["2570"] end,
             function(value)
@@ -175,7 +175,7 @@ local function CreateFactionsSubcategory(mainCategory)
     
     -- Assembly of the Deeps
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.factions.2594",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2594",
             Settings.VarType.Boolean, "Assembly of the Deeps", true,
             function() return THH.db.modules.factions["2594"] end,
             function(value)
@@ -188,7 +188,7 @@ local function CreateFactionsSubcategory(mainCategory)
     
     -- Severed Threads
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.factions.2600",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2600",
             Settings.VarType.Boolean, "Severed Threads", true,
             function() return THH.db.modules.factions["2600"] end,
             function(value)
@@ -203,7 +203,7 @@ local function CreateFactionsSubcategory(mainCategory)
     
     -- Brann Bronzebeard
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.factions.2640",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2640",
             Settings.VarType.Boolean, "Brann Bronzebeard", true,
             function() return THH.db.modules.factions["2640"] end,
             function(value)
@@ -216,7 +216,7 @@ local function CreateFactionsSubcategory(mainCategory)
     
     -- The Weaver
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.factions.2601",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2601",
             Settings.VarType.Boolean, "The Weaver", true,
             function() return THH.db.modules.factions["2601"] end,
             function(value)
@@ -229,7 +229,7 @@ local function CreateFactionsSubcategory(mainCategory)
     
     -- The General
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.factions.2605",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2605",
             Settings.VarType.Boolean, "The General", true,
             function() return THH.db.modules.factions["2605"] end,
             function(value)
@@ -242,7 +242,7 @@ local function CreateFactionsSubcategory(mainCategory)
     
     -- The Vizier
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.factions.2607",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2607",
             Settings.VarType.Boolean, "The Vizier", true,
             function() return THH.db.modules.factions["2607"] end,
             function(value)
@@ -262,7 +262,7 @@ local function CreateVaultSubcategory(mainCategory)
     
     -- Mythic+
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.vault.mythicPlus",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.vault.mythicPlus",
             Settings.VarType.Boolean, "Mythic+ Dungeons", true,
             function() return THH.db.modules.vault.mythicPlus end,
             function(value)
@@ -275,7 +275,7 @@ local function CreateVaultSubcategory(mainCategory)
     
     -- Delves
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.vault.delves",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.vault.delves",
             Settings.VarType.Boolean, "Delves", true,
             function() return THH.db.modules.vault.delves end,
             function(value)
@@ -288,7 +288,7 @@ local function CreateVaultSubcategory(mainCategory)
     
     -- Raid
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.vault.raid",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.vault.raid",
             Settings.VarType.Boolean, "Raids", true,
             function() return THH.db.modules.vault.raid end,
             function(value)
@@ -303,7 +303,7 @@ local function CreateVaultSubcategory(mainCategory)
     
     -- Show icons
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.vault.showIcons",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.vault.showIcons",
             Settings.VarType.Boolean, "Show Icons", false,
             function() return THH.db.modules.vault.showIcons end,
             function(value)
@@ -323,7 +323,7 @@ local function CreateCurrencySubcategory(mainCategory)
     
     -- Hide missing
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.currency.hideMissing",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.currency.hideMissing",
             Settings.VarType.Boolean, "Hide Zero-Count Items", true,
             function() return THH.db.modules.currency.hideMissing end,
             function(value)
@@ -336,7 +336,7 @@ local function CreateCurrencySubcategory(mainCategory)
     
     -- Show cap
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.currency.showCap",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.currency.showCap",
             Settings.VarType.Boolean, "Show Cap Percentage", true,
             function() return THH.db.modules.currency.showCap end,
             function(value)
@@ -351,7 +351,7 @@ local function CreateCurrencySubcategory(mainCategory)
     
     -- Crests
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.currency.crests.enabled",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.currency.crests.enabled",
             Settings.VarType.Boolean, "Upgrade Crests", true,
             function() return THH.db.modules.currency.crests.enabled end,
             function(value)
@@ -364,7 +364,7 @@ local function CreateCurrencySubcategory(mainCategory)
     
     -- PvP
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.currency.pvp.enabled",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.currency.pvp.enabled",
             Settings.VarType.Boolean, "PvP Currencies", true,
             function() return THH.db.modules.currency.pvp.enabled end,
             function(value)
@@ -377,56 +377,48 @@ local function CreateCurrencySubcategory(mainCategory)
     
     layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Individual Currencies"))
     
-    -- Valorstones
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.currency.tracked.3008",
-            Settings.VarType.Boolean, "Valorstones", true,
-            function() return THH.db.modules.currency.tracked["3008"] end,
-            function(value)
-                THH.db.modules.currency.tracked["3008"] = value
-                if THH.activeModules.currency then THH.activeModules.currency:Update() end
-            end
-        )
-        Settings.CreateCheckbox(category, setting, "Track Valorstones")
+    -- Group currencies by category
+    local categories = {}
+    for _, currency in ipairs(THH.Data.Currency.individual) do
+        local cat = currency.category or "Other"
+        if not categories[cat] then
+            categories[cat] = {}
+        end
+        table.insert(categories[cat], currency)
     end
     
-    -- Restored Coffer Key
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.currency.tracked.3028",
-            Settings.VarType.Boolean, "Restored Coffer Key", true,
-            function() return THH.db.modules.currency.tracked["3028"] end,
-            function(value)
-                THH.db.modules.currency.tracked["3028"] = value
-                if THH.activeModules.currency then THH.activeModules.currency:Update() end
-            end
-        )
-        Settings.CreateCheckbox(category, setting, "Track Restored Coffer Keys")
+    -- Display Essential currencies first
+    if categories["Essential"] then
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Essential"))
+        for _, currency in ipairs(categories["Essential"]) do
+            local setting = Settings.RegisterProxySetting(category, 
+                "TamukosTwwHelper.modules.currency.tracked." .. currency.id,
+                Settings.VarType.Boolean, currency.name, currency.enabled,
+                function() return THH.db.modules.currency.tracked[tostring(currency.id)] end,
+                function(value)
+                    THH.db.modules.currency.tracked[tostring(currency.id)] = value
+                    if THH.activeModules.currency then THH.activeModules.currency:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track " .. currency.name)
+        end
     end
     
-    -- Resonance Crystals
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.currency.tracked.2815",
-            Settings.VarType.Boolean, "Resonance Crystals", false,
-            function() return THH.db.modules.currency.tracked["2815"] end,
-            function(value)
-                THH.db.modules.currency.tracked["2815"] = value
-                if THH.activeModules.currency then THH.activeModules.currency:Update() end
-            end
-        )
-        Settings.CreateCheckbox(category, setting, "Track Resonance Crystals")
-    end
-    
-    -- Kej
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.currency.tracked.3056",
-            Settings.VarType.Boolean, "Kej", false,
-            function() return THH.db.modules.currency.tracked["3056"] end,
-            function(value)
-                THH.db.modules.currency.tracked["3056"] = value
-                if THH.activeModules.currency then THH.activeModules.currency:Update() end
-            end
-        )
-        Settings.CreateCheckbox(category, setting, "Track Kej")
+    -- Display Optional currencies
+    if categories["Optional"] then
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Optional"))
+        for _, currency in ipairs(categories["Optional"]) do
+            local setting = Settings.RegisterProxySetting(category, 
+                "TamukosTwwHelper.modules.currency.tracked." .. currency.id,
+                Settings.VarType.Boolean, currency.name, currency.enabled,
+                function() return THH.db.modules.currency.tracked[tostring(currency.id)] end,
+                function(value)
+                    THH.db.modules.currency.tracked[tostring(currency.id)] = value
+                    if THH.activeModules.currency then THH.activeModules.currency:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track " .. currency.name)
+        end
     end
 end
 
@@ -438,7 +430,7 @@ local function CreateWeeklySubcategory(mainCategory)
     
     -- Hide completed
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.weekly.hideComplete",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.weekly.hideComplete",
             Settings.VarType.Boolean, "Hide Completed", true,
             function() return THH.db.modules.weekly.hideComplete end,
             function(value)
@@ -451,7 +443,7 @@ local function CreateWeeklySubcategory(mainCategory)
     
     -- Hide weekends
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.weekly.hideWeekends",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.weekly.hideWeekends",
             Settings.VarType.Boolean, "Hide Weekend Events", true,
             function() return THH.db.modules.weekly.hideWeekends end,
             function(value)
@@ -466,7 +458,7 @@ local function CreateWeeklySubcategory(mainCategory)
     
     -- World Soul
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.weekly.worldSoul",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.weekly.worldSoul",
             Settings.VarType.Boolean, "World Soul Weekly", true,
             function() return THH.db.modules.weekly.worldSoul end,
             function(value)
@@ -479,7 +471,7 @@ local function CreateWeeklySubcategory(mainCategory)
     
     -- Spread the Light
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.weekly.spreadLight",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.weekly.spreadLight",
             Settings.VarType.Boolean, "Spread the Light", true,
             function() return THH.db.modules.weekly.spreadLight end,
             function(value)
@@ -492,7 +484,7 @@ local function CreateWeeklySubcategory(mainCategory)
     
     -- Rollin' Down in the Deeps
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.weekly.rollinDeep",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.weekly.rollinDeep",
             Settings.VarType.Boolean, "Rollin' Down in the Deeps", true,
             function() return THH.db.modules.weekly.rollinDeep end,
             function(value)
@@ -505,7 +497,7 @@ local function CreateWeeklySubcategory(mainCategory)
     
     -- Theater Troupe
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.weekly.theaterTroupe",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.weekly.theaterTroupe",
             Settings.VarType.Boolean, "Theater Troupe", true,
             function() return THH.db.modules.weekly.theaterTroupe end,
             function(value)
@@ -525,7 +517,7 @@ local function CreateProfessionsSubcategory(mainCategory)
     
     -- Hide completed
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.professions.hideCompleted",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.hideCompleted",
             Settings.VarType.Boolean, "Hide Completed", true,
             function() return THH.db.modules.professions.hideCompleted end,
             function(value)
@@ -538,7 +530,7 @@ local function CreateProfessionsSubcategory(mainCategory)
     
     -- Hide maxed
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.professions.hideMax",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.hideMax",
             Settings.VarType.Boolean, "Hide Maxed Professions", false,
             function() return THH.db.modules.professions.hideMax end,
             function(value)
@@ -553,7 +545,7 @@ local function CreateProfessionsSubcategory(mainCategory)
     
     -- Treatises
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.professions.treatise",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.treatise",
             Settings.VarType.Boolean, "Treatises", true,
             function() return THH.db.modules.professions.treatise end,
             function(value)
@@ -566,7 +558,7 @@ local function CreateProfessionsSubcategory(mainCategory)
     
     -- Gathering drops
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.professions.drops",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.drops",
             Settings.VarType.Boolean, "Gathering Drops", true,
             function() return THH.db.modules.professions.drops end,
             function(value)
@@ -579,7 +571,7 @@ local function CreateProfessionsSubcategory(mainCategory)
     
     -- Profession quests
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.professions.profQuest",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.profQuest",
             Settings.VarType.Boolean, "Profession Trainer Quests", true,
             function() return THH.db.modules.professions.profQuest end,
             function(value)
@@ -592,7 +584,7 @@ local function CreateProfessionsSubcategory(mainCategory)
     
     -- Treasure chests
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.professions.chest",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.chest",
             Settings.VarType.Boolean, "Treasure Chests", true,
             function() return THH.db.modules.professions.chest end,
             function(value)
@@ -605,7 +597,7 @@ local function CreateProfessionsSubcategory(mainCategory)
     
     -- Craft orders
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.professions.craftOrder",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.craftOrder",
             Settings.VarType.Boolean, "Artisan's Consortium Weekly", true,
             function() return THH.db.modules.professions.craftOrder end,
             function(value)
@@ -625,7 +617,7 @@ local function CreateMythicPlusSubcategory(mainCategory)
     
     -- Own key
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.mythicPlus.ownKey",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.mythicPlus.ownKey",
             Settings.VarType.Boolean, "Your Keystone", true,
             function() return THH.db.modules.mythicPlus.ownKey end,
             function(value)
@@ -638,7 +630,7 @@ local function CreateMythicPlusSubcategory(mainCategory)
     
     -- Party
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.mythicPlus.party",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.mythicPlus.party",
             Settings.VarType.Boolean, "Party Keystones", true,
             function() return THH.db.modules.mythicPlus.party end,
             function(value)
@@ -651,7 +643,7 @@ local function CreateMythicPlusSubcategory(mainCategory)
     
     -- Raid
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.mythicPlus.raid",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.mythicPlus.raid",
             Settings.VarType.Boolean, "Raid Keystones", false,
             function() return THH.db.modules.mythicPlus.raid end,
             function(value)
@@ -664,7 +656,7 @@ local function CreateMythicPlusSubcategory(mainCategory)
     
     -- Guild
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.mythicPlus.guild",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.mythicPlus.guild",
             Settings.VarType.Boolean, "Guild Keystones", false,
             function() return THH.db.modules.mythicPlus.guild end,
             function(value)
@@ -684,7 +676,7 @@ local function CreateRaresSubcategory(mainCategory)
     
     -- Hide completed
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.rares.hideCompleted",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.rares.hideCompleted",
             Settings.VarType.Boolean, "Hide Completed", true,
             function() return THH.db.modules.rares.hideCompleted end,
             function(value)
@@ -697,7 +689,7 @@ local function CreateRaresSubcategory(mainCategory)
     
     -- Show zone headers
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.rares.showZoneHeaders",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.rares.showZoneHeaders",
             Settings.VarType.Boolean, "Show Zone Headers", true,
             function() return THH.db.modules.rares.showZoneHeaders end,
             function(value)
@@ -710,7 +702,7 @@ local function CreateRaresSubcategory(mainCategory)
     
     -- Current zone only
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.rares.currentZoneOnly",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.rares.currentZoneOnly",
             Settings.VarType.Boolean, "Current Zone Only", false,
             function() return THH.db.modules.rares.currentZoneOnly end,
             function(value)
@@ -723,7 +715,7 @@ local function CreateRaresSubcategory(mainCategory)
     
     -- Show coordinates
     do
-        local setting = Settings.RegisterProxySetting(category, "TamukosHelperSV.modules.rares.showCoordinates",
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.rares.showCoordinates",
             Settings.VarType.Boolean, "Show Coordinates", true,
             function() return THH.db.modules.rares.showCoordinates end,
             function(value)
@@ -748,7 +740,7 @@ local function CreateSettingsPanel()
     
     -- Activities/Timers Module
     do
-        local variable = "TamukosHelperSV.modules.activities.enabled"
+        local variable = "TamukosTwwHelper.modules.activities.enabled"
         local name = "Event Timers"
         local tooltip = "Track Beledar's Shadow and Theater Troupe timers"
         local defaultValue = true
@@ -771,7 +763,7 @@ local function CreateSettingsPanel()
     
     -- Bountiful Delves Module
     do
-        local variable = "TamukosHelperSV.modules.delves.enabled"
+        local variable = "TamukosTwwHelper.modules.delves.enabled"
         local name = "Bountiful Delves"
         local tooltip = "Track bountiful delves across all zones"
         local defaultValue = true
@@ -794,7 +786,7 @@ local function CreateSettingsPanel()
     
     -- Factions Module
     do
-        local variable = "TamukosHelperSV.modules.factions.enabled"
+        local variable = "TamukosTwwHelper.modules.factions.enabled"
         local name = "Faction Progress"
         local tooltip = "Track reputation with TWW factions"
         local defaultValue = true
@@ -817,7 +809,7 @@ local function CreateSettingsPanel()
     
     -- Great Vault Module
     do
-        local variable = "TamukosHelperSV.modules.vault.enabled"
+        local variable = "TamukosTwwHelper.modules.vault.enabled"
         local name = "Great Vault"
         local tooltip = "Track weekly vault progress"
         local defaultValue = true
@@ -840,7 +832,7 @@ local function CreateSettingsPanel()
     
     -- Currency Module
     do
-        local variable = "TamukosHelperSV.modules.currency.enabled"
+        local variable = "TamukosTwwHelper.modules.currency.enabled"
         local name = "Currency Tracking"
         local tooltip = "Track currencies and items (crests, valorstones, etc.)"
         local defaultValue = true
@@ -863,7 +855,7 @@ local function CreateSettingsPanel()
     
     -- Weekly Quests Module
     do
-        local variable = "TamukosHelperSV.modules.weekly.enabled"
+        local variable = "TamukosTwwHelper.modules.weekly.enabled"
         local name = "Weekly Activities"
         local tooltip = "Track weekly quests and activities"
         local defaultValue = true
@@ -886,7 +878,7 @@ local function CreateSettingsPanel()
     
     -- Professions Module
     do
-        local variable = "TamukosHelperSV.modules.professions.enabled"
+        local variable = "TamukosTwwHelper.modules.professions.enabled"
         local name = "Professions"
         local tooltip = "Track profession knowledge and weekly activities"
         local defaultValue = true
@@ -909,7 +901,7 @@ local function CreateSettingsPanel()
     
     -- Mythic+ Module
     do
-        local variable = "TamukosHelperSV.modules.mythicPlus.enabled"
+        local variable = "TamukosTwwHelper.modules.mythicPlus.enabled"
         local name = "Mythic+ Keystones"
         local tooltip = "Track keystones for you, party, and guild"
         local defaultValue = true
@@ -932,7 +924,7 @@ local function CreateSettingsPanel()
     
     -- Rares Module
     do
-        local variable = "TamukosHelperSV.modules.rares.enabled"
+        local variable = "TamukosTwwHelper.modules.rares.enabled"
         local name = "Rare Spawns"
         local tooltip = "Track rare spawn completion across TWW zones"
         local defaultValue = true

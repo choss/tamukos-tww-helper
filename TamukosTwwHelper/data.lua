@@ -142,19 +142,22 @@ THH.Data.Currency = {
     
     -- Individual currencies/items
     individual = {
-        {id = 3008, name = "Valorstones", type = "currency", color = THH.Config:GetColorTable("modules", "valorstones"), enabled = true},
-        {id = 3028, name = "Restored Coffer Key", type = "currency", color = THH.Config:GetColorTable("modules", "coffer_key"), enabled = true},
-        {id = 211296, name = "Spark of Omens", type = "item", color = THH.Config:GetColorTable("modules", "spark"), enabled = true},
-        {id = 211297, name = "Fractured Spark of Omens", type = "item", color = THH.Config:GetColorTable("modules", "fractured_spark"), enabled = true},
-        {id = 2815, name = "Resonance Crystals", type = "currency", color = THH.Config:GetColorTable("modules", "resonance"), enabled = false},
-        {id = 3056, name = "Kej", type = "currency", color = THH.Config:GetColorTable("modules", "kej"), enabled = false},
-        {id = 220769, name = "Algari Token of Merit", type = "item", color = THH.Config:GetColorTable("modules", "merit"), enabled = false},
-        {id = 210814, name = "Artisan's Acuity", type = "item", color = THH.Config:GetColorTable("modules", "acuity"), enabled = false},
-        {id = 229899, name = "Coffer Key Shard", type = "item", color = THH.Config:GetColorTable("modules", "shard"), enabled = false},
-        {id = 212493, name = "Odd Glob of Wax", type = "item", color = {r = 0.82, g = 0.45, b = 0.16}, enabled = false},
-        {id = 206350, name = "Radiant Remnant", type = "currency", color = {r = 0.78, g = 0.69, b = 0.31}, enabled = false},
-        {id = 2123, name = "Bloody Tokens", type = "currency", color = {r = 0.48, g = 0.20, b = 0.22}, enabled = false},
-        {id = 137642, name = "Mark of Honor", type = "currency", color = {r = 0.67, g = 0.48, b = 0.14}, enabled = false}
+        -- Essential Currencies (Enabled by default)
+        {id = 3008, name = "Valorstones", type = "currency", category = "Essential", color = THH.Config:GetColorTable("modules", "valorstones"), enabled = true},
+        {id = 3028, name = "Restored Coffer Key", type = "currency", category = "Essential", color = THH.Config:GetColorTable("modules", "coffer_key"), enabled = true},
+        {id = 211296, name = "Spark of Omens", type = "item", category = "Essential", color = THH.Config:GetColorTable("modules", "spark"), enabled = true},
+        {id = 211297, name = "Fractured Spark of Omens", type = "item", category = "Essential", color = THH.Config:GetColorTable("modules", "fractured_spark"), enabled = true},
+        
+        -- Optional Currencies
+        {id = 2815, name = "Resonance Crystals", type = "currency", category = "Optional", color = THH.Config:GetColorTable("modules", "resonance"), enabled = false},
+        {id = 3056, name = "Kej", type = "currency", category = "Optional", color = THH.Config:GetColorTable("modules", "kej"), enabled = false},
+        {id = 220769, name = "Algari Token of Merit", type = "item", category = "Optional", color = THH.Config:GetColorTable("modules", "merit"), enabled = false},
+        {id = 210814, name = "Artisan's Acuity", type = "item", category = "Optional", color = THH.Config:GetColorTable("modules", "acuity"), enabled = false},
+        {id = 229899, name = "Coffer Key Shard", type = "item", category = "Optional", color = THH.Config:GetColorTable("modules", "shard"), enabled = false},
+        {id = 212493, name = "Odd Glob of Wax", type = "item", category = "Optional", color = {r = 0.82, g = 0.45, b = 0.16}, enabled = false},
+        {id = 206350, name = "Radiant Remnant", type = "currency", category = "Optional", color = {r = 0.78, g = 0.69, b = 0.31}, enabled = false},
+        {id = 2123, name = "Bloody Tokens", type = "currency", category = "Optional", color = {r = 0.48, g = 0.20, b = 0.22}, enabled = false},
+        {id = 137642, name = "Mark of Honor", type = "currency", category = "Optional", color = {r = 0.67, g = 0.48, b = 0.14}, enabled = false}
     }
 }
 
