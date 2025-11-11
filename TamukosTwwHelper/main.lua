@@ -253,6 +253,20 @@ local defaultSettings = {
 THH.modules = {}
 THH.activeModules = {}
 
+-- Deep merge helper function
+local function DeepMerge(target, source)
+    for key, value in pairs(source) do
+        if type(value) == "table" then
+            if type(target[key]) ~= "table" then
+                target[key] = {}
+            end
+            DeepMerge(target[key], value)
+        elseif target[key] == nil then
+            target[key] = value
+        end
+    end
+end
+
 -- Initialization
 function THH:Initialize()
     -- Create event frame
@@ -260,18 +274,6 @@ function THH:Initialize()
     self.frame:SetScript("OnEvent", function(frame, event, ...)
         self:OnEvent(event, ...)
     end)
-    
-    -- Initialize saved variables
-    _G[SAVED_VARS_NAME] = _G[SAVED_VARS_NAME] or {}
-    local savedVars = _G[SAVED_VARS_NAME]
-    
-    -- Merge default settings with saved variables
-    for key, value in pairs(defaultSettings) do
-        if savedVars[key] == nil then
-            savedVars[key] = value
-        end
-        self.db[key] = savedVars[key]
-    end
     
     self:Print("Tamuko's TWW Helper v" .. ADDON_VERSION .. " loaded for WoW " .. API_VERSION)
 end
@@ -301,6 +303,14 @@ end
 
 function THH:OnAddonLoaded()
     self:UnregisterEvent("ADDON_LOADED")
+    
+    -- Initialize saved variables (must happen after ADDON_LOADED)
+    _G[SAVED_VARS_NAME] = _G[SAVED_VARS_NAME] or {}
+    local savedVars = _G[SAVED_VARS_NAME]
+    
+    -- Deep merge default settings with saved variables
+    DeepMerge(savedVars, defaultSettings)
+    self.db = savedVars
     
     -- Create main UI frame
     self:CreateMainFrame()

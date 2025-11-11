@@ -154,7 +154,13 @@ function TimerModule:Update()
     local currentRegion = self:GetCurrentRegion()
     
     for eventKey, eventData in pairs(eventDatabase) do
-        if THH.db.modules.activities[eventKey] then
+        -- Check if event is enabled (default to true if not set)
+        local isEnabled = THH.db.modules.activities[eventKey]
+        if isEnabled == nil then
+            isEnabled = true
+        end
+        
+        if isEnabled then
             self:UpdateEventTimer(eventKey, eventData, currentTime, currentRegion)
         else
             -- Remove bar if event is disabled

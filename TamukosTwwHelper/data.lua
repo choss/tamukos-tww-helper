@@ -154,10 +154,10 @@ THH.Data.Currency = {
         {id = 220769, name = "Algari Token of Merit", type = "item", category = "Optional", color = THH.Config:GetColorTable("modules", "merit"), enabled = false},
         {id = 210814, name = "Artisan's Acuity", type = "item", category = "Optional", color = THH.Config:GetColorTable("modules", "acuity"), enabled = false},
         {id = 229899, name = "Coffer Key Shard", type = "item", category = "Optional", color = THH.Config:GetColorTable("modules", "shard"), enabled = false},
-        {id = 212493, name = "Odd Glob of Wax", type = "item", category = "Optional", color = {r = 0.82, g = 0.45, b = 0.16}, enabled = false},
-        {id = 206350, name = "Radiant Remnant", type = "currency", category = "Optional", color = {r = 0.78, g = 0.69, b = 0.31}, enabled = false},
-        {id = 2123, name = "Bloody Tokens", type = "currency", category = "Optional", color = {r = 0.48, g = 0.20, b = 0.22}, enabled = false},
-        {id = 137642, name = "Mark of Honor", type = "currency", category = "Optional", color = {r = 0.67, g = 0.48, b = 0.14}, enabled = false}
+        {id = 212493, name = "Odd Glob of Wax", type = "item", category = "Optional", color = THH.Config:GetColorTable("modules", "odd_glob_of_wax"), enabled = false},
+        {id = 206350, name = "Radiant Remnant", type = "currency", category = "Optional", color = THH.Config:GetColorTable("modules", "radiant_remnant"), enabled = false},
+        {id = 2123, name = "Bloody Tokens", type = "currency", category = "Optional", color = THH.Config:GetColorTable("modules", "bloody_tokens"), enabled = false},
+        {id = 137642, name = "Mark of Honor", type = "currency", category = "Optional", color = THH.Config:GetColorTable("modules", "mark_of_honor"), enabled = false}
     }
 }
 

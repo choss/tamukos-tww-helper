@@ -24,30 +24,19 @@ local function CreateActivitiesSubcategory(mainCategory)
     
     layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Events"))
     
-    -- Beledar's Shadow
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.activities.beledarShadow",
-            Settings.VarType.Boolean, "Beledar's Shadow", true,
-            function() return THH.db.modules.activities.beledarShadow end,
+    -- Generate event timers dynamically from data.lua
+    for timerKey, timerData in pairs(THH.Data.Timers) do
+        local timerName = timerData.name.enUS or timerData.name
+        local setting = Settings.RegisterProxySetting(category, 
+            "TamukosTwwHelper.modules.activities." .. timerKey,
+            Settings.VarType.Boolean, timerName, true,
+            function() return THH.db.modules.activities[timerKey] end,
             function(value)
-                THH.db.modules.activities.beledarShadow = value
+                THH.db.modules.activities[timerKey] = value
                 if THH.activeModules.activities then THH.activeModules.activities:Update() end
             end
         )
-        Settings.CreateCheckbox(category, setting, "Track Beledar's Shadow event timer")
-    end
-    
-    -- Theater Troupe
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.activities.theaterTroupe",
-            Settings.VarType.Boolean, "Theater Troupe", true,
-            function() return THH.db.modules.activities.theaterTroupe end,
-            function(value)
-                THH.db.modules.activities.theaterTroupe = value
-                if THH.activeModules.activities then THH.activeModules.activities:Update() end
-            end
-        )
-        Settings.CreateCheckbox(category, setting, "Track Theater Troupe event timer")
+        Settings.CreateCheckbox(category, setting, "Track " .. timerName .. " event timer")
     end
     
     layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
@@ -145,112 +134,37 @@ local function CreateFactionsSubcategory(mainCategory)
     end
     
     layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Factions"))
+    
+    -- Generate major factions dynamically from data.lua
     layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Major Factions (Renown)"))
-    
-    -- Council of Dornogal
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2590",
-            Settings.VarType.Boolean, "Council of Dornogal", true,
-            function() return THH.db.modules.factions["2590"] end,
+    for _, faction in ipairs(THH.Data.Factions.major) do
+        local factionId = tostring(faction.id)
+        local setting = Settings.RegisterProxySetting(category, 
+            "TamukosTwwHelper.modules.factions." .. factionId,
+            Settings.VarType.Boolean, faction.name, true,
+            function() return THH.db.modules.factions[factionId] end,
             function(value)
-                THH.db.modules.factions["2590"] = value
+                THH.db.modules.factions[factionId] = value
                 if THH.activeModules.factions then THH.activeModules.factions:Update() end
             end
         )
-        Settings.CreateCheckbox(category, setting, "Track Council of Dornogal reputation")
+        Settings.CreateCheckbox(category, setting, "Track " .. faction.name .. " reputation")
     end
     
-    -- Hallowfall Arathi
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2570",
-            Settings.VarType.Boolean, "Hallowfall Arathi", true,
-            function() return THH.db.modules.factions["2570"] end,
-            function(value)
-                THH.db.modules.factions["2570"] = value
-                if THH.activeModules.factions then THH.activeModules.factions:Update() end
-            end
-        )
-        Settings.CreateCheckbox(category, setting, "Track Hallowfall Arathi reputation")
-    end
-    
-    -- Assembly of the Deeps
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2594",
-            Settings.VarType.Boolean, "Assembly of the Deeps", true,
-            function() return THH.db.modules.factions["2594"] end,
-            function(value)
-                THH.db.modules.factions["2594"] = value
-                if THH.activeModules.factions then THH.activeModules.factions:Update() end
-            end
-        )
-        Settings.CreateCheckbox(category, setting, "Track Assembly of the Deeps reputation")
-    end
-    
-    -- Severed Threads
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2600",
-            Settings.VarType.Boolean, "Severed Threads", true,
-            function() return THH.db.modules.factions["2600"] end,
-            function(value)
-                THH.db.modules.factions["2600"] = value
-                if THH.activeModules.factions then THH.activeModules.factions:Update() end
-            end
-        )
-        Settings.CreateCheckbox(category, setting, "Track Severed Threads reputation")
-    end
-    
+    -- Generate minor factions dynamically from data.lua
     layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Minor Factions (Friendship)"))
-    
-    -- Brann Bronzebeard
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2640",
-            Settings.VarType.Boolean, "Brann Bronzebeard", true,
-            function() return THH.db.modules.factions["2640"] end,
+    for _, faction in ipairs(THH.Data.Factions.minor) do
+        local factionId = tostring(faction.id)
+        local setting = Settings.RegisterProxySetting(category, 
+            "TamukosTwwHelper.modules.factions." .. factionId,
+            Settings.VarType.Boolean, faction.name, true,
+            function() return THH.db.modules.factions[factionId] end,
             function(value)
-                THH.db.modules.factions["2640"] = value
+                THH.db.modules.factions[factionId] = value
                 if THH.activeModules.factions then THH.activeModules.factions:Update() end
             end
         )
-        Settings.CreateCheckbox(category, setting, "Track Brann Bronzebeard friendship")
-    end
-    
-    -- The Weaver
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2601",
-            Settings.VarType.Boolean, "The Weaver", true,
-            function() return THH.db.modules.factions["2601"] end,
-            function(value)
-                THH.db.modules.factions["2601"] = value
-                if THH.activeModules.factions then THH.activeModules.factions:Update() end
-            end
-        )
-        Settings.CreateCheckbox(category, setting, "Track The Weaver friendship")
-    end
-    
-    -- The General
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2605",
-            Settings.VarType.Boolean, "The General", true,
-            function() return THH.db.modules.factions["2605"] end,
-            function(value)
-                THH.db.modules.factions["2605"] = value
-                if THH.activeModules.factions then THH.activeModules.factions:Update() end
-            end
-        )
-        Settings.CreateCheckbox(category, setting, "Track The General friendship")
-    end
-    
-    -- The Vizier
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.2607",
-            Settings.VarType.Boolean, "The Vizier", true,
-            function() return THH.db.modules.factions["2607"] end,
-            function(value)
-                THH.db.modules.factions["2607"] = value
-                if THH.activeModules.factions then THH.activeModules.factions:Update() end
-            end
-        )
-        Settings.CreateCheckbox(category, setting, "Track The Vizier friendship")
+        Settings.CreateCheckbox(category, setting, "Track " .. faction.name .. " friendship")
     end
 end
 
@@ -456,56 +370,18 @@ local function CreateWeeklySubcategory(mainCategory)
     
     layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Activities"))
     
-    -- World Soul
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.weekly.worldSoul",
-            Settings.VarType.Boolean, "World Soul Weekly", true,
-            function() return THH.db.modules.weekly.worldSoul end,
+    -- Generate weekly quests dynamically from data.lua
+    for questKey, questData in pairs(THH.Data.WeeklyQuests) do
+        local setting = Settings.RegisterProxySetting(category, 
+            "TamukosTwwHelper.modules.weekly." .. questKey,
+            Settings.VarType.Boolean, questData.name, true,
+            function() return THH.db.modules.weekly[questKey] end,
             function(value)
-                THH.db.modules.weekly.worldSoul = value
+                THH.db.modules.weekly[questKey] = value
                 if THH.activeModules.weekly then THH.activeModules.weekly:Update() end
             end
         )
-        Settings.CreateCheckbox(category, setting, "Track World Soul memory weekly quest")
-    end
-    
-    -- Spread the Light
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.weekly.spreadLight",
-            Settings.VarType.Boolean, "Spread the Light", true,
-            function() return THH.db.modules.weekly.spreadLight end,
-            function(value)
-                THH.db.modules.weekly.spreadLight = value
-                if THH.activeModules.weekly then THH.activeModules.weekly:Update() end
-            end
-        )
-        Settings.CreateCheckbox(category, setting, "Track Spread the Light weekly quest")
-    end
-    
-    -- Rollin' Down in the Deeps
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.weekly.rollinDeep",
-            Settings.VarType.Boolean, "Rollin' Down in the Deeps", true,
-            function() return THH.db.modules.weekly.rollinDeep end,
-            function(value)
-                THH.db.modules.weekly.rollinDeep = value
-                if THH.activeModules.weekly then THH.activeModules.weekly:Update() end
-            end
-        )
-        Settings.CreateCheckbox(category, setting, "Track Rollin' Down in the Deeps weekly quest")
-    end
-    
-    -- Theater Troupe
-    do
-        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.weekly.theaterTroupe",
-            Settings.VarType.Boolean, "Theater Troupe", true,
-            function() return THH.db.modules.weekly.theaterTroupe end,
-            function(value)
-                THH.db.modules.weekly.theaterTroupe = value
-                if THH.activeModules.weekly then THH.activeModules.weekly:Update() end
-            end
-        )
-        Settings.CreateCheckbox(category, setting, "Track Theater Troupe weekly quest")
+        Settings.CreateCheckbox(category, setting, "Track " .. questData.name)
     end
 end
 

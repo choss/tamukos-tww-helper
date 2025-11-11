@@ -116,8 +116,13 @@ function WeeklyQuestsModule:Update()
     
     for _, questKey in ipairs(WEEKLY_QUEST_ORDER) do
         local questData = WEEKLY_QUESTS[questKey]
-        -- Check if this quest is enabled in config
-        if THH.db.modules.weekly[questKey] then
+        -- Check if this quest is enabled in config (default to true if not set)
+        local isEnabled = THH.db.modules.weekly[questKey]
+        if isEnabled == nil then
+            isEnabled = true
+        end
+        
+        if isEnabled then
             local shouldShow = true
             
             -- Skip weekend events during weekdays if hideWeekends is enabled

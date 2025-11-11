@@ -188,10 +188,11 @@ function CurrencyModule:UpdateIndividualBars()
     local trackedBars = {}
     
     for _, item in ipairs(CURRENCY_DATA.individual) do
-        -- Check if this item is enabled (default true unless explicitly false)
-        local isEnabled = item.enabled ~= false
-        if not isEnabled then
-            isEnabled = THH.db.modules.currency.tracked[tostring(item.id)]
+        -- Check if this item is enabled (check config first, fall back to default)
+        local configValue = THH.db.modules.currency.tracked[tostring(item.id)]
+        local isEnabled = configValue
+        if configValue == nil then
+            isEnabled = item.enabled ~= false -- Default to true unless explicitly false
         end
         
         if isEnabled then

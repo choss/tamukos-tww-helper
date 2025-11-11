@@ -71,6 +71,10 @@ THH.Config = {
             merit = {0.58, 0.72, 0.69, 0.8},         -- Teal
             acuity = {0.34, 0.59, 0.71, 0.8},        -- Blue
             shard = {0.58, 0.62, 0.77, 0.8},         -- Light Blue
+            odd_glob_of_wax = {0.82, 0.45, 0.16, 0.8},  -- Orange-Brown
+            radiant_remnant = {0.78, 0.69, 0.31, 0.8},  -- Yellow-Gold
+            bloody_tokens = {0.48, 0.20, 0.22, 0.8},    -- Dark Red
+            mark_of_honor = {0.67, 0.48, 0.14, 0.8},    -- Gold-Brown
             -- Weekly
             pvp_weekly = {0.627, 0.271, 0.812, 0.8},       -- Purple
             dungeon_weekly = {0.635, 0.404, 0.251, 0.8},   -- Brown
