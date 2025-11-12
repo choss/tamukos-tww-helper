@@ -1,9 +1,0 @@
-Fix: Correct MythicPlus module naming inconsistency
-
-Module was registered as 'mythicPlus' (camelCase) but config and header
-references used 'mythicplus' (lowercase), causing enable/disable to fail.
-
-Updated all references to use consistent 'mythicPlus' naming:
-- Config registration (RegisterModuleCheckbox/RegisterModuleConfig)
-- Module header creation and removal
-- moduleOrder in main.lua and config_ui.lua
