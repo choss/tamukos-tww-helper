@@ -28,6 +28,19 @@ local CurrencyModule = {}
 -- Get currency database from THH.Data
 local CURRENCY_DATA = THH.Data.Currency
 
+-- Format large numbers with abbreviations
+local function FormatNumber(num)
+    if num >= 1000000000 then
+        return string.format("%.1fB", num / 1000000000)
+    elseif num >= 1000000 then
+        return string.format("%.1fM", num / 1000000)
+    elseif num >= 10000 then
+        return string.format("%.1fk", num / 1000)
+    else
+        return tostring(num)
+    end
+end
+
 function CurrencyModule:Initialize()
     self.activeBars = {}
     self.lastUpdate = 0
@@ -84,15 +97,15 @@ function CurrencyModule:Update()
     end
     self.lastUpdate = currentTime
     
-    -- Update Crests compact bar
-    if THH.db.modules.currency.crests.enabled then
+    -- Update Crests compact bar (with nil check for custom addons)
+    if CURRENCY_DATA.crests and THH.db.modules.currency.crests and THH.db.modules.currency.crests.enabled then
         self:UpdateCrestsBar()
     else
         self:RemoveBar("currency_crests")
     end
     
-    -- Update PvP compact bar
-    if THH.db.modules.currency.pvp.enabled then
+    -- Update PvP compact bar (with nil check for custom addons)
+    if CURRENCY_DATA.pvp and THH.db.modules.currency.pvp and THH.db.modules.currency.pvp.enabled then
         self:UpdatePvPBar()
     else
         self:RemoveBar("currency_pvp")
@@ -118,7 +131,7 @@ function CurrencyModule:UpdateCrestsBar()
             -- Color code each crest amount
             local r, g, b = crest.color.r, crest.color.g, crest.color.b
             local colorCode = string.format("|cFF%02x%02x%02x", r * 255, g * 255, b * 255)
-            info = info .. colorCode .. count .. "|r"
+            info = info .. colorCode .. FormatNumber(count) .. "|r"
             
             if i < #data.items then
                 info = info .. " / "
@@ -161,7 +174,7 @@ function CurrencyModule:UpdatePvPBar()
             -- Color code each amount
             local r, g, b = pvpCurrency.color.r, pvpCurrency.color.g, pvpCurrency.color.b
             local colorCode = string.format("|cFF%02x%02x%02x", r * 255, g * 255, b * 255)
-            info = info .. colorCode .. count .. "|r"
+            info = info .. colorCode .. FormatNumber(count) .. "|r"
             
             if i < #data.items then
                 info = info .. " / "
@@ -270,7 +283,7 @@ function CurrencyModule:UpdateIndividualBars()
         end
         
         -- Update bar
-        local displayText = data.count .. data.percentText
+        local displayText = FormatNumber(data.count) .. data.percentText
         bar:UpdateProgress(100, data.item.name, displayText, data.item.color)
     end
     

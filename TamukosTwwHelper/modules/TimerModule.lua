@@ -79,29 +79,41 @@ local function GetLocalizedText(key)
     return (L[locale] and L[locale][key]) or L["enUS"][key] or key
 end
 
--- Build event database from THH.Data
-local eventDatabase = {
-    ["beledarShadow"] = {
-        name = GetLocalizedText("Beledar's Shadow"),
-        questID = THH.Data.Timers.beledarShadow.questID,
-        questRequired = THH.Data.Timers.beledarShadow.questRequired,
-        color = THH.Config:GetColorTable("modules", "beledars_shadow"),
-        interval = THH.Data.Timers.beledarShadow.interval,
-        duration = THH.Data.Timers.beledarShadow.duration,
-        alertTime = THH.Data.Timers.beledarShadow.alertTime,
-        epoch = THH.Data.Timers.beledarShadow.epoch
-    },
-    ["theaterTroupe"] = {
-        name = GetLocalizedText("Theater Troupe"),
-        questID = THH.Data.Timers.theaterTroupe.questID,
-        questRequired = THH.Data.Timers.theaterTroupe.questRequired,
-        color = THH.Config:GetColorTable("modules", "theater_troupe"),
-        interval = THH.Data.Timers.theaterTroupe.interval,
-        duration = THH.Data.Timers.theaterTroupe.duration,
-        alertTime = THH.Data.Timers.theaterTroupe.alertTime,
-        epoch = THH.Data.Timers.theaterTroupe.epoch
-    }
-}
+-- Build event database dynamically from THH.Data.Timers
+local function BuildEventDatabase()
+    local eventDatabase = {}
+    
+    for eventKey, timerData in pairs(THH.Data.Timers) do
+        -- Get localized name (fallback to enUS)
+        local localizedName
+        if type(timerData.name) == "table" then
+            local locale = GetLocale()
+            localizedName = timerData.name[locale] or timerData.name.enUS or timerData.name
+        else
+            localizedName = timerData.name
+        end
+        
+        -- Get color (fallback to default if not found)
+        local colorKey = eventKey:gsub("(%u)", function(c) return "_" .. c:lower() end):gsub("^_", "")
+        local color = THH.Config:GetColorTable("modules", colorKey) or {r = 0.5, g = 0.5, b = 0.5, a = 0.8}
+        
+        eventDatabase[eventKey] = {
+            name = localizedName,
+            questID = timerData.questID,
+            questRequired = timerData.questRequired or 1,
+            color = color,
+            interval = timerData.interval,
+            duration = timerData.duration,
+            alertTime = timerData.alertTime or 900, -- Default 15 min
+            epoch = timerData.epoch
+        }
+    end
+    
+    return eventDatabase
+end
+
+-- Build event database on load
+local eventDatabase = BuildEventDatabase()
 
 function TimerModule:Initialize()
     self.updateTimer = nil

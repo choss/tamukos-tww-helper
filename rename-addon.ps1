@@ -12,8 +12,8 @@ param(
     [Parameter(Mandatory=$true, HelpMessage="New SavedVariables name (e.g., MyCustomHelperSV)")]
     [string]$NewSavedVars,
     
-    [Parameter(Mandatory=$false, HelpMessage="New display title for TOC file")]
-    [string]$NewTitle = "",
+    [Parameter(Mandatory=$true, HelpMessage="New display title (e.g., 'My Custom Helper')")]
+    [string]$NewTitle,
     
     [Parameter(Mandatory=$false, HelpMessage="New author name")]
     [string]$NewAuthor = ""
@@ -41,6 +41,7 @@ $OldNamespace = "THH"
 $OldSavedVars = "TamukosHelperSV"
 $OldSlashCmd = "TWWH"
 $OldSlashCmdLower = "twwh"
+$OldTitle = "Tamuko's TWW Helper"
 
 # Derive new slash command from namespace
 $NewSlashCmd = $NewNamespace.ToUpper()
@@ -62,6 +63,7 @@ Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "This will rename the addon from:" -ForegroundColor Yellow
 Write-Host "  Addon Name:     $OldAddonName -> $NewAddonName" -ForegroundColor White
+Write-Host "  Title:          $OldTitle -> $NewTitle" -ForegroundColor White
 Write-Host "  Namespace:      $OldNamespace -> $NewNamespace" -ForegroundColor White
 Write-Host "  SavedVariables: $OldSavedVars -> $NewSavedVars" -ForegroundColor White
 Write-Host "  Slash Command:  /$OldSlashCmdLower -> /$NewSlashCmdLower" -ForegroundColor White
@@ -134,6 +136,15 @@ foreach ($file in $luaFiles) {
         }
     }
     
+    # Replace title strings in config_ui.lua
+    if ($file.Name -eq "config_ui.lua") {
+        # Settings.RegisterVerticalLayoutCategory("Tamuko's TWW Helper")
+        if ($content -match [regex]::Escape("`"$OldTitle`"")) {
+            $content = $content -replace [regex]::Escape("`"$OldTitle`""), "`"$NewTitle`""
+            $modified = $true
+        }
+    }
+    
     if ($modified) {
         Set-Content -Path $file.FullName -Value $content -Encoding UTF8 -NoNewline
         Write-Host "    -> Modified" -ForegroundColor Green
@@ -155,10 +166,8 @@ if (Test-Path $oldTocPath) {
     # Update SavedVariables line
     $tocContent = $tocContent -replace "## SavedVariables: $OldSavedVars", "## SavedVariables: $NewSavedVars"
     
-    # Update Title if provided
-    if ($NewTitle -ne "") {
-        $tocContent = $tocContent -replace "## Title:.*", "## Title: $NewTitle"
-    }
+    # Update Title
+    $tocContent = $tocContent -replace [regex]::Escape("## Title: $OldTitle"), "## Title: $NewTitle"
     
     # Update Author if provided
     if ($NewAuthor -ne "") {
@@ -231,12 +240,14 @@ Date: $(Get-Date -Format "yyyy-MM-dd HH:mm:ss")
 
 Original Values:
   Addon Name:     $OldAddonName
+  Title:          $OldTitle
   Namespace:      $OldNamespace
   SavedVariables: $OldSavedVars
   Slash Command:  /$OldSlashCmdLower
 
 New Values:
   Addon Name:     $NewAddonName
+  Title:          $NewTitle
   Namespace:      $NewNamespace
   SavedVariables: $NewSavedVars
   Slash Command:  /$NewSlashCmdLower

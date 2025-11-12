@@ -66,20 +66,25 @@ local function CreateSettingsPanel()
         local tooltip = checkboxData.tooltip
         local defaultValue = checkboxData.default
         
-        local setting = Settings.RegisterProxySetting(category, variable,
-            Settings.VarType.Boolean, name, defaultValue,
-            function() return THH.db.modules[moduleName].enabled end,
-            function(value)
-                THH.db.modules[moduleName].enabled = value
-                if value then
-                    THH:EnableModule(moduleName)
-                else
-                    THH:DisableModule(moduleName)
+        -- Skip if module doesn't exist in db (safety check for custom addons)
+        if not THH.db.modules[moduleName] then
+            THH:Print("Warning: Module '" .. moduleName .. "' not found in database, skipping config")
+        else
+            local setting = Settings.RegisterProxySetting(category, variable,
+                Settings.VarType.Boolean, name, defaultValue,
+                function() return THH.db.modules[moduleName].enabled end,
+                function(value)
+                    THH.db.modules[moduleName].enabled = value
+                    if value then
+                        THH:EnableModule(moduleName)
+                    else
+                        THH:DisableModule(moduleName)
+                    end
                 end
-            end
-        )
-        
-        Settings.CreateCheckbox(category, setting, tooltip)
+            )
+            
+            Settings.CreateCheckbox(category, setting, tooltip)
+        end
     end
     
     -- Register the main category
@@ -89,7 +94,11 @@ local function CreateSettingsPanel()
     for _, moduleName in ipairs(sortedModules) do
         local createFunc = THH.ConfigUI.moduleConfigCreators[moduleName]
         if createFunc then
-            createFunc(category)
+            -- Wrap in pcall to prevent one module's config error from breaking others
+            local success, err = pcall(createFunc, category)
+            if not success then
+                THH:Print("Error creating config for module '" .. moduleName .. "': " .. tostring(err))
+            end
         end
     end
     
