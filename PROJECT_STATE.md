@@ -1,6 +1,6 @@
 # Tamuko's TWW Helper - Project State Documentation
-**Date:** November 10, 2025  
-**Session:** Database Extraction & Architecture Refactoring
+**Date:** November 12, 2025  
+**Session:** Module Self-Registration & Config UI Refactoring
 
 ## Project Overview
 Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 1:1 functionality using modern WoW API (11.0.5+). The project follows an incremental, module-based development approach.
@@ -12,8 +12,66 @@ Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 
 
 ### ✅ COMPLETED MODULES
 
-#### 0. Architecture - Three-Layer Separation
-- **Status:** ✅ Complete - Major refactoring completed
+#### 0. Architecture - Self-Registration Pattern
+- **Status:** ✅ Complete - Major refactoring completed (Nov 12, 2025)
+- **Files:**
+  - `config_ui.lua` - Generic config framework (125 lines, down from 610)
+  - `defaults.lua` - Default settings structure
+  - `modules/*.lua` - Each module registers its own config via `RegisterConfig()`
+- **Key Achievement:** Modules are self-contained units that register themselves
+- **Benefits:**
+  - Zero hardcoding in config_ui.lua - fully dynamic
+  - New modules require zero changes to core files
+  - Each module owns its config code and settings
+  - Proper module lifecycle management (Enable/Disable with headers)
+  - Consistent sorting via `moduleOrder` table
+- **Architecture Document:** `ARCHITECTURE.md` - comprehensive design guide for agent mode
+
+**Self-Registration Pattern:**
+```lua
+-- Each module file ends with:
+local function RegisterConfig()
+    if not THH.ConfigUI then return end
+    
+    -- Register enable/disable checkbox
+    THH.ConfigUI:RegisterModuleCheckbox("moduleName", "Display Name", "Tooltip", true)
+    
+    -- Register settings subcategory
+    THH.ConfigUI:RegisterModuleConfig("moduleName", function(mainCategory)
+        local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Display Name")
+        -- Add settings here
+    end)
+end
+
+-- Wait for ADDON_LOADED
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED")
+f:SetScript("OnEvent", function(_, event, addonName)
+    if addonName == "TamukosTwwHelper" then
+        RegisterConfig()
+        f:UnregisterEvent("ADDON_LOADED")
+    end
+end)
+```
+
+**Module Order (Display & Bar Sorting):**
+```lua
+moduleOrder = {
+    activities = 1,
+    delves = 2,
+    factions = 3,
+    vault = 4,
+    currency = 5,
+    weekly = 6,
+    professions = 7,
+    mythicPlus = 8,
+    rares = 9,
+    characterstats = 10,
+}
+```
+
+#### 0a. Architecture - Three-Layer Separation
+- **Status:** ✅ Complete - Major refactoring completed (Nov 10, 2025)
 - **Files:**
   - `theme.lua` - All visual styling (colors, fonts, spacing)
   - `data.lua` - All tracking configuration (quest IDs, currency IDs, coordinates)
@@ -175,7 +233,7 @@ Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 
 - **Key Functions:** `Update()`, `GetProfessionData()`, `CheckActivity()`
 
 #### 10. Mythic+ Keystones Module (`modules/MythicPlusModule.lua`)
-- **Status:** ✅ Complete with multi-library support
+- **Status:** ✅ Complete with multi-library support (naming consistency fixed Nov 12)
 - **Features:**
   - **3-Tier Library System (runs simultaneously with deduplication):**
     * Priority 1: LibKeystone (DBM/BigWigs) - callback-based keystone tracking
@@ -204,6 +262,7 @@ Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 
   - Auto-updates with CHALLENGE_MODE_COMPLETED, BAG_UPDATE, GROUP_ROSTER_UPDATE events
 - **Key Functions:** `Initialize()`, `RequestKeystoneData()`, `GetKeystoneData()`, `GetDungeonAbbreviation()`, `GetStatus()`
 - **Dependencies:** Optional LibKeystone (DBM/BigWigs) and LibOpenRaid-1.0 (Details) via LibStub
+- **Note:** Module registered as "mythicPlus" (camelCase) - naming consistency critical for enable/disable
 
 #### 11. Rares Module (`modules/RaresModule.lua`)
 - **Status:** ✅ Complete with tooltips and waypoints
@@ -231,20 +290,33 @@ Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 
 - **Database:** Complete rare spawn data from THH.Data.Rares
 - **Configuration:** Zone filtering, completion hiding, coordinate display
 
+#### 12. Character Stats Module (`modules/CharacterStatsModule.lua`)
+- **Status:** ✅ Complete with comprehensive stat display
+- **Features:**
+  - Displays 30+ character statistics organized into categories
+  - **Primary Stats:** Strength, Agility, Intellect, Stamina
+  - **Secondary Stats:** Critical Strike, Haste, Mastery, Versatility
+  - **Defense Stats:** Armor, Avoidance, Leech, Speed
+  - **Other Stats:** Item Level, Attack Power, Spell Power
+  - Uses `UnitStat()`, `GetCombatRating()`, `GetCombatRatingBonus()` APIs
+  - Per-stat enable/disable configuration
+  - Color-coded bars matching stat type
+  - Shows both rating values and percentage bonuses
+  - Auto-updates with PLAYER_EQUIPMENT_CHANGED, UNIT_STATS events
+- **Key Functions:** `Update()`, `GetStatValue()`, `FormatStatDisplay()`
+- **Database:** Complete stat definitions in THH.Data.CharacterStats
+- **Configuration:** Individual stat toggles, category grouping
+
 ### 🔄 IN PROGRESS
 
-None - All 11 core modules complete + architecture refactoring done
+None - All 12 core modules complete + architecture refactoring done
 
 ### 📋 PENDING MODULES
 
-#### 12. Currency Configuration UI
-- **Features:** In-game interface to enable/disable optional currencies/items
-- **Priority:** Medium - many currencies disabled by default
-- **Note:** Currently requires manual `TamukosHelperSV` editing to enable optional items
-
-#### 13. Module Management System
-- **Features:** Enable/disable modules, positioning, configuration UI
-- **Priority:** Low - functional defaults in place
+#### 13. Advanced Configuration UI Features
+- **Features:** More granular configuration options, layout customization
+- **Priority:** Low - functional config system in place
+- **Note:** Basic enable/disable and per-item toggles already implemented
 
 ## Technical Architecture
 
@@ -255,8 +327,11 @@ TamukosTwwHelper/
 ├── embeds.xml                  # External libraries
 ├── theme.lua                   # Visual configuration (colors, fonts)
 ├── data.lua                    # Database configuration (IDs, coordinates)
-├── main.lua                    # Core framework
+├── defaults.lua                # Default settings structure
+├── config_ui.lua               # Generic config framework (125 lines)
+├── main.lua                    # Core framework, bar management, sorting
 ├── progressbar.lua             # UI component (dual-layer)
+├── ARCHITECTURE.md             # Design guide for agent mode
 └── modules/
     ├── TimerModule.lua         # Event timers
     ├── BountifulDelvesModule.lua # Delve tracking
@@ -266,7 +341,8 @@ TamukosTwwHelper/
     ├── WeeklyQuestsModule.lua  # Weekly activity tracking
     ├── ProfessionsModule.lua   # Profession knowledge & activities
     ├── MythicPlusModule.lua    # Keystone tracking
-    └── RaresModule.lua         # Rare spawn tracking
+    ├── RaresModule.lua         # Rare spawn tracking
+    └── CharacterStatsModule.lua # Character stat display
 ```
 
 ### Data Architecture (New)
@@ -377,13 +453,13 @@ THH.db = {
                 ["3028"] = true,     -- Restored Coffer Key
                 ["211296"] = true,   -- Spark of Omens
                 ["211297"] = true,   -- Fractured Spark of Omens
-                -- 9 optional currencies disabled by default
+                -- 9 optional currencies available in config UI
             }
         },
         weeklyQuests = {
             enabled = true,
             hideCompleted = true,
-            -- Per-activity toggles
+            -- Per-activity toggles in config UI
         },
         professions = {
             enabled = true,
@@ -403,6 +479,18 @@ THH.db = {
             party = true,    -- Default enabled
             raid = false,
             guild = false    -- Default disabled
+        },
+        rares = {
+            enabled = true,
+            currentZoneOnly = false,
+            hideCompleted = true,
+            showCoordinates = true,
+            zoneHeaders = false,
+            -- Per-rare toggles available
+        },
+        characterstats = {
+            enabled = true,
+            -- Per-stat toggles for 30+ stats
         }
     },
     ui = {
@@ -480,14 +568,24 @@ THH:RegisterModule("moduleName", MyModule)
 /twwh reset        # Reset frame position
 /twwh keys         # Mythic+ keystone debug (shows active library)
 
-# Git status
+# Git commands (recent work)
 git log --oneline -5    # Recent commits
 git status             # Working tree status
+git add -A             # Stage all changes
+git commit -m "msg"    # Commit with message
+```
+
+## Recent Git Commits
+```
+e12caec - Remove temp file (Nov 12, 2025)
+e0ec92d - Fix: Correct MythicPlus module naming inconsistency (Nov 12, 2025)
+fe4f21a - Refactor: Module self-registration pattern for config UI (Nov 12, 2025)
+[Previous commits from Nov 10 session...]
 ```
 
 ## Next Steps for Continuation
 
-### All Core Modules Complete
+### All Core Modules Complete ✅
 1. **Timer Module:** ✅ Beledar's Shadow & Theater Troupe tracking
 2. **Bountiful Delves:** ✅ All 15 delves with waypoints (Season 3)
 3. **Faction Progress:** ✅ 8 TWW factions (major + minor)
@@ -497,16 +595,27 @@ git status             # Working tree status
 7. **Professions:** ✅ 11 professions × 6 activity types
 8. **Mythic+ Keystones:** ✅ Multi-library support with deduplication
 9. **Rares Module:** ✅ 60+ rare spawns with tooltips and waypoints
-10. **Architecture Refactoring:** ✅ Three-layer separation (theme.lua, data.lua, modules)
+10. **Character Stats:** ✅ 30+ stats with category grouping
+11. **Architecture Refactoring:** ✅ Self-registration pattern implemented
+12. **Configuration UI:** ✅ All modules have enable/disable + detailed settings
+
+### Recent Refactoring (Nov 12, 2025)
+- **Config UI Refactoring:** Moved from centralized 610-line file to self-registration pattern (125 lines)
+- **Module Self-Registration:** Each module registers its own config via `RegisterConfig()`
+- **Bug Fixes:**
+  - Fixed module registration timing (registry tables initialized early)
+  - Fixed ProfessionsModule config (hardcoded activities instead of dynamic iteration)
+  - Fixed MythicPlusModule naming consistency ("mythicPlus" everywhere)
+  - Fixed GreatVaultModule header management (proper cleanup on disable)
+  - Fixed bar sorting with moduleMapping (rare → rares, etc.)
+- **Documentation:** Created ARCHITECTURE.md for agent mode guidance
 
 ### Potential Enhancements (Low Priority)
-1. **Rares Module:** Rare spawn tracking from WeakAura
-2. **Currency Configuration UI:** In-game panel to enable optional currencies
-3. **Module Configuration UI:** In-game options panel for all modules
-4. **Visual Customization:** Bar colors, fonts, sizes
-5. **Additional Features:** More timers, quests, special events
-6. **Performance:** Optimization if needed
-7. **User-Configurable Module Ordering:** Allow users to manually define the display order of modules (drag-and-drop or saved order preference). Currently modules are displayed in fixed order: Activities→Delves→Factions→Vault→Currency→Weekly→Professions→Mythic+→Rares. Feature would allow customization via SavedVariables override.
+1. **Visual Customization:** Bar colors, fonts, sizes per module
+2. **Additional Features:** More timers, quests, special events
+3. **Performance:** Optimization if needed (currently performant)
+4. **User-Configurable Module Ordering:** Allow drag-and-drop or saved order preference
+5. **Advanced Filtering:** More granular show/hide options per module
 
 ## Context Preservation Notes
 - User prefers incremental development with testing phases
@@ -516,7 +625,24 @@ git status             # Working tree status
 - Debug commands essential for troubleshooting
 - WeakAura source provides exact specifications for implementation
 
-## Files Modified This Session
+## Files Modified This Session (Nov 12, 2025)
+- `config_ui.lua` (refactored - self-registration pattern, 125 lines down from 610)
+- `defaults.lua` (updated - added characterstats module defaults)
+- `main.lua` (updated - moduleMapping, moduleOrder tables with mythicPlus consistency)
+- `modules/TimerModule.lua` (added RegisterConfig function)
+- `modules/BountifulDelvesModule.lua` (added RegisterConfig function)
+- `modules/FactionModule.lua` (added RegisterConfig function)
+- `modules/GreatVaultModule.lua` (added RegisterConfig, fixed header cleanup)
+- `modules/CurrencyModule.lua` (added RegisterConfig function)
+- `modules/WeeklyQuestsModule.lua` (added RegisterConfig function)
+- `modules/ProfessionsModule.lua` (added RegisterConfig with hardcoded activities)
+- `modules/MythicPlusModule.lua` (added RegisterConfig, fixed naming to "mythicPlus")
+- `modules/RaresModule.lua` (added RegisterConfig function)
+- `modules/CharacterStatsModule.lua` (completed - added RegisterConfig function)
+- `ARCHITECTURE.md` (created - comprehensive design guide)
+- `PROJECT_STATE.md` (updated - current session documentation)
+
+## Files Modified Previous Session (Nov 10, 2025)
 - `theme.lua` (created - visual configuration separation)
 - `data.lua` (created - database centralization)
 - `modules/TimerModule.lua` (refactored - uses THH.Data.Timers)
@@ -527,7 +653,6 @@ git status             # Working tree status
 - `modules/ProfessionsModule.lua` (refactored - uses THH.Data.Professions)
 - `modules/RaresModule.lua` (completed - tooltips, waypoints, uses THH.Data.Rares)
 - `TamukosTwwHelper.toc` (updated - added theme.lua and data.lua load order)
-- `PROJECT_STATE.md` (updated - architecture refactoring documentation)
 
 ---
-**End of Session State - 11 Core Modules Complete + Architecture Refactoring**
+**End of Session State - 12 Core Modules Complete + Self-Registration Architecture**
