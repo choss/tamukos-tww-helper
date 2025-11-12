@@ -582,8 +582,8 @@ function THH:RepositionAllBars()
             weekly = "weekly",          -- header_weekly and weekly_* bars
             professions = "professions", -- header_professions
             prof = "professions",       -- prof_* bars
-            mythicplus = "mythicplus",  -- header_mythicplus
-            key = "mythicplus",         -- key_* bars
+            mythicPlus = "mythicPlus",  -- header_mythicPlus
+            key = "mythicPlus",         -- key_* bars
             rares = "rares",            -- header_rares
             rare = "rares",             -- rare_* bars
             characterstats = "characterstats", -- header_characterstats
@@ -598,7 +598,7 @@ function THH:RepositionAllBars()
             currency = 5,
             weekly = 6,
             professions = 7,
-            mythicplus = 8,
+            mythicPlus = 8,
             rares = 9,
             characterstats = 10,
         }

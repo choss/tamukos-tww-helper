@@ -42,7 +42,7 @@ local function CreateSettingsPanel()
         currency = 5,
         weekly = 6,
         professions = 7,
-        mythicplus = 8,
+        mythicPlus = 8,
         rares = 9,
         characterstats = 10,
     }

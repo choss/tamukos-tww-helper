@@ -139,7 +139,7 @@ end
 function MythicPlusModule:Enable()
     -- Create module header
     if not self.headerCreated then
-        THH:CreateModuleHeader("mythicplus", "Mythic+ Keystones")
+        THH:CreateModuleHeader("mythicPlus", "Mythic+ Keystones")
         self.headerCreated = true
     end
     
@@ -189,7 +189,7 @@ function MythicPlusModule:Disable()
     
     -- Remove header
     if self.headerCreated then
-        THH:RemoveProgressBar("header_mythicplus")
+        THH:RemoveProgressBar("header_mythicPlus")
         self.headerCreated = false
     end
 end
@@ -491,9 +491,9 @@ local function RegisterConfig()
         return
     end
     
-    THH.ConfigUI:RegisterModuleCheckbox("mythicplus", "Mythic+", "Track Mythic+ dungeon progress", true)
+    THH.ConfigUI:RegisterModuleCheckbox("mythicPlus", "Mythic+", "Track Mythic+ dungeon progress", true)
     
-    THH.ConfigUI:RegisterModuleConfig("mythicplus", function(mainCategory)
+    THH.ConfigUI:RegisterModuleConfig("mythicPlus", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Mythic+ Keystones")
         THH.ConfigUI.subcategories.mythicPlus = category
         
