@@ -349,3 +349,124 @@ end
 
 -- Register the module with the main addon
 THH:RegisterModule("professions", ProfessionsModule)
+
+
+local function RegisterConfig()
+    if not THH.ConfigUI then
+        THH:Print("ConfigUI not loaded yet for ProfessionsModule")
+        return
+    end
+    
+    THH.ConfigUI:RegisterModuleCheckbox("professions", "Professions", "Track profession knowledge and weekly activities", true)
+    
+    THH.ConfigUI:RegisterModuleConfig("professions", function(mainCategory)
+        local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Professions")
+        THH.ConfigUI.subcategories.professions = category
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
+        
+        -- Hide completed
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.hideComplete",
+                Settings.VarType.Boolean, "Hide Completed", true,
+                function() return THH.db.modules.professions.hideComplete end,
+                function(value)
+                    THH.db.modules.professions.hideComplete = value
+                    if THH.activeModules.professions then THH.activeModules.professions:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Hide completed profession activities")
+        end
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Activities"))
+        
+        -- Treatises
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.treatise",
+                Settings.VarType.Boolean, "Treatises", true,
+                function() return THH.db.modules.professions.treatise end,
+                function(value)
+                    THH.db.modules.professions.treatise = value
+                    if THH.activeModules.professions then THH.activeModules.professions:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track weekly craftable treatises")
+        end
+        
+        -- Gathering drops
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.drops",
+                Settings.VarType.Boolean, "Gathering Drops", true,
+                function() return THH.db.modules.professions.drops end,
+                function(value)
+                    THH.db.modules.professions.drops = value
+                    if THH.activeModules.professions then THH.activeModules.professions:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track gathering profession drops (Enchanting, Herbalism, Mining, Skinning)")
+        end
+        
+        -- Profession quests
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.profQuest",
+                Settings.VarType.Boolean, "Profession Trainer Quests", true,
+                function() return THH.db.modules.professions.profQuest end,
+                function(value)
+                    THH.db.modules.professions.profQuest = value
+                    if THH.activeModules.professions then THH.activeModules.professions:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track profession trainer quests")
+        end
+        
+        -- Treasure chests
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.chest",
+                Settings.VarType.Boolean, "Treasure Chests", true,
+                function() return THH.db.modules.professions.chest end,
+                function(value)
+                    THH.db.modules.professions.chest = value
+                    if THH.activeModules.professions then THH.activeModules.professions:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track treasure chest discoveries")
+        end
+        
+        -- Craft orders
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.craftOrder",
+                Settings.VarType.Boolean, "Artisan's Consortium Weekly", true,
+                function() return THH.db.modules.professions.craftOrder end,
+                function(value)
+                    THH.db.modules.professions.craftOrder = value
+                    if THH.activeModules.professions then THH.activeModules.professions:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track Artisan's Consortium weekly quest")
+        end
+        
+        -- Darkmoon Faire quest
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.dmfQuest",
+                Settings.VarType.Boolean, "Darkmoon Faire Quest", true,
+                function() return THH.db.modules.professions.dmfQuest end,
+                function(value)
+                    THH.db.modules.professions.dmfQuest = value
+                    if THH.activeModules.professions then THH.activeModules.professions:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track Darkmoon Faire profession quest")
+        end
+    end)
+end
+
+-- Wait for ADDON_LOADED to ensure ConfigUI is available
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED")
+f:SetScript("OnEvent", function(_, event, addonName)
+    if addonName == "TamukosTwwHelper" then
+        RegisterConfig()
+        f:UnregisterEvent("ADDON_LOADED")
+    end
+end)
+

@@ -258,5 +258,78 @@ function CharacterStatsModule:GetStatus()
     return string.format("Tracking %d stats", count)
 end
 
+-- Register config UI (will be called after ConfigUI is initialized)
+local function RegisterConfig()
+    -- Register the module enable/disable checkbox
+    THH.ConfigUI:RegisterModuleCheckbox(
+        "characterstats",
+        "Character Stats",
+        "Track character statistics (Versatility, Crit, Haste, Mastery, Speed, Leech, Avoidance, Durability)",
+        false
+    )
+    
+    -- Register the subcategory creator
+    THH.ConfigUI:RegisterModuleConfig("characterstats", function(mainCategory)
+        local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Character Stats")
+        THH.ConfigUI.subcategories.characterstats = category
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
+        
+        -- Show primary stats
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.characterstats.showPrimary",
+                Settings.VarType.Boolean, "Show Primary Stats", true,
+                function() return THH.db.modules.characterstats.showPrimary end,
+                function(value)
+                    THH.db.modules.characterstats.showPrimary = value
+                    if THH.activeModules.characterstats then THH.activeModules.characterstats:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Show Versatility, Crit, Haste, Mastery")
+        end
+        
+        -- Show secondary stats
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.characterstats.showSecondary",
+                Settings.VarType.Boolean, "Show Secondary Stats", true,
+                function() return THH.db.modules.characterstats.showSecondary end,
+                function(value)
+                    THH.db.modules.characterstats.showSecondary = value
+                    if THH.activeModules.characterstats then THH.activeModules.characterstats:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Show Speed, Leech, Avoidance")
+        end
+        
+        -- Show durability
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.characterstats.showDurability",
+                Settings.VarType.Boolean, "Show Durability", true,
+                function() return THH.db.modules.characterstats.showDurability end,
+                function(value)
+                    THH.db.modules.characterstats.showDurability = value
+                    if THH.activeModules.characterstats then THH.activeModules.characterstats:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Show equipment durability percentage")
+        end
+    end)
+end
+
 -- Register the module with the main addon
 THH:RegisterModule("characterstats", CharacterStatsModule)
+
+-- Register config when ConfigUI is available
+if THH.ConfigUI then
+    RegisterConfig()
+else
+    -- Wait for ConfigUI to be initialized
+    local frame = CreateFrame("Frame")
+    frame:RegisterEvent("ADDON_LOADED")
+    frame:SetScript("OnEvent", function(self, event, loadedAddon)
+        if loadedAddon == addonName and THH.ConfigUI then
+            RegisterConfig()
+            self:UnregisterAllEvents()
+        end
+    end)
+end

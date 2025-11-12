@@ -342,3 +342,64 @@ end
 
 -- Register the module with the main addon
 THH:RegisterModule("activities", TimerModule)
+
+-- Register config UI
+local function RegisterConfig()
+    THH.ConfigUI:RegisterModuleCheckbox(
+        "activities",
+        "Event Timers",
+        "Track timed world events like Beledar's Shadow and Theater Troupe",
+        true
+    )
+    
+    THH.ConfigUI:RegisterModuleConfig("activities", function(mainCategory)
+        local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Event Timers")
+        THH.ConfigUI.subcategories.activities = category
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Events"))
+        
+        -- Generate event timers dynamically from data.lua
+        for timerKey, timerData in pairs(THH.Data.Timers) do
+            local timerName = timerData.name.enUS or timerData.name
+            local setting = Settings.RegisterProxySetting(category, 
+                "TamukosTwwHelper.modules.activities." .. timerKey,
+                Settings.VarType.Boolean, timerName, true,
+                function() return THH.db.modules.activities[timerKey] end,
+                function(value)
+                    THH.db.modules.activities[timerKey] = value
+                    if THH.activeModules.activities then THH.activeModules.activities:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track " .. timerName .. " event timer")
+        end
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
+        
+        -- Hide completed
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.activities.hideCompleted",
+                Settings.VarType.Boolean, "Hide Completed Events", false,
+                function() return THH.db.modules.activities.hideCompleted end,
+                function(value)
+                    THH.db.modules.activities.hideCompleted = value
+                    if THH.activeModules.activities then THH.activeModules.activities:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Hide events after completion")
+        end
+    end)
+end
+
+-- Register config when ConfigUI is available
+if THH.ConfigUI then
+    RegisterConfig()
+else
+    local frame = CreateFrame("Frame")
+    frame:RegisterEvent("ADDON_LOADED")
+    frame:SetScript("OnEvent", function(self, event, loadedAddon)
+        if loadedAddon == addonName and THH.ConfigUI then
+            RegisterConfig()
+            self:UnregisterAllEvents()
+        end
+    end)
+end

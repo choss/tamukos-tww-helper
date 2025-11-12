@@ -483,3 +483,83 @@ end
 
 -- Register the module with the main addon
 THH:RegisterModule("mythicPlus", MythicPlusModule)
+
+
+local function RegisterConfig()
+    if not THH.ConfigUI then
+        THH:Print("ConfigUI not loaded yet for MythicPlusModule")
+        return
+    end
+    
+    THH.ConfigUI:RegisterModuleCheckbox("mythicplus", "Mythic+", "Track Mythic+ dungeon progress", true)
+    
+    THH.ConfigUI:RegisterModuleConfig("mythicplus", function(mainCategory)
+        local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Mythic+ Keystones")
+        THH.ConfigUI.subcategories.mythicPlus = category
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Keystones"))
+        
+        -- Own key
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.mythicPlus.ownKey",
+                Settings.VarType.Boolean, "Your Keystone", true,
+                function() return THH.db.modules.mythicPlus.ownKey end,
+                function(value)
+                    THH.db.modules.mythicPlus.ownKey = value
+                    if THH.activeModules.mythicPlus then THH.activeModules.mythicPlus:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Show your own keystone")
+        end
+        
+        -- Party
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.mythicPlus.party",
+                Settings.VarType.Boolean, "Party Keystones", true,
+                function() return THH.db.modules.mythicPlus.party end,
+                function(value)
+                    THH.db.modules.mythicPlus.party = value
+                    if THH.activeModules.mythicPlus then THH.activeModules.mythicPlus:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Show party member keystones")
+        end
+        
+        -- Raid
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.mythicPlus.raid",
+                Settings.VarType.Boolean, "Raid Keystones", false,
+                function() return THH.db.modules.mythicPlus.raid end,
+                function(value)
+                    THH.db.modules.mythicPlus.raid = value
+                    if THH.activeModules.mythicPlus then THH.activeModules.mythicPlus:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Show raid member keystones")
+        end
+        
+        -- Guild
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.mythicPlus.guild",
+                Settings.VarType.Boolean, "Guild Keystones", false,
+                function() return THH.db.modules.mythicPlus.guild end,
+                function(value)
+                    THH.db.modules.mythicPlus.guild = value
+                    if THH.activeModules.mythicPlus then THH.activeModules.mythicPlus:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Show guild member keystones")
+        end
+    end)
+end
+
+-- Wait for ADDON_LOADED to ensure ConfigUI is available
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED")
+f:SetScript("OnEvent", function(_, event, addonName)
+    if addonName == "TamukosTwwHelper" then
+        RegisterConfig()
+        f:UnregisterEvent("ADDON_LOADED")
+    end
+end)
+

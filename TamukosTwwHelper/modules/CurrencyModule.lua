@@ -299,3 +299,130 @@ end
 
 -- Register the module with the main addon
 THH:RegisterModule("currency", CurrencyModule)
+
+local function RegisterConfig()
+    if not THH.ConfigUI then
+        THH:Print("ConfigUI not loaded yet for CurrencyModule")
+        return
+    end
+    
+    THH.ConfigUI:RegisterModuleCheckbox("currency", "Currency Tracking", "Track TWW currencies and items", true)
+    
+    THH.ConfigUI:RegisterModuleConfig("currency", function(mainCategory)
+        local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Currency Tracking")
+        THH.ConfigUI.subcategories.currency = category
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
+        
+        -- Hide missing
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.currency.hideMissing",
+                Settings.VarType.Boolean, "Hide Zero-Count Items", true,
+                function() return THH.db.modules.currency.hideMissing end,
+                function(value)
+                    THH.db.modules.currency.hideMissing = value
+                    if THH.activeModules.currency then THH.activeModules.currency:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Hide currencies and items you don't have")
+        end
+        
+        -- Show cap
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.currency.showCap",
+                Settings.VarType.Boolean, "Show Cap Percentage", true,
+                function() return THH.db.modules.currency.showCap end,
+                function(value)
+                    THH.db.modules.currency.showCap = value
+                    if THH.activeModules.currency then THH.activeModules.currency:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Display percentage when near currency cap")
+        end
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Categories"))
+        
+        -- Crests
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.currency.crests.enabled",
+                Settings.VarType.Boolean, "Upgrade Crests", true,
+                function() return THH.db.modules.currency.crests.enabled end,
+                function(value)
+                    THH.db.modules.currency.crests.enabled = value
+                    if THH.activeModules.currency then THH.activeModules.currency:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track Weathered/Carved/Runed/Gilded Crests")
+        end
+        
+        -- PvP
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.currency.pvp.enabled",
+                Settings.VarType.Boolean, "PvP Currencies", true,
+                function() return THH.db.modules.currency.pvp.enabled end,
+                function(value)
+                    THH.db.modules.currency.pvp.enabled = value
+                    if THH.activeModules.currency then THH.activeModules.currency:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track Honor and Conquest points")
+        end
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Individual Currencies"))
+        
+        -- Group currencies by category
+        local categories = {}
+        for _, currency in ipairs(THH.Data.Currency.individual) do
+            local cat = currency.category or "Other"
+            if not categories[cat] then
+                categories[cat] = {}
+            end
+            table.insert(categories[cat], currency)
+        end
+        
+        -- Display Essential currencies first
+        if categories["Essential"] then
+            layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Essential"))
+            for _, currency in ipairs(categories["Essential"]) do
+                local setting = Settings.RegisterProxySetting(category, 
+                    "TamukosTwwHelper.modules.currency.tracked." .. currency.id,
+                    Settings.VarType.Boolean, currency.name, currency.enabled,
+                    function() return THH.db.modules.currency.tracked[tostring(currency.id)] end,
+                    function(value)
+                        THH.db.modules.currency.tracked[tostring(currency.id)] = value
+                        if THH.activeModules.currency then THH.activeModules.currency:Update() end
+                    end
+                )
+                Settings.CreateCheckbox(category, setting, "Track " .. currency.name)
+            end
+        end
+        
+        -- Display Optional currencies
+        if categories["Optional"] then
+            layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Optional"))
+            for _, currency in ipairs(categories["Optional"]) do
+                local setting = Settings.RegisterProxySetting(category, 
+                    "TamukosTwwHelper.modules.currency.tracked." .. currency.id,
+                    Settings.VarType.Boolean, currency.name, currency.enabled,
+                    function() return THH.db.modules.currency.tracked[tostring(currency.id)] end,
+                    function(value)
+                        THH.db.modules.currency.tracked[tostring(currency.id)] = value
+                        if THH.activeModules.currency then THH.activeModules.currency:Update() end
+                    end
+                )
+                Settings.CreateCheckbox(category, setting, "Track " .. currency.name)
+            end
+        end
+    end)
+end
+
+-- Wait for ADDON_LOADED to ensure ConfigUI is available
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED")
+f:SetScript("OnEvent", function(_, event, addonName)
+    if addonName == "TamukosTwwHelper" then
+        RegisterConfig()
+        f:UnregisterEvent("ADDON_LOADED")
+    end
+end)
+

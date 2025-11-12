@@ -262,3 +262,68 @@ end
 
 -- Register the module with the main addon
 THH:RegisterModule("delves", BountifulDelvesModule)
+local function RegisterConfig()
+    if not THH.ConfigUI then
+        THH:Print("ConfigUI not loaded yet for BountifulDelvesModule")
+        return
+    end
+    
+    THH.ConfigUI:RegisterModuleCheckbox("delves", "Bountiful Delves", "Track bountiful delves across all zones", true)
+    
+    THH.ConfigUI:RegisterModuleConfig("delves", function(mainCategory)
+        local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Bountiful Delves")
+        THH.ConfigUI.subcategories.delves = category
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
+        
+        -- Show coordinates
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.delves.showCoordinates",
+                Settings.VarType.Boolean, "Show Coordinates", true,
+                function() return THH.db.modules.delves.showCoordinates end,
+                function(value)
+                    THH.db.modules.delves.showCoordinates = value
+                    if THH.activeModules.delves then THH.activeModules.delves:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Display coordinates on delve bars")
+        end
+        
+        -- Current zone only
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.delves.currentZoneOnly",
+                Settings.VarType.Boolean, "Current Zone Only", false,
+                function() return THH.db.modules.delves.currentZoneOnly end,
+                function(value)
+                    THH.db.modules.delves.currentZoneOnly = value
+                    if THH.activeModules.delves then THH.activeModules.delves:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Only show delves in your current zone")
+        end
+        
+        -- Auto waypoints
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.delves.autoWaypoints",
+                Settings.VarType.Boolean, "Auto Waypoints", false,
+                function() return THH.db.modules.delves.autoWaypoints end,
+                function(value)
+                    THH.db.modules.delves.autoWaypoints = value
+                    if THH.activeModules.delves then THH.activeModules.delves:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Automatically set waypoint to bountiful delves")
+        end
+    end)
+end
+
+-- Wait for ADDON_LOADED to ensure ConfigUI is available
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED")
+f:SetScript("OnEvent", function(_, event, addonName)
+    if addonName == "TamukosTwwHelper" then
+        RegisterConfig()
+        f:UnregisterEvent("ADDON_LOADED")
+    end
+end)
+

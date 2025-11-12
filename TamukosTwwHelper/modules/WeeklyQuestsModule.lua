@@ -250,3 +250,73 @@ end
 
 -- Register the module with the main addon
 THH:RegisterModule("weekly", WeeklyQuestsModule)
+
+
+local function RegisterConfig()
+    if not THH.ConfigUI then
+        THH:Print("ConfigUI not loaded yet for WeeklyQuestsModule")
+        return
+    end
+    
+    THH.ConfigUI:RegisterModuleCheckbox("weekly", "Weekly Activities", "Track weekly quests and activities", true)
+    
+    THH.ConfigUI:RegisterModuleConfig("weekly", function(mainCategory)
+        local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Weekly Activities")
+        THH.ConfigUI.subcategories.weekly = category
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
+        
+        -- Hide completed
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.weekly.hideComplete",
+                Settings.VarType.Boolean, "Hide Completed", true,
+                function() return THH.db.modules.weekly.hideComplete end,
+                function(value)
+                    THH.db.modules.weekly.hideComplete = value
+                    if THH.activeModules.weekly then THH.activeModules.weekly:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Hide weekly activities after completion")
+        end
+        
+        -- Hide weekends
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.weekly.hideWeekends",
+                Settings.VarType.Boolean, "Hide Weekend Events", true,
+                function() return THH.db.modules.weekly.hideWeekends end,
+                function(value)
+                    THH.db.modules.weekly.hideWeekends = value
+                    if THH.activeModules.weekly then THH.activeModules.weekly:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Hide weekend events during weekdays (Mon-Fri)")
+        end
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Activities"))
+        
+        -- Generate weekly quests dynamically from data.lua
+        for questKey, questData in pairs(THH.Data.WeeklyQuests) do
+            local setting = Settings.RegisterProxySetting(category, 
+                "TamukosTwwHelper.modules.weekly.quests." .. questKey,
+                Settings.VarType.Boolean, questData.name, true,
+                function() return THH.db.modules.weekly.quests[questKey] end,
+                function(value)
+                    THH.db.modules.weekly.quests[questKey] = value
+                    if THH.activeModules.weekly then THH.activeModules.weekly:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track " .. questData.name)
+        end
+    end)
+end
+
+-- Wait for ADDON_LOADED to ensure ConfigUI is available
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED")
+f:SetScript("OnEvent", function(_, event, addonName)
+    if addonName == "TamukosTwwHelper" then
+        RegisterConfig()
+        f:UnregisterEvent("ADDON_LOADED")
+    end
+end)
+

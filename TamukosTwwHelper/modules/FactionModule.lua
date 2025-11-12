@@ -327,3 +327,90 @@ end
 
 -- Register the module
 THH:RegisterModule("factions", FactionModule)
+
+local function RegisterConfig()
+    if not THH.ConfigUI then
+        THH:Print("ConfigUI not loaded yet for FactionModule")
+        return
+    end
+    
+    THH.ConfigUI:RegisterModuleCheckbox("factions", "Faction Progress", "Track reputation with TWW factions", true)
+    
+    THH.ConfigUI:RegisterModuleConfig("factions", function(mainCategory)
+        local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Faction Progress")
+        THH.ConfigUI.subcategories.factions = category
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
+        
+        -- Show percent
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.showPercent",
+                Settings.VarType.Boolean, "Show as Percentage", true,
+                function() return THH.db.modules.factions.showPercent end,
+                function(value)
+                    THH.db.modules.factions.showPercent = value
+                    if THH.activeModules.factions then THH.activeModules.factions:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Display progress as percentage instead of current/max")
+        end
+        
+        -- Sort by type
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.sortByType",
+                Settings.VarType.Boolean, "Group by Type", true,
+                function() return THH.db.modules.factions.sortByType end,
+                function(value)
+                    THH.db.modules.factions.sortByType = value
+                    if THH.activeModules.factions then THH.activeModules.factions:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Group major and minor factions separately")
+        end
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Factions"))
+        
+        -- Generate major factions dynamically from data.lua
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Major Factions (Renown)"))
+        for _, faction in ipairs(THH.Data.Factions.major) do
+            local factionId = tostring(faction.id)
+            local setting = Settings.RegisterProxySetting(category, 
+                "TamukosTwwHelper.modules.factions." .. factionId,
+                Settings.VarType.Boolean, faction.name, true,
+                function() return THH.db.modules.factions[factionId] end,
+                function(value)
+                    THH.db.modules.factions[factionId] = value
+                    if THH.activeModules.factions then THH.activeModules.factions:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track " .. faction.name .. " reputation")
+        end
+        
+        -- Generate minor factions dynamically from data.lua
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Minor Factions (Friendship)"))
+        for _, faction in ipairs(THH.Data.Factions.minor) do
+            local factionId = tostring(faction.id)
+            local setting = Settings.RegisterProxySetting(category, 
+                "TamukosTwwHelper.modules.factions." .. factionId,
+                Settings.VarType.Boolean, faction.name, true,
+                function() return THH.db.modules.factions[factionId] end,
+                function(value)
+                    THH.db.modules.factions[factionId] = value
+                    if THH.activeModules.factions then THH.activeModules.factions:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track " .. faction.name .. " friendship")
+        end
+    end)
+end
+
+-- Wait for ADDON_LOADED to ensure ConfigUI is available
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED")
+f:SetScript("OnEvent", function(_, event, addonName)
+    if addonName == "TamukosTwwHelper" then
+        RegisterConfig()
+        f:UnregisterEvent("ADDON_LOADED")
+    end
+end)
+

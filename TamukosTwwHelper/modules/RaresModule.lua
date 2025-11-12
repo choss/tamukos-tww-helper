@@ -257,5 +257,90 @@ function RaresModule:Update()
     end
 end
 
+-- Register config UI
+local function RegisterConfig()
+    -- Register the module enable/disable checkbox
+    THH.ConfigUI:RegisterModuleCheckbox(
+        "rares",
+        "Rare Spawns",
+        "Track rare spawn completion across TWW zones",
+        true
+    )
+    
+    -- Register the subcategory creator
+    THH.ConfigUI:RegisterModuleConfig("rares", function(mainCategory)
+        local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Rare Spawns")
+        THH.ConfigUI.subcategories.rares = category
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
+        
+        -- Hide completed
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.rares.hideCompleted",
+                Settings.VarType.Boolean, "Hide Completed", true,
+                function() return THH.db.modules.rares.hideCompleted end,
+                function(value)
+                    THH.db.modules.rares.hideCompleted = value
+                    if THH.activeModules.rares then THH.activeModules.rares:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Hide completed rare spawns")
+        end
+        
+        -- Show zone headers
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.rares.showZoneHeaders",
+                Settings.VarType.Boolean, "Show Zone Headers", true,
+                function() return THH.db.modules.rares.showZoneHeaders end,
+                function(value)
+                    THH.db.modules.rares.showZoneHeaders = value
+                    if THH.activeModules.rares then THH.activeModules.rares:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Show zone category headers")
+        end
+        
+        -- Current zone only
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.rares.currentZoneOnly",
+                Settings.VarType.Boolean, "Current Zone Only", false,
+                function() return THH.db.modules.rares.currentZoneOnly end,
+                function(value)
+                    THH.db.modules.rares.currentZoneOnly = value
+                    if THH.activeModules.rares then THH.activeModules.rares:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Only show rares in your current zone")
+        end
+        
+        -- Show coordinates
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.rares.showCoordinates",
+                Settings.VarType.Boolean, "Show Coordinates", true,
+                function() return THH.db.modules.rares.showCoordinates end,
+                function(value)
+                    THH.db.modules.rares.showCoordinates = value
+                    if THH.activeModules.rares then THH.activeModules.rares:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Display coordinates on rare bars for waypoints")
+        end
+    end)
+end
+
 -- Register the module with the main addon
 THH:RegisterModule("rares", RaresModule)
+
+-- Register config when ConfigUI is available
+if THH.ConfigUI then
+    RegisterConfig()
+else
+    local frame = CreateFrame("Frame")
+    frame:RegisterEvent("ADDON_LOADED")
+    frame:SetScript("OnEvent", function(self, event, loadedAddon)
+        if loadedAddon == addonName and THH.ConfigUI then
+            RegisterConfig()
+            self:UnregisterAllEvents()
+        end
+    end)
+end

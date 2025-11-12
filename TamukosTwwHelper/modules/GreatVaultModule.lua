@@ -134,6 +134,10 @@ function GreatVaultModule:Enable()
 end
 
 function GreatVaultModule:Disable()
+    -- Remove module header
+    THH:RemoveProgressBar("header_vault")
+    self.headerCreated = false
+    
     -- Remove all bars
     for id, _ in pairs(self.bars) do
         THH:RemoveProgressBar(id)
@@ -248,3 +252,84 @@ end
 
 -- Register module
 THH:RegisterModule("vault", GreatVaultModule)
+
+local function RegisterConfig()
+    if not THH.ConfigUI then
+        THH:Print("ConfigUI not loaded yet for GreatVaultModule")
+        return
+    end
+    
+    THH.ConfigUI:RegisterModuleCheckbox("vault", "Great Vault", "Track weekly vault progress", true)
+    
+    THH.ConfigUI:RegisterModuleConfig("vault", function(mainCategory)
+        local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Great Vault")
+        THH.ConfigUI.subcategories.vault = category
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Activities"))
+        
+        -- Mythic+
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.vault.mythicPlus",
+                Settings.VarType.Boolean, "Mythic+ Dungeons", true,
+                function() return THH.db.modules.vault.mythicPlus end,
+                function(value)
+                    THH.db.modules.vault.mythicPlus = value
+                    if THH.activeModules.vault then THH.activeModules.vault:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track Mythic+ dungeon progress for vault")
+        end
+        
+        -- Delves
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.vault.delves",
+                Settings.VarType.Boolean, "Delves", true,
+                function() return THH.db.modules.vault.delves end,
+                function(value)
+                    THH.db.modules.vault.delves = value
+                    if THH.activeModules.vault then THH.activeModules.vault:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track delve progress for vault")
+        end
+        
+        -- Raid
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.vault.raid",
+                Settings.VarType.Boolean, "Raids", true,
+                function() return THH.db.modules.vault.raid end,
+                function(value)
+                    THH.db.modules.vault.raid = value
+                    if THH.activeModules.vault then THH.activeModules.vault:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Track raid boss kills for vault")
+        end
+        
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
+        
+        -- Show icons
+        do
+            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.vault.showIcons",
+                Settings.VarType.Boolean, "Show Icons", true,
+                function() return THH.db.modules.vault.showIcons end,
+                function(value)
+                    THH.db.modules.vault.showIcons = value
+                    if THH.activeModules.vault then THH.activeModules.vault:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, "Display activity icons on vault bars")
+        end
+    end)
+end
+
+-- Wait for ADDON_LOADED to ensure ConfigUI is available
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED")
+f:SetScript("OnEvent", function(_, event, addonName)
+    if addonName == "TamukosTwwHelper" then
+        RegisterConfig()
+        f:UnregisterEvent("ADDON_LOADED")
+    end
+end)
+

@@ -584,8 +584,9 @@ function THH:RepositionAllBars()
             prof = "professions",       -- prof_* bars
             mythicplus = "mythicplus",  -- header_mythicplus
             key = "mythicplus",         -- key_* bars
-            rares = "rares",            -- header_rares and rare_* bars
-            characterstats = "characterstats", -- header_characterstats and stat_* bars
+            rares = "rares",            -- header_rares
+            rare = "rares",             -- rare_* bars
+            characterstats = "characterstats", -- header_characterstats
             stat = "characterstats",    -- stat_* bars
         }
         
