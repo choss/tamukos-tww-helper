@@ -160,15 +160,17 @@ end
 function CharacterStatsModule:UpdateStatBar(category, stat)
     local barId = "stat_" .. category .. "_" .. stat.id
     
-    -- Get stat percentage
-    local rating = GetCombatRating(stat.id)
-    local percentage = GetCombatRatingBonus(stat.id)
+    -- Use the new stat calculation helper for accurate results
+    local statData = THH.StatCalculations:CalculateStat(stat.id)
     
-    -- Format display text
-    local displayText = string.format("%.2f%%", percentage)
+    -- Format display text using the helper
+    local displayText = THH.StatCalculations:FormatStatValue(statData, 2)
     
-    -- Get color from theme
-    local color = THH.Config:GetColorTable("modules", stat.key)
+    -- Get base color from theme
+    local baseColor = THH.Config:GetColorTable("modules", stat.key)
+    
+    -- Get appropriate color (handles special cases like negative values)
+    local color = THH.StatCalculations:GetStatColor(statData, baseColor)
     
     -- Create or get bar
     local bar = self.activeBars[barId]
@@ -179,6 +181,12 @@ function CharacterStatsModule:UpdateStatBar(category, stat)
         -- Update sortOrder on existing bar
         bar.sortOrder = stat.sortOrder
     end
+    
+    -- Store stat data for tooltip access
+    bar.statData = statData
+    
+    -- Set up enhanced tooltip
+    self:SetupStatTooltip(bar, stat, statData)
     
     -- Update bar (show as 100% filled, just display the percentage)
     bar:UpdateProgress(100, stat.name, displayText, color)
@@ -317,6 +325,69 @@ local function RegisterConfig()
             Settings.CreateCheckbox(category, setting, "Show equipment durability percentage")
         end
     end)
+end
+
+function CharacterStatsModule:SetupStatTooltip(bar, stat, statData)
+    -- Enhanced tooltip with detailed stat information
+    local function ShowTooltip()
+        GameTooltip:SetOwner(bar, "ANCHOR_RIGHT")
+        GameTooltip:ClearLines()
+        
+        -- Main stat line
+        GameTooltip:AddLine(stat.name, 1, 1, 1)
+        
+        -- Current value with detailed breakdown
+        if statData.tooltip then
+            GameTooltip:AddLine(statData.tooltip, 0.9, 0.9, 0.0, true)
+        end
+        
+        -- Special handling for different stat types
+        if stat.id == 29 then  -- Versatility
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine("Damage Bonus: " .. string.format("%.2f%%", statData.damageBonus), 0.0, 1.0, 0.0)
+            GameTooltip:AddLine("Damage Taken Reduction: " .. string.format("%.2f%%", statData.damageTakenReduction), 0.0, 1.0, 0.0)
+        elseif stat.id == 9 then  -- Critical Strike
+            if statData.spellCrit ~= statData.meleeCrit or statData.rangedCrit ~= statData.meleeCrit then
+                GameTooltip:AddLine(" ")
+                GameTooltip:AddLine("Melee Crit: " .. string.format("%.2f%%", statData.meleeCrit), 0.8, 0.8, 0.8)
+                GameTooltip:AddLine("Ranged Crit: " .. string.format("%.2f%%", statData.rangedCrit), 0.8, 0.8, 0.8)
+                GameTooltip:AddLine("Spell Crit: " .. string.format("%.2f%%", statData.spellCrit), 0.8, 0.8, 0.8)
+            end
+        elseif stat.id == 18 then  -- Haste
+            if statData.classTooltip then
+                GameTooltip:AddLine(" ")
+                GameTooltip:AddLine(statData.classTooltip, 0.8, 0.8, 0.8, true)
+            end
+        elseif stat.id == 26 then  -- Mastery
+            if statData.hasValidSpec and statData.masterySpells then
+                GameTooltip:AddLine(" ")
+                GameTooltip:AddLine("Mastery Spells:", 0.5, 0.5, 1.0)
+                for _, spellID in ipairs(statData.masterySpells) do
+                    if C_Spell and C_Spell.GetSpellName then
+                        local spellName = C_Spell.GetSpellName(spellID)
+                        if spellName then
+                            GameTooltip:AddLine("  " .. spellName, 0.8, 0.8, 0.8)
+                        end
+                    else
+                        GameTooltip:AddLine("  Spell ID: " .. spellID, 0.8, 0.8, 0.8)
+                    end
+                end
+            elseif not statData.hasValidSpec then
+                GameTooltip:AddLine(" ")
+                GameTooltip:AddLine("Learn a talent specialization to benefit from Mastery.", 0.6, 0.6, 0.6, true)
+            end
+        end
+        
+        GameTooltip:Show()
+    end
+    
+    local function HideTooltip()
+        GameTooltip:Hide()
+    end
+    
+    -- Set up tooltip handlers
+    bar:SetScript("OnEnter", ShowTooltip)
+    bar:SetScript("OnLeave", HideTooltip)
 end
 
 -- Register the module with the main addon
