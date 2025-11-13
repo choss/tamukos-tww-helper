@@ -95,8 +95,8 @@ function CharacterStatsModule:Update()
     
     local config = THH.db.modules.characterstats
     
-    -- Update primary stats
-    if config.showPrimary then
+    -- Update primary stats (if they exist in data)
+    if STATS.primary and config.showPrimary then
         for _, stat in ipairs(STATS.primary) do
             -- Check if individual stat is enabled (use default if not set)
             local isEnabled = config[stat.key]
@@ -110,15 +110,15 @@ function CharacterStatsModule:Update()
                 self:RemoveBar("stat_primary_" .. stat.id)
             end
         end
-    else
-        -- Remove primary stat bars if disabled
+    elseif STATS.primary then
+        -- Remove primary stat bars if disabled or category doesn't exist
         for _, stat in ipairs(STATS.primary) do
             self:RemoveBar("stat_primary_" .. stat.id)
         end
     end
     
-    -- Update secondary stats
-    if config.showSecondary then
+    -- Update secondary stats (if they exist in data)
+    if STATS.secondary and config.showSecondary then
         for _, stat in ipairs(STATS.secondary) do
             -- Check if individual stat is enabled (use default if not set)
             local isEnabled = config[stat.key]
@@ -132,15 +132,15 @@ function CharacterStatsModule:Update()
                 self:RemoveBar("stat_secondary_" .. stat.id)
             end
         end
-    else
-        -- Remove secondary stat bars if disabled
+    elseif STATS.secondary then
+        -- Remove secondary stat bars if disabled or category doesn't exist
         for _, stat in ipairs(STATS.secondary) do
             self:RemoveBar("stat_secondary_" .. stat.id)
         end
     end
     
-    -- Update durability
-    if config.showDurability then
+    -- Update durability (if it exists in data)
+    if STATS.equipment and STATS.equipment[1] and config.showDurability then
         local durStat = STATS.equipment[1]
         local isEnabled = config[durStat.key]
         if isEnabled == nil then
@@ -226,17 +226,20 @@ function CharacterStatsModule:UpdateDurabilityBar()
     -- Format display text
     local displayText = string.format("%.1f%%", percentage)
     
-    -- Get sortOrder from STATS table
-    local durStat = STATS.equipment[1]
+    -- Get sortOrder from STATS table (fallback to default if not available)
+    local sortOrder = 999 -- Default sort order
+    if STATS.equipment and STATS.equipment[1] and STATS.equipment[1].sortOrder then
+        sortOrder = STATS.equipment[1].sortOrder
+    end
     
     -- Create or get bar
     local bar = self.activeBars[barId]
     if not bar then
-        bar = THH:CreateProgressBar(barId, "Durability", baseColor, durStat.sortOrder)
+        bar = THH:CreateProgressBar(barId, "Durability", baseColor, sortOrder)
         self.activeBars[barId] = bar
     else
         -- Update sortOrder on existing bar
-        bar.sortOrder = durStat.sortOrder
+        bar.sortOrder = sortOrder
     end
     
     -- Update bar (use actual durability percentage for bar fill)
@@ -275,8 +278,8 @@ local function RegisterConfig()
         
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
         
-        -- Show primary stats
-        do
+        -- Show primary stats (if they exist in data)
+        if STATS.primary and #STATS.primary > 0 then
             local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.characterstats.showPrimary",
                 Settings.VarType.Boolean, "Show Primary Stats", true,
                 function() return THH.db.modules.characterstats.showPrimary end,
@@ -285,11 +288,11 @@ local function RegisterConfig()
                     if THH.activeModules.characterstats then THH.activeModules.characterstats:Update() end
                 end
             )
-            Settings.CreateCheckbox(category, setting, "Show Versatility, Crit, Haste, Mastery")
+            Settings.CreateCheckbox(category, setting, "Show primary stats (Versatility, Crit, Haste, Mastery)")
         end
         
-        -- Show secondary stats
-        do
+        -- Show secondary stats (if they exist in data)
+        if STATS.secondary and #STATS.secondary > 0 then
             local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.characterstats.showSecondary",
                 Settings.VarType.Boolean, "Show Secondary Stats", true,
                 function() return THH.db.modules.characterstats.showSecondary end,
@@ -298,11 +301,11 @@ local function RegisterConfig()
                     if THH.activeModules.characterstats then THH.activeModules.characterstats:Update() end
                 end
             )
-            Settings.CreateCheckbox(category, setting, "Show Speed, Leech, Avoidance")
+            Settings.CreateCheckbox(category, setting, "Show secondary stats (Speed, Leech, Avoidance)")
         end
         
-        -- Show durability
-        do
+        -- Show durability (if it exists in data)
+        if STATS.equipment and STATS.equipment[1] then
             local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.characterstats.showDurability",
                 Settings.VarType.Boolean, "Show Durability", true,
                 function() return THH.db.modules.characterstats.showDurability end,
