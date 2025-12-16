@@ -22,12 +22,14 @@ Version: 1.0
 local BountifulDelvesModule = {}
 
 -- Use delve database and zone mapping from THH.Data
-local DELVE_DATABASE = THH.Data.Delves
+local DELVE_DATABASE = THH.Data.Delves or {}
 
 -- Build ZONE_IDS mapping from THH.Data.DelveZones
 local ZONE_IDS = {}
-for zoneNum, zoneData in pairs(THH.Data.DelveZones) do
-    ZONE_IDS[zoneNum] = zoneData.zoneID
+if THH.Data.DelveZones then
+    for zoneNum, zoneData in pairs(THH.Data.DelveZones) do
+        ZONE_IDS[zoneNum] = zoneData.zoneID
+    end
 end
 
 function BountifulDelvesModule:Initialize()
@@ -198,9 +200,11 @@ end
 
 function BountifulDelvesModule:GetZoneName(mapID)
     -- Use abbreviated zone names from THH.Data
-    for _, zoneData in pairs(THH.Data.DelveZones) do
-        if zoneData.zoneID == mapID then
-            return zoneData.abbr
+    if THH.Data.DelveZones then
+        for _, zoneData in pairs(THH.Data.DelveZones) do
+            if zoneData.zoneID == mapID then
+                return zoneData.abbr
+            end
         end
     end
     return "Unknown"

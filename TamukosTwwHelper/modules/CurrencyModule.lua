@@ -26,7 +26,7 @@ Version: 1.0
 local CurrencyModule = {}
 
 -- Get currency database from THH.Data
-local CURRENCY_DATA = THH.Data.Currency
+local CURRENCY_DATA = THH.Data.Currency or {}
 
 -- Format large numbers with abbreviations
 local function FormatNumber(num)
@@ -385,12 +385,14 @@ local function RegisterConfig()
         
         -- Group currencies by category
         local categories = {}
-        for _, currency in ipairs(THH.Data.Currency.individual) do
-            local cat = currency.category or "Other"
-            if not categories[cat] then
-                categories[cat] = {}
+        if THH.Data.Currency and THH.Data.Currency.individual then
+            for _, currency in ipairs(THH.Data.Currency.individual) do
+                local cat = currency.category or "Other"
+                if not categories[cat] then
+                    categories[cat] = {}
+                end
+                table.insert(categories[cat], currency)
             end
-            table.insert(categories[cat], currency)
         end
         
         -- Display Essential currencies first

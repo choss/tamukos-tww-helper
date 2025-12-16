@@ -41,13 +41,15 @@ local ProfessionsModule = {}
 
 -- Profession database - build lookup from THH.Data
 local PROFESSIONS = {}
-for _, prof in ipairs(THH.Data.Professions) do
-    PROFESSIONS[prof.skillLineID] = {
-        name = prof.name:sub(1, 2):upper(),  -- First 2 letters abbreviated
-        fullName = prof.name,
-        skillID = prof.skillLineID,
-        index = prof.id
-    }
+if THH.Data.Professions then
+    for _, prof in ipairs(THH.Data.Professions) do
+        PROFESSIONS[prof.skillLineID] = {
+            name = prof.name:sub(1, 2):upper(),  -- First 2 letters abbreviated
+            fullName = prof.name,
+            skillID = prof.skillLineID,
+            index = prof.id
+        }
+    end
 end
 
 -- Ordered list for consistent display

@@ -36,7 +36,7 @@ Version: 1.0
 local WeeklyQuestsModule = {}
 
 -- Get weekly quest database from THH.Data
-local WEEKLY_QUESTS = THH.Data.WeeklyQuests
+local WEEKLY_QUESTS = THH.Data.WeeklyQuests or {}
 
 -- Build sorted list of quest keys based on sortOrder (manual first, then default order)
 local function GetSortedQuestKeys()
@@ -295,7 +295,8 @@ local function RegisterConfig()
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Activities"))
         
         -- Generate weekly quests dynamically from data.lua
-        for questKey, questData in pairs(THH.Data.WeeklyQuests) do
+        if THH.Data.WeeklyQuests then
+            for questKey, questData in pairs(THH.Data.WeeklyQuests) do
             local setting = Settings.RegisterProxySetting(category, 
                 "TamukosTwwHelper.modules.weekly.quests." .. questKey,
                 Settings.VarType.Boolean, questData.name, true,
@@ -306,6 +307,7 @@ local function RegisterConfig()
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track " .. questData.name)
+            end
         end
     end)
 end

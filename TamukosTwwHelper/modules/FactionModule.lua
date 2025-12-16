@@ -30,7 +30,7 @@ local FactionModule = {
     bars = {},
     
     -- Get faction data from THH.Data
-    factions = THH.Data.Factions
+    factions = THH.Data.Factions or {}
 }
 
 function FactionModule:Initialize()
@@ -371,8 +371,9 @@ local function RegisterConfig()
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Factions"))
         
         -- Generate major factions dynamically from data.lua
-        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Major Factions (Renown)"))
-        for _, faction in ipairs(THH.Data.Factions.major) do
+        if THH.Data.Factions and THH.Data.Factions.major then
+            layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Major Factions (Renown)"))
+            for _, faction in ipairs(THH.Data.Factions.major) do
             local factionId = tostring(faction.id)
             local setting = Settings.RegisterProxySetting(category, 
                 "TamukosTwwHelper.modules.factions." .. factionId,
@@ -384,22 +385,25 @@ local function RegisterConfig()
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track " .. faction.name .. " reputation")
+            end
         end
         
         -- Generate minor factions dynamically from data.lua
-        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Minor Factions (Friendship)"))
-        for _, faction in ipairs(THH.Data.Factions.minor) do
-            local factionId = tostring(faction.id)
-            local setting = Settings.RegisterProxySetting(category, 
-                "TamukosTwwHelper.modules.factions." .. factionId,
-                Settings.VarType.Boolean, faction.name, true,
-                function() return THH.db.modules.factions[factionId] end,
-                function(value)
-                    THH.db.modules.factions[factionId] = value
-                    if THH.activeModules.factions then THH.activeModules.factions:Update() end
-                end
-            )
-            Settings.CreateCheckbox(category, setting, "Track " .. faction.name .. " friendship")
+        if THH.Data.Factions and THH.Data.Factions.minor then
+            layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Minor Factions (Friendship)"))
+            for _, faction in ipairs(THH.Data.Factions.minor) do
+                local factionId = tostring(faction.id)
+                local setting = Settings.RegisterProxySetting(category, 
+                    "TamukosTwwHelper.modules.factions." .. factionId,
+                    Settings.VarType.Boolean, faction.name, true,
+                    function() return THH.db.modules.factions[factionId] end,
+                    function(value)
+                        THH.db.modules.factions[factionId] = value
+                        if THH.activeModules.factions then THH.activeModules.factions:Update() end
+                    end
+                )
+                Settings.CreateCheckbox(category, setting, "Track " .. faction.name .. " friendship")
+            end
         end
     end)
 end

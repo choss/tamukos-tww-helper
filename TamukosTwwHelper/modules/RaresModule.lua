@@ -32,10 +32,10 @@ Version: 1.0
 local RaresModule = {}
 
 -- Get rare spawn database from THH.Data
-RaresModule.rares = THH.Data.Rares
+RaresModule.rares = THH.Data.Rares or {}
 
 -- Get zone mapping from THH.Data
-RaresModule.zones = THH.Data.RareZones
+RaresModule.zones = THH.Data.RareZones or {}
 
 function RaresModule:Initialize()
     self.activeBars = {}
