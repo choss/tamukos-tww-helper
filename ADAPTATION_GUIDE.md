@@ -1,0 +1,366 @@
+# Adaptation Guide - Using for Different Expansions
+
+This guide explains what needs to be changed to adapt this addon for different WoW expansions (Dragonflight, Shadowlands, etc.) while keeping the same addon name.
+
+## Overview
+
+The addon is now designed to be expansion-agnostic through configurable zone data. You can adapt it for any expansion by updating just the `data.lua` file.
+
+## Quick Start: Change to a Different Expansion
+
+### Option 1: Just Change Zones (Keep Everything Else)
+
+If you want to keep the addon name "Tamuko's TWW Helper" but track different zones:
+
+**Edit `data.lua` only:**
+
+```lua
+THH.Data.AutoVisibilityZones = {
+    -- This name appears in settings UI
+    displayName = "Dragonflight Zones",  -- Change this
+    
+    -- Root continent map IDs
+    continentIDs = {
+        1978,  -- Dragon Isles (change to your continent)
+    },
+    
+    -- Specific zone map IDs
+    zoneIDs = {
+        2022,  -- The Waking Shores (change to your zones)
+        2023,  -- Ohn'ahran Plains
+        2024,  -- The Azure Span
+        2025,  -- Thaldraszus
+        2112,  -- Valdrakken (capital city)
+    },
+    
+    -- Zone names (fallback)
+    zoneNames = {
+        ["Dragon Isles"] = true,  -- Change to your zone names
+        ["The Waking Shores"] = true,
+        ["Valdrakken"] = true,
+    }
+}
+```
+
+**Result:** Settings will now show:
+- "Show in Dragonflight Zones" instead of "Show in Khaz Algar"
+- "Show Outside Dragonflight Zones" instead of "Show Outside Khaz Algar"
+
+### Optionally Change Slash Commands:
+
+Edit the slash commands in [data.lua](data.lua):
+```lua
+THH.Data.SlashCommands = {
+    main = {
+        "/dfh",            -- Change primary command
+        "/dfhelper",       -- Change secondary command  
+    },
+    config = {
+        "/dfhconfig",
+        "/dfh config",
+    }
+}
+```
+
+**Note:** If you keep the addon name "TamukosTwwHelper", you might want to keep `/twwh` for consistency.
+
+### Option 2: Completely New Addon (Fork It)
+
+To create a completely separate addon (e.g., "MyDFHelper"), use the rename script:
+
+```powershell
+.\rename-addon.ps1 `
+    -NewAddonName "MyDFHelper" `
+    -NewNamespace "DFH" `
+    -NewSavedVars "MyDFHelperSV" `
+    -NewTitle "My Dragonflight Helper" `
+    -NewAuthor "YourName"
+```
+
+Then edit `data.lua` in the new addon to track Dragonflight zones.
+
+## Finding Map IDs and Zone Information
+
+### Method 1: In-Game Commands
+
+1. **Get current zone map ID:**
+   ```lua
+   /dump C_Map.GetBestMapForUnit("player")
+   ```
+   Returns: `2248` (your current zone's map ID)
+
+2. **Get zone info:**
+   ```lua
+   /dump C_Map.GetMapInfo(2248)
+   ```
+   Returns: Table with `mapID`, `name`, `parentMapID`, `mapType`
+
+3. **Walk up to continent:**
+   ```lua
+   /dump C_Map.GetMapInfo(C_Map.GetMapInfo(2248).parentMapID)
+   ```
+   Keep running with each parent until you find the continent
+
+### Method 2: WoW API Sites
+
+- **Wowhead:** Check zone pages for map IDs
+- **WoWpedia:** Map ID lists for each expansion
+
+### Method 3: Browse All Maps
+
+```lua
+-- Print all map info (warning: very long list!)
+/run for i=1,3000 do local info=C_Map.GetMapInfo(i); if info then print(i, info.name, info.mapType) end end
+```
+
+## Example: Shadowlands Configuration
+
+```lua
+THH.Data.AutoVisibilityZones = {
+    displayName = "Shadowlands",
+    
+    continentIDs = {
+        1550,  -- Shadowlands (root)
+    },
+    
+    zoneIDs = {
+        1525,  -- Revendreth
+        1533,  -- Bastion
+        1536,  -- Maldraxxus
+        1565,  -- Ardenweald
+        1543,  -- The Maw
+        1670,  -- Oribos (capital)
+    },
+    
+    zoneNames = {
+        ["Shadowlands"] = true,
+        ["Revendreth"] = true,
+        ["Bastion"] = true,
+        ["Maldraxxus"] = true,
+        ["Ardenweald"] = true,
+        ["The Maw"] = true,
+        ["Oribos"] = true,
+    }
+}
+```
+
+## Example: Dragonflight Configuration
+
+```lua
+THH.Data.AutoVisibilityZones = {
+    displayName = "Dragon Isles",
+    
+    continentIDs = {
+        1978,  -- Dragon Isles
+    },
+    
+    zoneIDs = {
+        2022,  -- The Waking Shores
+        2023,  -- Ohn'ahran Plains
+        2024,  -- The Azure Span
+        2025,  -- Thaldraszus
+        2112,  -- Valdrakken
+        2151,  -- The Forbidden Reach
+        2200,  -- Zaralek Cavern
+        2239,  -- Emerald Dream
+    },
+    
+    zoneNames = {
+        ["Dragon Isles"] = true,
+        ["The Waking Shores"] = true,
+        ["Ohn'ahran Plains"] = true,
+        ["The Azure Span"] = true,
+        ["Thaldraszus"] = true,
+        ["Valdrakken"] = true,
+        ["The Forbidden Reach"] = true,
+        ["Zaralek Cavern"] = true,
+        ["Emerald Dream"] = true,
+    }
+}
+```
+
+## How Auto-Visibility Works
+
+The auto-visibility system checks zones using this logic:
+
+1. **Direct Zone Match:** Is your current map ID in `zoneIDs`?
+2. **Continent Match:** Walk up parent maps - is any parent in `continentIDs`?
+3. **Name Match:** Does any map name in the hierarchy match `zoneNames`?
+
+This means:
+- If you're in a **city** within the continent, it still matches (via parent chain)
+- If you're in a **subzone**, it still matches (via parent chain)
+- If map IDs change, name matching provides a fallback
+
+## Common Map IDs by Expansion
+
+### The War Within (Current)
+- **2274** - Khaz Algar (continent)
+- **2248** - Isle of Dorn
+- **2214** - The Ringing Deeps
+- **2215** - Hallowfall
+- **2213** - Azj-Kahet
+- **2339** - Dornogal (city)
+
+### Dragonflight
+- **1978** - Dragon Isles (continent)
+- **2022** - The Waking Shores
+- **2023** - Ohn'ahran Plains
+- **2024** - The Azure Span
+- **2025** - Thaldraszus
+- **2112** - Valdrakken (city)
+
+### Shadowlands
+- **1550** - Shadowlands (root)
+- **1525** - Revendreth
+- **1533** - Bastion
+- **1536** - Maldraxxus
+- **1565** - Ardenweald
+- **1543** - The Maw
+- **1670** - Oribos (city)
+
+### Battle for Azeroth
+- **875** - Zandalar (Horde continent)
+- **876** - Kul Tiras (Alliance continent)
+- **1161** - Boralus (Alliance city)
+- **1163** - Dazar'alor (Horde city)
+
+### Legion
+- **619** - Broken Isles (continent)
+- **627** - Dalaran (Legion)
+- **630** - Azsuna
+- **641** - Val'sharah
+- **650** - Highmountain
+- **634** - Stormheim
+
+## Testing Your Configuration
+
+After updating `data.lua`:
+
+1. **/reload** in-game
+2. Open settings: `/twwh` → Interface → Tamuko's TWW Helper
+3. Check "Auto Visibility" section:
+   - Should show "Show in [Your displayName]"
+   - Should show "Show Outside [Your displayName]"
+4. Enable "Auto Visibility" and "Show in [zones]"
+5. Test by traveling:
+   - Go to your configured zones → addon should show
+   - Leave those zones → addon should hide
+   - Enable "Show Outside [zones]" → addon shows everywhere
+
+## Updating Other Content
+
+If you're adapting for a different expansion, you'll also want to update:
+
+### Tracked Content (`data.lua`)
+
+- **Timers:** Remove TWW events, add your expansion's events
+- **Currencies:** Change to your expansion's currencies
+- **Factions:** Update reputation factions
+- **Weekly Quests:** Change quest IDs
+- **Delves/Locations:** Update to your expansion's content
+- **Professions:** Usually expansion-agnostic, but check activity IDs
+
+### Visual Theme (`theme.lua`)
+
+- Update colors to match your expansion's aesthetic
+- Example: Shadowlands = darker blues/purples, Dragonflight = gold/blue
+
+### Default Settings (`defaults.lua`)
+
+- Adjust which modules are enabled by default
+- Update default positions if needed
+
+## Migration Path: TWW → Dragonflight Example
+
+```powershell
+# 1. Create a copy for Dragonflight
+.\rename-addon.ps1 `
+    -NewAddonName "TamukosDFHelper" `
+    -NewNamespace "TDH" `
+    -NewSavedVars "TamukosDFHelperSV" `
+    -NewTitle "Tamuko's DF Helper" `
+    -NewAuthor "Tamuko"
+
+# 2. Edit new addon's data.lua
+# - Change AutoVisibilityZones to Dragonflight zones (see above)
+# - Update timers, currencies, etc. for Dragonflight content
+
+# 3. Test in WoW
+# - /reload
+# - Use /tdh debug to verify it loaded
+# - Travel to Dragon Isles to test zone detection
+```
+
+Now you have two addons:
+- **TamukosTwwHelper** - Tracks The War Within content
+- **TamukosDFHelper** - Tracks Dragonflight content
+
+Both can run simultaneously!
+
+## Files That Reference Zones
+
+Only these files use the zone configuration:
+
+1. **data.lua** - Zone definitions (what you edit)
+2. **auto_visibility.lua** - Zone detection logic (don't touch)
+3. **defaults.lua** - Auto-visibility defaults (optional: change enabled state)
+
+You **don't need to edit** auto_visibility.lua - it automatically reads from `data.lua`.
+
+## Troubleshooting
+
+### Zone detection not working
+- **/dump C_Map.GetBestMapForUnit("player")** in the zone
+- Add that map ID to `zoneIDs`
+- Or add the zone name to `zoneNames`
+
+### Settings still show "Khaz Algar"
+- Check `displayName` in `data.lua`
+- **/reload** to refresh settings UI
+
+### Addon shows in wrong zones
+- Review your `continentIDs` - you may have the wrong continent
+- Check for overlapping IDs with other content
+
+### City/subzone not detected
+- Add the specific zone ID to `zoneIDs`
+- Or rely on `continentIDs` parent chain matching
+
+## Advanced: Multiple Expansion Support
+
+You can create one addon that supports multiple expansions:
+
+```lua
+-- In data.lua
+THH.Data.AutoVisibilityZones = {
+    displayName = "Current Content",
+    
+    -- Multiple continents
+    continentIDs = {
+        2274,  -- Khaz Algar (TWW)
+        1978,  -- Dragon Isles (Dragonflight)
+    },
+    
+    -- All zones from both
+    zoneIDs = {
+        -- TWW zones
+        2248, 2214, 2215, 2213, 2339,
+        -- Dragonflight zones
+        2022, 2023, 2024, 2025, 2112,
+    },
+    
+    zoneNames = {
+        -- Combined names
+        ["Khaz Algar"] = true,
+        ["Dragon Isles"] = true,
+        -- etc.
+    }
+}
+```
+
+Then your addon shows in either expansion's zones!
+
+---
+
+**Need more help?** See [FORKING_GUIDE.md](FORKING_GUIDE.md) for complete addon customization.

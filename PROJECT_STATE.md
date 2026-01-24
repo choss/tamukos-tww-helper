@@ -8,6 +8,15 @@ Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 
 ### Core Objective
 "Convert the weak aura in the Haldu.json file to an wow addon" with "1 to 1 conversion first without any options" and "go section by section starting with the timers first" using "newest wow api first"
 
+## Quick Cheatsheet
+
+- Zones (Auto-Visibility): Edit in `data.lua` under `THH.Data.AutoVisibilityZones` (`displayName`, `continentIDs`, `zoneIDs`, `zoneNames`). Labels in settings use `displayName`.
+- Slash Commands: Edit in `data.lua` under `THH.Data.SlashCommands` (`main`, `config`). Registered in `main.lua` and `config_ui.lua`.
+- Defaults: Edit in `defaults.lua` (`ui.autoVisibility.*`, `modules.*`). Controls initial enabled state and options.
+- Add/Remove Modules: Toggle load via `TamukosTwwHelper.toc` (comment/uncomment). Modules self-register config; no core edits needed.
+- Rename/Fork: Use `rename-addon.ps1` and see `FORKING_GUIDE.md`. Script updates namespace, SavedVariables, TOC, and slash commands in `data.lua`.
+- Test & Settings: Use your configured `/twwh` (or custom) for commands; settings via `/twwhconfig` or Interface → AddOns.
+
 ## Current Progress Status
 
 ### ✅ COMPLETED MODULES
@@ -74,7 +83,7 @@ moduleOrder = {
 - **Status:** ✅ Complete - Major refactoring completed (Nov 10, 2025)
 - **Files:**
   - `theme.lua` - All visual styling (colors, fonts, spacing)
-  - `data.lua` - All tracking configuration (quest IDs, currency IDs, coordinates)
+  - `data.lua` - All tracking configuration (zones, slash commands, quest IDs, currency IDs, coordinates)
   - `modules/*.lua` - Pure business logic referencing THH.Data and THH.Config
 - **Key Achievement:** Separation of concerns - data, styling, and logic are independent
 - **Benefits:**
@@ -92,6 +101,7 @@ moduleOrder = {
   - Progress bar management with positioning
   - Saved variables system (`TamukosHelperSV`)
   - Debug commands: `/twwh debug`, `/twwh test`, `/twwh toggle`, `/twwh reset`
+  - Slash commands configurable via `data.lua` (`THH.Data.SlashCommands`)
 - **Key Functions:** `RegisterModule()`, `EnableModule()`, `CreateProgressBar()`, `UpdateTimers()`
 - **Dependencies:** Optional LibSharedMedia-3.0 with fallbacks
 

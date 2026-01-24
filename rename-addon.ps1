@@ -112,26 +112,26 @@ foreach ($file in $luaFiles) {
         $modified = $true
     }
     
-    # Replace slash commands in main.lua
-    if ($file.Name -eq "main.lua") {
-        # SLASH_TWWH1
-        if ($content -match "SLASH_${OldSlashCmd}1") {
-            $content = $content -replace "SLASH_${OldSlashCmd}1", "SLASH_${NewSlashCmd}1"
+    # Replace slash commands in data.lua
+    if ($file.Name -eq "data.lua") {
+        # Primary command: "/twwh" -> "/newcmd"
+        if ($content -match [regex]::Escape('"/twwh"')) {
+            $content = $content -replace [regex]::Escape('"/twwh"'), "`"/$NewSlashCmdLower`""
             $modified = $true
         }
-        # SLASH_TWWH2 (if exists)
-        if ($content -match "SLASH_${OldSlashCmd}2") {
-            $content = $content -replace "SLASH_${OldSlashCmd}2", "SLASH_${NewSlashCmd}2"
+        # Config command: "/twwhconfig" -> "/newcmdconfig"
+        if ($content -match [regex]::Escape('"/twwhconfig"')) {
+            $content = $content -replace [regex]::Escape('"/twwhconfig"'), "`"/${NewSlashCmdLower}config`""
             $modified = $true
         }
-        # SlashCmdList["TWWH"]
-        if ($content -match "SlashCmdList\[`"${OldSlashCmd}`"\]") {
-            $content = $content -replace "SlashCmdList\[`"${OldSlashCmd}`"\]", "SlashCmdList[`"${NewSlashCmd}`"]"
+        # Alternate config: "/twwh config" -> "/newcmd config"
+        if ($content -match [regex]::Escape('"/twwh config"')) {
+            $content = $content -replace [regex]::Escape('"/twwh config"'), "`"/$NewSlashCmdLower config`""
             $modified = $true
         }
-        # "/twwh" in strings
-        if ($content -match "/$OldSlashCmdLower") {
-            $content = $content -replace "/$OldSlashCmdLower", "/$NewSlashCmdLower"
+        # Secondary command: "/tamukoshelper" -> "/newname"
+        if ($content -match [regex]::Escape('"/tamukoshelper"')) {
+            $content = $content -replace [regex]::Escape('"/tamukoshelper"'), "`"/$($NewAddonName.ToLower())`""
             $modified = $true
         }
     }
@@ -220,11 +220,12 @@ Write-Host "New addon location: $AddonDir" -ForegroundColor White
 Write-Host ""
 Write-Host "Next steps:" -ForegroundColor Yellow
 Write-Host "  1. Review the changes (use git diff if in a repository)" -ForegroundColor White
-Write-Host "  2. Update data.lua with your custom tracking content" -ForegroundColor White
-Write-Host "  3. Update theme.lua with your custom colors" -ForegroundColor White
-Write-Host "  4. Update defaults.lua with your custom settings" -ForegroundColor White
-Write-Host "  5. Test in WoW with /reload" -ForegroundColor White
-Write-Host "  6. Use /$NewSlashCmdLower debug to verify addon loaded" -ForegroundColor White
+Write-Host "  2. Update data.lua AutoVisibilityZones for your expansion/zones" -ForegroundColor White
+Write-Host "  3. Update data.lua with your custom tracking content" -ForegroundColor White
+Write-Host "  4. Update theme.lua with your custom colors" -ForegroundColor White
+Write-Host "  5. Update defaults.lua with your custom settings" -ForegroundColor White
+Write-Host "  6. Test in WoW with /reload" -ForegroundColor White
+Write-Host "  7. Use /$NewSlashCmdLower debug to verify addon loaded" -ForegroundColor White
 Write-Host ""
 Write-Host "Your new slash commands:" -ForegroundColor Yellow
 Write-Host "  /$NewSlashCmdLower debug    - Show module status" -ForegroundColor White

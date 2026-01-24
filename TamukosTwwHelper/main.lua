@@ -731,9 +731,16 @@ function THH:RepositionAllBars()
     end
 end
 
--- Commands
-SLASH_TAMUKOWWH1 = "/twwh"
-SLASH_TAMUKOWWH2 = "/tamukoshelper"
+-- Commands (read from data.lua for easy configuration)
+if THH.Data and THH.Data.SlashCommands and THH.Data.SlashCommands.main then
+    for i, cmd in ipairs(THH.Data.SlashCommands.main) do
+        _G["SLASH_TAMUKOWWH" .. i] = cmd
+    end
+else
+    -- Fallback if data.lua not loaded
+    SLASH_TAMUKOWWH1 = "/twwh"
+    SLASH_TAMUKOWWH2 = "/tamukoshelper"
+end
 SlashCmdList["TAMUKOWWH"] = function(msg)
     local cmd = string.lower(msg or "")
     
@@ -793,15 +800,15 @@ SlashCmdList["TAMUKOWWH"] = function(msg)
             THH:Print("Config UI not loaded!")
         end
     else
-        THH:Print("Commands:")
-        THH:Print("  /twwh toggle - Hide/show frame")
-        THH:Print("  /twwh reset - Reset position")
-        THH:Print("  /twwh debug - Show debug info")
-        THH:Print("  /twwh test - Test timer update")
-        THH:Print("  /twwh delves - Debug delve status")
-        THH:Print("  /twwh keys - Check Mythic+ keystone library status")
-        THH:Print("  /twwh waypoint - Clear waypoint")
-        THH:Print("  /twwh config - Open config panel")
+        THH:Print("Commands:", true)
+        THH:Print("  /twwh toggle - Hide/show frame", true)
+        THH:Print("  /twwh reset - Reset position", true)
+        THH:Print("  /twwh debug - Show debug info", true)
+        THH:Print("  /twwh test - Test timer update", true)
+        THH:Print("  /twwh delves - Debug delve status", true)
+        THH:Print("  /twwh keys - Check Mythic+ keystone library status", true)
+        THH:Print("  /twwh waypoint - Clear waypoint", true)
+        THH:Print("  /twwh config - Open config panel", true)
     end
 end
 

@@ -140,22 +140,37 @@ MCH.ConfigUI = {}
 
 ## Step 5: Update Slash Commands (Optional)
 
-**File:** `main.lua` (near the end of the file)
+**File:** `data.lua` (near the top, after AutoVisibilityZones)
 
-Find the slash command registration:
+Find the slash command configuration:
 ```lua
-SLASH_TWWH1 = "/twwh"
-SlashCmdList["TWWH"] = function(msg)
+THH.Data.SlashCommands = {
+    main = {
+        "/twwh",
+        "/tamukoshelper",
+    },
+    config = {
+        "/twwhconfig",
+        "/twwh config",
+    }
+}
 ```
 
 **Change to:**
 ```lua
-SLASH_MCH1 = "/mch"
-SLASH_MCH2 = "/mycustomhelper"  -- Optional second command
-SlashCmdList["MCH"] = function(msg)
+MCH.Data.SlashCommands = {
+    main = {
+        "/mch",
+        "/mycustomhelper",
+    },
+    config = {
+        "/mchconfig",
+        "/mch config",
+    }
+}
 ```
 
-Now your commands will be `/mch debug`, `/mch toggle`, etc.
+Now your commands will be `/mch debug`, `/mch toggle`, `/mchconfig` to open settings, etc.
 
 ## Step 6: Customize Tracked Content
 
@@ -165,7 +180,33 @@ Now you can modify what your addon tracks by editing the data files:
 
 This file contains all the IDs, coordinates, and metadata for tracking. Examples:
 
-**Change Timer Events:**
+**Change Auto-Visibility Zones:**
+```lua
+MCH.Data.AutoVisibilityZones = {
+    -- Display name shown in settings UI
+    displayName = "Dragonflight Zones",  -- Your expansion/content name
+    -- Root continent map IDs
+    continentIDs = {
+        1978,  -- Dragon Isles (Dragonflight continent)
+    },
+    -- Specific zone map IDs
+    zoneIDs = {
+        2022,  -- The Waking Shores
+        2023,  -- Ohn'ahran Plains
+        2024,  -- The Azure Span
+        2025,  -- Thaldraszus
+        2112,  -- Valdrakken (city)
+    },
+    -- Zone names (fallback matching)
+    zoneNames = {
+        ["Dragon Isles"] = true,
+        ["The Waking Shores"] = true,
+        ["Valdrakken"] = true,
+    }
+}
+```
+
+**Change Timer Events:****
 ```lua
 MCH.Data.Timers = {
     myEvent = {
@@ -320,8 +361,10 @@ Remove files you don't need:
 | TOC: Title | Display name | `Tamuko's TWW Helper` | `Your Addon Title` |
 | **All .lua files** | Global namespace | `THH` | `MCH` (your abbreviation) |
 | **main.lua** | SavedVariables ref | `TamukosHelperSV` | `YourSavedVariablesName` |
-| **main.lua** | Slash commands | `SLASH_TWWH1 = "/twwh"` | `SLASH_MCH1 = "/mch"` |
+| **data.lua** | Slash commands | `"/twwh"`, `"/tamukoshelper"` | `"/mch"`, `"/yourcmd"` |
 | **All modules** | Addon name check | `"TamukosTwwHelper"` | `"YourAddonName"` |
+| **data.lua** | Zone tracking | `AutoVisibilityZones.displayName` | Your expansion name |
+| **data.lua** | Zone IDs | `continentIDs`, `zoneIDs` | Your zone map IDs |
 | **data.lua** | Tracked content | (All data tables) | Your custom data |
 | **theme.lua** | Colors/styling | (Color definitions) | Your custom colors |
 | **defaults.lua** | Default settings | (Module settings) | Your custom defaults |

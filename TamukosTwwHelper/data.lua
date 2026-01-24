@@ -43,6 +43,24 @@ THH.Data.AutoVisibilityZones = {
 }
 
 -- ============================================================================
+-- SLASH COMMANDS
+-- ============================================================================
+-- Configure slash commands for the addon
+-- These are the commands you type in chat to control the addon
+THH.Data.SlashCommands = {
+    -- Main addon commands
+    main = {
+        "/twwh",           -- Primary short command
+        "/tamukoshelper",  -- Secondary full name command
+    },
+    -- Settings/config commands
+    config = {
+        "/twwhconfig",      -- Direct config command
+        "/twwh config",     -- Alternative config command
+    }
+}
+
+-- ============================================================================
 -- TIMER DATA
 -- ============================================================================
 THH.Data.Timers = {

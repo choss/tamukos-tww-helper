@@ -140,13 +140,14 @@ local moduleOrder = {
 **Location:** `data.lua`
 
 Centralized data storage for:
-- Zone information (`THH.Data.Zones`)
+- Auto-visibility zones (`THH.Data.AutoVisibilityZones`)
 - Currency definitions (`THH.Data.Currency`)
 - Faction lists (`THH.Data.Factions`)
 - Rare spawns (`THH.Data.Rares`)
 - Timer events (`THH.Data.Timers`)
 - Weekly quests (`THH.Data.WeeklyQuests`)
 - Character stats (`THH.Data.CharacterStats`)
+- Slash commands (`THH.Data.SlashCommands`)
 
 **Key Principles:**
 - Keep game data separate from logic

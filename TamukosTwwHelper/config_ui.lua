@@ -180,8 +180,16 @@ function THH.ConfigUI:OpenSettings()
 end
 
 -- Slash command to open settings
-SLASH_TWWHCONFIG1 = "/twwhconfig"
-SLASH_TWWHCONFIG2 = "/twwh config"
+-- Config commands (read from data.lua for easy configuration)
+if THH.Data and THH.Data.SlashCommands and THH.Data.SlashCommands.config then
+    for i, cmd in ipairs(THH.Data.SlashCommands.config) do
+        _G["SLASH_TWWHCONFIG" .. i] = cmd
+    end
+else
+    -- Fallback if data.lua not loaded
+    SLASH_TWWHCONFIG1 = "/twwhconfig"
+    SLASH_TWWHCONFIG2 = "/twwh config"
+end
 SlashCmdList["TWWHCONFIG"] = function()
     if THH.ConfigUI and THH.ConfigUI.OpenSettings then
         THH.ConfigUI:OpenSettings()
