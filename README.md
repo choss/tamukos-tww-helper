@@ -26,6 +26,10 @@ A lightweight World of Warcraft addon that collects weekly/seasonal chores and p
 2. Place the `TamukosTwwHelper` folder into your WoW `Interface/AddOns/` directory.
 3. Launch WoW and enable the addon.
 
+## Screenshots
+
+![Tamuko's TWW Helper UI](Images/TWW-Window.png)
+
 ## Usage
 - Toggle and utilities (defaults):
   - `/twwh toggle` — Show/Hide the frame
@@ -91,7 +95,7 @@ Want a standalone addon with a new name and namespace?
 - SavedVariables: `WTF/Account/<Account>/SavedVariables/TamukosTwwHelper.lua`
 
 ## Credits & Inspiration
-- Inspired by Haldu's WeakAura. This addon began as a native-addon reimplementation of the ideas in the original aura and keeps the same spirit while providing a lightweight, modular codebase. See the included [Haldu.json](Haldu.json) for the original reference material.
+- Inspired by Haldu's WeakAura. This addon began as a native-addon reimplementation of the ideas in the original aura and keeps the same spirit while providing a lightweight, modular codebase.
 
 ## Contributing
 PRs and issues welcome. Keep changes minimal, focused, and aligned with the module architecture.
