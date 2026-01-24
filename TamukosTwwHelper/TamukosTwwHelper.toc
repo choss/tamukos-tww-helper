@@ -3,7 +3,7 @@
 ## Version: @project-version@
 ## Author: Tamuko
 ## SavedVariablesPerCharacter: TamukosTwwHelper
-## Category-enUS: A_Testing
+## IconTexture: Interface\AddOns\TamukosTwwHelper\logo
 
 # External code + initialization
 embeds.xml
