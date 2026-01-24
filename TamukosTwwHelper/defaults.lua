@@ -21,7 +21,16 @@ THH.Defaults = {
         activities = {
             enabled = true,
             beledarShadow = true,
-            theaterTroupe = true
+            theaterTroupe = true,
+            -- Per-event manual offsets (minutes) and alert toggles
+            timerOffset = {
+                beledarShadow = 0,
+                theaterTroupe = 0,
+            },
+            eventAlerts = {
+                beledarShadow = false,
+                theaterTroupe = false,
+            }
         },
         delves = {
             enabled = true,
@@ -93,6 +102,12 @@ THH.Defaults = {
             x = 0,
             y = 0,
             shown = true
+        },
+        macroButton = {
+            enabled = true,
+            point = "TOPRIGHT",
+            x = -150,
+            y = -10
         }
     }
 }

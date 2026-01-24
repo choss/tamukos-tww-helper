@@ -197,9 +197,14 @@ function TimerModule:UpdateEventTimer(eventKey, eventData, currentTime, region)
         end
     end
     
-    -- Calculate timing with offset
-    local offset = (THH.db.modules.activities.timerOffset[eventKey] or 0) * 60
-    local adjustedTime = currentTime + offset
+    -- Calculate timing with offset (defensive against nil saved vars)
+    local activitiesCfg = THH.db.modules.activities or {}
+    if type(activitiesCfg.timerOffset) ~= "table" then
+        activitiesCfg.timerOffset = {}
+        THH.db.modules.activities.timerOffset = activitiesCfg.timerOffset
+    end
+    local offsetMinutes = activitiesCfg.timerOffset[eventKey] or 0
+    local adjustedTime = currentTime + (offsetMinutes * 60)
     local epochTime = eventData.epoch[region]
     
     if not epochTime then
@@ -251,12 +256,18 @@ function TimerModule:UpdateEventTimer(eventKey, eventData, currentTime, region)
     bar:UpdateProgress(progress, eventData.name, statusText, eventData.color)
     
     -- Handle alerts
-    if THH.db.modules.activities.eventAlerts[eventKey] and not isActive then
+    -- Ensure eventAlerts table exists before indexing
+    local alertsCfg = activitiesCfg.eventAlerts
+    if type(alertsCfg) ~= "table" then
+        alertsCfg = {}
+        THH.db.modules.activities.eventAlerts = alertsCfg
+    end
+    if alertsCfg[eventKey] and not isActive then
         self:CheckAlert(eventKey, timeRemaining, eventData.alertTime)
     end
     
     -- Set glow effect if approaching start time
-    local shouldGlow = THH.db.modules.activities.eventAlerts[eventKey] and 
+    local shouldGlow = alertsCfg[eventKey] and 
                       not isActive and 
                       timeRemaining <= eventData.alertTime
     bar:SetGlow(shouldGlow)

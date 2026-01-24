@@ -1,4 +1,4 @@
-## Interface: 110100
+## Interface: 120000, 120001
 ## Title: Tamuko's TWW Helper
 ## Version: @project-version@
 ## Author: Tamuko
@@ -15,6 +15,7 @@ defaults.lua
 progressbar.lua
 main.lua
 config_ui.lua
+macrobutton.lua
 
 # Modules
 # Note: Any module can be safely commented out to disable it

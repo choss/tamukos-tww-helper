@@ -30,6 +30,27 @@ local function CreateSettingsPanel()
     THH.ConfigUI.category = category
     THH.ConfigUI.layout = layout
     
+    -- UI Display Section
+    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display"))
+    
+    do
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.ui.macroButton.enabled",
+            Settings.VarType.Boolean, "Show Toggle Button", true,
+            function() return THH.db.ui.macroButton.enabled end,
+            function(value)
+                THH.db.ui.macroButton.enabled = value
+                if value and THH.MacroButton then
+                    THH.MacroButton:Create()
+                    THH.MacroButton:Show()
+                elseif not value and THH.MacroButton and THH.MacroButton.button then
+                    THH.MacroButton:Hide()
+                end
+                _G["TamukosTwwHelper"].ui = THH.db.ui
+            end
+        )
+        Settings.CreateCheckbox(category, setting, "Show the quick-toggle button on screen")
+    end
+    
     -- Module Enable/Disable Section
     layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Modules"))
     
