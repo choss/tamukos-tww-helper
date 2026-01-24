@@ -517,7 +517,7 @@ local function RegisterConfig()
         return
     end
     
-    THH.ConfigUI:RegisterModuleCheckbox("mythicPlus", "Mythic+", "Track Mythic+ dungeon progress", true)
+    THH.ConfigUI:RegisterModuleCheckbox("mythicPlus", "Mythic+ Keystones", "Track Mythic+ keystones", true)
     
     THH.ConfigUI:RegisterModuleConfig("mythicPlus", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Mythic+ Keystones")

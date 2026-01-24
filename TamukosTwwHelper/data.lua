@@ -7,6 +7,42 @@ local addonName, THH = ...
 THH.Data = {}
 
 -- ============================================================================
+-- ZONE DATA
+-- ============================================================================
+-- Map IDs and zone names for content tracking
+-- Used for auto-visibility and zone detection
+-- Configure these for the expansion/content you want to track
+THH.Data.AutoVisibilityZones = {
+    -- Display name for the tracked zones (used in UI)
+    displayName = "Khaz Algar",
+    -- Root continent map IDs to track
+    continentIDs = {
+        2274, -- Khaz Algar (root continent)
+    },
+    -- Specific zone map IDs to track
+    zoneIDs = {
+        2248, -- Isle of Dorn
+        2214, -- The Ringing Deeps
+        2215, -- Hallowfall
+        2213, -- Azj-Kahet
+        2339, -- Dornogal (city)
+        2369, -- Earthcrawl Mines
+        -- Add more zone IDs as needed
+    },
+    -- Zone names to match (fallback if map ID check doesn't work)
+    zoneNames = {
+        ["Khaz Algar"] = true,
+        ["Isle of Dorn"] = true,
+        ["The Ringing Deeps"] = true,
+        ["Hallowfall"] = true,
+        ["Azj-Kahet"] = true,
+        ["Dornogal"] = true,
+        ["Earthcrawl Mines"] = true,
+        -- Add more zone names as needed
+    }
+}
+
+-- ============================================================================
 -- TIMER DATA
 -- ============================================================================
 THH.Data.Timers = {

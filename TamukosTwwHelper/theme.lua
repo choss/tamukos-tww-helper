@@ -27,7 +27,7 @@ THH.Config = {
         },
         border = {
             frame = {0, 0, 0, 0.8},    -- Black border for frames
-            title = {0, 0, 0, 0.8}     -- Black border for title
+            title = {0, 0, 0, 0}     -- Black border for title
         },
         progress = {
             complete = {0, 1, 0, 1},   -- Green for completed

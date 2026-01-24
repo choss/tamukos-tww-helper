@@ -121,6 +121,13 @@ THH.Defaults = {
             point = "TOPRIGHT",
             x = -150,
             y = -10
+        },
+        autoVisibility = {
+            enabled = false,
+            showInKhazAlgar = false,
+            showInInstances = false,
+            showWhenResting = false,
+            showOutsideTrackedZones = false
         }
     }
 }

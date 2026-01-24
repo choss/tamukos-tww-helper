@@ -16,6 +16,7 @@ progressbar.lua
 main.lua
 config_ui.lua
 macrobutton.lua
+auto_visibility.lua
 
 # Modules
 # Note: Any module can be safely commented out to disable it

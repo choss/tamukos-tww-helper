@@ -63,6 +63,11 @@ local function CreateSettingsPanel()
         Settings.CreateCheckbox(category, setting, "Show the quick-toggle button on screen")
     end
     
+    -- Register auto visibility settings
+    if THH.AutoVisibility and THH.AutoVisibility.RegisterConfig then
+        THH.AutoVisibility:RegisterConfig(category, layout)
+    end
+    
     -- Module Enable/Disable Section
     layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Modules"))
     

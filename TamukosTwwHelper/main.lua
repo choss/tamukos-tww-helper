@@ -189,6 +189,11 @@ function THH:OnAddonLoaded()
     
     -- Create main UI frame
     self:CreateMainFrame()
+
+    -- Initialize auto visibility
+    if self.AutoVisibility and self.AutoVisibility.Initialize then
+        self.AutoVisibility:Initialize()
+    end
     
     -- Initialize configuration UI
     if self.ConfigUI and self.ConfigUI.Initialize then
@@ -264,14 +269,9 @@ function THH:CreateMainFrame()
                     text = frame:IsShown() and "Hide Frame" or "Show Frame",
                     notCheckable = true,
                     func = function()
-                        if frame:IsShown() then
-                            frame:Hide()
-                            THH.db.ui.mainFrame.shown = false
-                        else
-                            frame:Show()
-                            THH.db.ui.mainFrame.shown = true
+                        if THH.SetMainFrameVisibility then
+                            THH:SetMainFrameVisibility(not frame:IsShown())
                         end
-                        _G[SAVED_VARS_NAME].ui = THH.db.ui
                     end
                 },
                 {
@@ -359,6 +359,18 @@ function THH:CreateMainFrame()
     if not self.db.ui.mainFrame.shown then
         frame:Hide()
     end
+end
+
+function THH:SetMainFrameVisibility(show)
+    if not self.mainFrame then return end
+    if show then
+        self.mainFrame:Show()
+        self.db.ui.mainFrame.shown = true
+    else
+        self.mainFrame:Hide()
+        self.db.ui.mainFrame.shown = false
+    end
+    _G[SAVED_VARS_NAME].ui = self.db.ui
 end
 
 -- Utility function for styled text
@@ -726,14 +738,9 @@ SlashCmdList["TAMUKOWWH"] = function(msg)
     local cmd = string.lower(msg or "")
     
     if cmd == "toggle" then
-        if THH.mainFrame:IsShown() then
-            THH.mainFrame:Hide()
-            THH.db.ui.mainFrame.shown = false
-        else
-            THH.mainFrame:Show()
-            THH.db.ui.mainFrame.shown = true
+        if THH.SetMainFrameVisibility then
+            THH:SetMainFrameVisibility(not THH.mainFrame:IsShown())
         end
-        _G[SAVED_VARS_NAME].ui = THH.db.ui
     elseif cmd == "reset" then
         THH.mainFrame:ClearAllPoints()
         THH.mainFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
