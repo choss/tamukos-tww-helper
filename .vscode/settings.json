@@ -20,7 +20,10 @@
         "UiMapPoint",
         "RAID_CLASS_COLORS",
         "Settings",
-        "CreateSettingsListSectionHeaderInitializer"
+        "CreateSettingsListSectionHeaderInitializer",
+        "UIDropDownMenu_Initialize",
+        "ToggleDropDownMenu",
+        "UIDropDownMenu_AddButton"
     ],
     "Lua.type.weakUnionCheck": true
 }

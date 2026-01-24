@@ -34,6 +34,18 @@ local function CreateSettingsPanel()
     layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display"))
     
     do
+        local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.debug",
+            Settings.VarType.Boolean, "Debug Mode", false,
+            function() return THH.db.debug end,
+            function(value)
+                THH.db.debug = value
+                _G["TamukosTwwHelper"].debug = value
+            end
+        )
+        Settings.CreateCheckbox(category, setting, "Show addon messages and debug output")
+    end
+    
+    do
         local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.ui.macroButton.enabled",
             Settings.VarType.Boolean, "Show Toggle Button", true,
             function() return THH.db.ui.macroButton.enabled end,

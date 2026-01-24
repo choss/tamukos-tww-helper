@@ -137,16 +137,10 @@ local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
 frame:SetScript("OnEvent", function(self, event, loadedAddon)
     if loadedAddon == addonName then
-        -- Small delay to ensure main frame exists
-        C_Timer.After(0.5, function()
-            if THH and THH.db and THH.db.ui and THH.db.ui.macroButton then
-                -- Only create if enabled (defaults to true)
-                if THH.db.ui.macroButton.enabled ~= false then
-                    THH.MacroButton:Create()
-                    THH.MacroButton:Show()
-                end
-            end
-        end)
+        -- Auto-create macro button if enabled in settings
+        if THH.db and THH.db.ui and THH.db.ui.macroButton and THH.db.ui.macroButton.enabled then
+            THH.MacroButton:Create()
+        end
         self:UnregisterEvent("ADDON_LOADED")
     end
 end)

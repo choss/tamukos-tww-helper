@@ -111,8 +111,10 @@ function THH:CancelTimer(timer)
 end
 
 -- Print function
-function THH:Print(msg)
-    print("|cFF00BFFF[TWW Helper]|r " .. msg)
+function THH:Print(msg, force)
+    if force or (self.db and self.db.debug) then
+        print("|cFF00BFFF[TWW Helper]|r " .. msg)
+    end
 end
 
 -- Addon constants
@@ -145,7 +147,10 @@ function THH:Initialize()
         self:OnEvent(event, ...)
     end)
     
-    self:Print("Tamuko's TWW Helper v" .. ADDON_VERSION .. " loaded for WoW " .. API_VERSION)
+    -- Create context menu frame
+    self.ContextMenu = CreateFrame("Frame", "TamukosTwwHelperContextMenu", UIParent, "UIDropDownMenuTemplate")
+    
+    self:Print("Tamuko's TWW Helper v" .. ADDON_VERSION .. " loaded for WoW " .. API_VERSION, true)
 end
 
 function THH:OnEvent(event, ...)
@@ -252,6 +257,52 @@ function THH:CreateMainFrame()
         self.db.ui.mainFrame.y = y
         _G[SAVED_VARS_NAME].ui = self.db.ui
     end)
+    frame:SetScript("OnMouseUp", function(self, button)
+        if button == "RightButton" then
+            local menu = {
+                {
+                    text = frame:IsShown() and "Hide Frame" or "Show Frame",
+                    notCheckable = true,
+                    func = function()
+                        if frame:IsShown() then
+                            frame:Hide()
+                            THH.db.ui.mainFrame.shown = false
+                        else
+                            frame:Show()
+                            THH.db.ui.mainFrame.shown = true
+                        end
+                        _G[SAVED_VARS_NAME].ui = THH.db.ui
+                    end
+                },
+                {
+                    text = "Cancel",
+                    notCheckable = true,
+                }
+            }
+            
+            -- Initialize dropdown menu
+            local dropdown = CreateFrame("Frame", "TamukosTwwHelperDropdown", UIParent, "UIDropDownMenuTemplate")
+            UIDropDownMenu_Initialize(dropdown, function(self, level)
+                for _, item in ipairs(menu) do
+                    UIDropDownMenu_AddButton(item, level)
+                end
+            end, "MENU")
+            
+            ToggleDropDownMenu(1, nil, dropdown, self, 0, 0)
+        end
+    end)
+    
+    -- Tooltip for frame
+    frame:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Left-drag to move | Right-click to toggle")
+        GameTooltip:Show()
+    end)
+    
+    frame:SetScript("OnLeave", function(self)
+        GameTooltip:Hide()
+    end)
+    
     frame:SetFrameStrata("MEDIUM")
     frame:SetFrameLevel(1)
     
@@ -290,10 +341,14 @@ function THH:CreateMainFrame()
     local title = self:CreateStyledText(titleFrame, "TWW Helper", 18, "TOPLEFT", titleFrame, "TOPLEFT", 5, -8)
     title:SetTextColor(1, 1, 1, 1) -- White title text
     
+    -- Make title frame non-interactive so it doesn't block mouse events
+    titleFrame:EnableMouse(false)
+    
     -- Container for progress bars with proper padding (adjusted for bigger title margin)
     local container = CreateFrame("Frame", nil, frame)
     container:SetPoint("TOPLEFT", frame, "TOPLEFT", 5, -32)
     container:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -5, 5)
+    container:EnableMouse(false)  -- Don't intercept mouse events
     
     self.mainFrame = frame
     self.barContainer = container

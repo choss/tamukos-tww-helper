@@ -17,6 +17,7 @@ Version: 1.0
 --]]
 
 THH.Defaults = {
+    debug = false,  -- Enable/disable addon messages
     modules = {
         activities = {
             enabled = true,
@@ -68,10 +69,22 @@ THH.Defaults = {
         },
         professions = {
             enabled = false,
-            hideComplete = false
+            hideComplete = false,
+            hideMax = false,
+            ignoredProfessions = {},
+            chest = true,
+            craftOrder = true,
+            dmfQuest = true,
+            drops = true,
+            profQuest = true,
+            treatise = true
         },
         mythicplus = {
-            enabled = false
+            enabled = false,
+            ownKey = true,
+            party = true,
+            raid = false,
+            guild = false
         },
         rares = {
             enabled = false,

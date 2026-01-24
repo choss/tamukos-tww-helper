@@ -107,6 +107,18 @@ function MythicPlusModule:Initialize()
     -- Detect available libraries
     self.LibKeystone = _G.LibStub and _G.LibStub("LibKeystone", true)
     self.LibOpenRaid = _G.LibStub and _G.LibStub("LibOpenRaid-1.0", true)
+
+    -- Debug: library detection
+    if self.LibKeystone then
+        THH:Print("LibKeystone detected; guild/party requests enabled", false)
+    else
+        THH:Print("LibKeystone not found; will only show keystones from LibOpenRaid/native", false)
+    end
+    if self.LibOpenRaid then
+        THH:Print("LibOpenRaid detected; listening for LRS addon messages", false)
+    else
+        THH:Print("LibOpenRaid not found; skipping LRS requests", false)
+    end
     
     -- Register for LibKeystone updates if available
     if self.LibKeystone and self.LibKeystone.Register then
@@ -202,7 +214,10 @@ function MythicPlusModule:UpdateGuildRoster()
     for i = 1, numMembers do
         local name, _, _, _, _, _, _, _, online = GetGuildRosterInfo(i)
         if name then
+            -- Store both full and short names (without realm) for matching
+            local short = strsplit("-", name)
             self.guildRoster[name] = true
+            self.guildRoster[short] = true
         end
     end
 end
@@ -220,7 +235,10 @@ function MythicPlusModule:RequestKeystoneData()
         
         -- Request from guild
         if config.guild and IsInGuild() then
+            THH:Print("Requesting guild keystones via LibKeystone", false)
             self.LibKeystone.Request("GUILD")
+        elseif config.guild and not IsInGuild() then
+            THH:Print("Guild keystone request skipped: not in a guild", false)
         end
     end
     
@@ -241,7 +259,10 @@ function MythicPlusModule:RequestKeystoneData()
         
         -- Request from guild
         if config.guild and IsInGuild() then
+            THH:Print("Requesting guild keystones via LibOpenRaid", false)
             self.LibOpenRaid.RequestKeystoneDataFromGuild()
+        elseif config.guild and not IsInGuild() then
+            THH:Print("Guild keystone request skipped: not in a guild", false)
         end
     end
 end
@@ -253,7 +274,7 @@ function MythicPlusModule:GetKeystoneData()
     -- Step 1: LibKeystone (DBM/BigWigs) - use stored data from callbacks (highest priority)
     if self.LibKeystone and self.keystoneData then
         for playerName, data in pairs(self.keystoneData) do
-            if data.mapID and data.level then
+            if data.mapID and data.level and data.level > 0 then
                 local unitType = self:GetUnitType(playerName)
                 if self:ShouldShowKeystone(unitType, config) then
                     -- Get class ID from unit if available
@@ -331,7 +352,7 @@ function MythicPlusModule:GetUnitType(unit)
         return "raid"
     elseif UnitInParty(unit) or UnitInParty(unitName) then
         return "party"
-    elseif self.guildRoster[unit] then
+    elseif self.guildRoster[unit] or self.guildRoster[unitName] then
         return "guild"
     end
     
@@ -374,13 +395,18 @@ function MythicPlusModule:Update()
             self.activeBars[barId] = bar
         end
         
-        -- Get class color
-        local classColor = {r = 0.2, g = 0.2, b = 0.2, a = 0.8}
-        if data.classID then
-            local _, className = GetClassInfo(data.classID)
-            if className and C_ClassColor and C_ClassColor.GetClassColor(className) then
-                local color = C_ClassColor.GetClassColor(className)
-                classColor = {r = color.r, g = color.g, b = color.b, a = 0.8}
+        -- Color logic: guild entries use a guild-green tint so they don't appear black; others use class color when available
+        local classColor
+        if data.unitType == "guild" then
+            classColor = {r = 0.1, g = 0.8, b = 0.2, a = 0.8}
+        else
+            classColor = {r = 0.2, g = 0.2, b = 0.2, a = 0.8}
+            if data.classID then
+                local _, className = GetClassInfo(data.classID)
+                if className and C_ClassColor and C_ClassColor.GetClassColor(className) then
+                    local color = C_ClassColor.GetClassColor(className)
+                    classColor = {r = color.r, g = color.g, b = color.b, a = 0.8}
+                end
             end
         end
         

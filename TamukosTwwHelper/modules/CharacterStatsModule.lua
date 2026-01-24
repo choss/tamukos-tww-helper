@@ -386,8 +386,8 @@ function CharacterStatsModule:SetupStatTooltip(bar, stat, statData)
     end
     
     -- Set up tooltip handlers
-    bar:SetScript("OnEnter", ShowTooltip)
-    bar:SetScript("OnLeave", HideTooltip)
+    bar.frame:SetScript("OnEnter", ShowTooltip)
+    bar.frame:SetScript("OnLeave", HideTooltip)
 end
 
 -- Register the module with the main addon

@@ -178,6 +178,12 @@ function ProfessionsModule:Enable()
     -- Get player's professions
     self:UpdatePlayerProfessions()
     
+    -- Defensive: Ensure ignoredProfessions table exists
+    local profConfig = THH.db.modules.professions
+    if type(profConfig.ignoredProfessions) ~= "table" then
+        profConfig.ignoredProfessions = {}
+    end
+    
     self:Update()
     
     -- Register for quest-related events
@@ -288,8 +294,8 @@ function ProfessionsModule:Update()
                                 
                                 local isComplete = completed >= questData.required
                                 
-                                -- Skip if complete and hideCompleted is enabled
-                                if not (isComplete and profConfig.hideCompleted) then
+                                -- Skip if complete and hideComplete is enabled
+                                if not (isComplete and profConfig.hideComplete) then
                                     -- Create bar
                                     local barId = "prof_" .. skillLine .. "_" .. eventKey
                                     visibleBars[barId] = true
