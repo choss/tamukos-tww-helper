@@ -90,9 +90,12 @@ Want a standalone addon with a new name and namespace?
 - Mythic+ guild keys not showing? Requires LibKeystone or LibOpenRaid with guildmates broadcasting.
 - SavedVariables: `WTF/Account/<Account>/SavedVariables/TamukosTwwHelper.lua`
 
+## Credits & Inspiration
+- Inspired by Haldu's WeakAura. This addon began as a native-addon reimplementation of the ideas in the original aura and keeps the same spirit while providing a lightweight, modular codebase. See the included [Haldu.json](Haldu.json) for the original reference material.
+
 ## Contributing
 PRs and issues welcome. Keep changes minimal, focused, and aligned with the module architecture.
 
 ## License & Disclaimer
-- License: See repository terms or distribution page.
+- License: GNU General Public License v3.0. See [LICENSE](LICENSE).
 - Disclaimer: This project and documentation are vibe coded — crafted quickly, iterated often, and occasionally spicy. It may contain imperfections, unconventional choices, or undocumented quirks. Use at your own risk; contributions to improve clarity are encouraged.
