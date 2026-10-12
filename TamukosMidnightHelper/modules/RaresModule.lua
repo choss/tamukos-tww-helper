@@ -1,5 +1,5 @@
 local addonName, addon = ...
-local THH = TamukosTwwHelper
+local TMH = TamukosMidnightHelper
 
 --[[
 ===============================================================================
@@ -31,11 +31,11 @@ Version: 1.0
 
 local RaresModule = {}
 
--- Get rare spawn database from THH.Data
-RaresModule.rares = THH.Data.Rares or {}
+-- Get rare spawn database from TMH.Data
+RaresModule.rares = TMH.Data.Rares or {}
 
--- Get zone mapping from THH.Data
-RaresModule.zones = THH.Data.RareZones or {}
+-- Get zone mapping from TMH.Data
+RaresModule.zones = TMH.Data.RareZones or {}
 
 function RaresModule:Initialize()
     self.activeBars = {}
@@ -47,38 +47,38 @@ end
 function RaresModule:Enable()
     -- Create module header
     if not self.headerCreated then
-        THH:CreateModuleHeader("rares", "Rare Spawns")
+        TMH:CreateModuleHeader("rares", "Rare Spawns")
         self.headerCreated = true
     end
     
     -- Register for events
-    THH:RegisterEvent("QUEST_LOG_UPDATE", function() self:Update() end)
-    THH:RegisterEvent("ZONE_CHANGED", function() self:Update() end)
-    THH:RegisterEvent("ZONE_CHANGED_INDOORS", function() self:Update() end)
-    THH:RegisterEvent("ZONE_CHANGED_NEW_AREA", function() self:Update() end)
+    TMH:RegisterEvent("QUEST_LOG_UPDATE", function() self:Update() end)
+    TMH:RegisterEvent("ZONE_CHANGED", function() self:Update() end)
+    TMH:RegisterEvent("ZONE_CHANGED_INDOORS", function() self:Update() end)
+    TMH:RegisterEvent("ZONE_CHANGED_NEW_AREA", function() self:Update() end)
     
     -- Initial update
     self:Update()
     
     -- Start update timer
-    self.updateTimer = THH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
+    self.updateTimer = TMH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
 end
 
 function RaresModule:Disable()
     if self.updateTimer then
-        THH:CancelTimer(self.updateTimer)
+        TMH:CancelTimer(self.updateTimer)
         self.updateTimer = nil
     end
     
     -- Hide all bars
     for barId, _ in pairs(self.activeBars) do
-        THH:RemoveProgressBar(barId)
+        TMH:RemoveProgressBar(barId)
     end
     self.activeBars = {}
     
     -- Remove header
     if self.headerCreated then
-        THH:RemoveProgressBar("header_rares")
+        TMH:RemoveProgressBar("header_rares")
         self.headerCreated = false
     end
 end
@@ -118,7 +118,7 @@ function RaresModule:SetWaypoint(rare)
 end
 
 function RaresModule:Update()
-    local config = THH.db.modules.rares
+    local config = TMH.db.modules.rares
     if not config.enabled then
         return
     end
@@ -171,7 +171,7 @@ function RaresModule:Update()
                     local zoneInfo = self.zones[rare.zone]
                     if zoneInfo and not visibleBars[zoneHeaderId] then
                         -- Zone headers are just text bars
-                        local zoneBar = THH:CreateProgressBar(zoneHeaderId, zoneInfo.name, {r = 0.6, g = 0.6, b = 0.6, a = 0.8})
+                        local zoneBar = TMH:CreateProgressBar(zoneHeaderId, zoneInfo.name, {r = 0.6, g = 0.6, b = 0.6, a = 0.8})
                         zoneBar:UpdateProgress(100, zoneInfo.name, "")
                         visibleBars[zoneHeaderId] = true
                         self.activeBars[zoneHeaderId] = zoneBar  -- Track zone headers too
@@ -186,9 +186,9 @@ function RaresModule:Update()
                 local bar = self.activeBars[barId]
                 if not bar then
                     local color = isCompleted and 
-                        THH.Config:GetColorTable("modules", "completed") or 
-                        THH.Config:GetColorTable("modules", "incomplete")
-                    bar = THH:CreateProgressBar(barId, rare.name, color)
+                        TMH.Config:GetColorTable("modules", "completed") or 
+                        TMH.Config:GetColorTable("modules", "incomplete")
+                    bar = TMH:CreateProgressBar(barId, rare.name, color)
                     self.activeBars[barId] = bar
                     
                     -- Add tooltip
@@ -231,8 +231,8 @@ function RaresModule:Update()
                 
                 -- Update bar
                 local color = isCompleted and 
-                    THH.Config:GetColorTable("modules", "completed") or 
-                    THH.Config:GetColorTable("modules", "incomplete")
+                    TMH.Config:GetColorTable("modules", "completed") or 
+                    TMH.Config:GetColorTable("modules", "incomplete")
                 bar:SetBarColor(color)
                 
                 local statusText = isCompleted and "✓" or ""
@@ -251,7 +251,7 @@ function RaresModule:Update()
     -- Remove bars that should no longer be visible
     for barId, _ in pairs(self.activeBars) do
         if not visibleBars[barId] then
-            THH:RemoveProgressBar(barId)
+            TMH:RemoveProgressBar(barId)
             self.activeBars[barId] = nil
         end
     end
@@ -260,7 +260,7 @@ end
 -- Register config UI
 local function RegisterConfig()
     -- Register the module enable/disable checkbox
-    THH.ConfigUI:RegisterModuleCheckbox(
+    TMH.ConfigUI:RegisterModuleCheckbox(
         "rares",
         "Rare Spawns",
         "Track rare spawn completion across TWW zones",
@@ -268,20 +268,20 @@ local function RegisterConfig()
     )
     
     -- Register the subcategory creator
-    THH.ConfigUI:RegisterModuleConfig("rares", function(mainCategory)
+    TMH.ConfigUI:RegisterModuleConfig("rares", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Rare Spawns")
-        THH.ConfigUI.subcategories.rares = category
+        TMH.ConfigUI.subcategories.rares = category
         
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
         
         -- Hide completed
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.rares.hideCompleted",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.rares.hideCompleted",
                 Settings.VarType.Boolean, "Hide Completed", true,
-                function() return THH.db.modules.rares.hideCompleted end,
+                function() return TMH.db.modules.rares.hideCompleted end,
                 function(value)
-                    THH.db.modules.rares.hideCompleted = value
-                    if THH.activeModules.rares then THH.activeModules.rares:Update() end
+                    TMH.db.modules.rares.hideCompleted = value
+                    if TMH.activeModules.rares then TMH.activeModules.rares:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Hide completed rare spawns")
@@ -289,12 +289,12 @@ local function RegisterConfig()
         
         -- Show zone headers
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.rares.showZoneHeaders",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.rares.showZoneHeaders",
                 Settings.VarType.Boolean, "Show Zone Headers", true,
-                function() return THH.db.modules.rares.showZoneHeaders end,
+                function() return TMH.db.modules.rares.showZoneHeaders end,
                 function(value)
-                    THH.db.modules.rares.showZoneHeaders = value
-                    if THH.activeModules.rares then THH.activeModules.rares:Update() end
+                    TMH.db.modules.rares.showZoneHeaders = value
+                    if TMH.activeModules.rares then TMH.activeModules.rares:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Show zone category headers")
@@ -302,12 +302,12 @@ local function RegisterConfig()
         
         -- Current zone only
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.rares.currentZoneOnly",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.rares.currentZoneOnly",
                 Settings.VarType.Boolean, "Current Zone Only", false,
-                function() return THH.db.modules.rares.currentZoneOnly end,
+                function() return TMH.db.modules.rares.currentZoneOnly end,
                 function(value)
-                    THH.db.modules.rares.currentZoneOnly = value
-                    if THH.activeModules.rares then THH.activeModules.rares:Update() end
+                    TMH.db.modules.rares.currentZoneOnly = value
+                    if TMH.activeModules.rares then TMH.activeModules.rares:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Only show rares in your current zone")
@@ -315,12 +315,12 @@ local function RegisterConfig()
         
         -- Show coordinates
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.rares.showCoordinates",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.rares.showCoordinates",
                 Settings.VarType.Boolean, "Show Coordinates", true,
-                function() return THH.db.modules.rares.showCoordinates end,
+                function() return TMH.db.modules.rares.showCoordinates end,
                 function(value)
-                    THH.db.modules.rares.showCoordinates = value
-                    if THH.activeModules.rares then THH.activeModules.rares:Update() end
+                    TMH.db.modules.rares.showCoordinates = value
+                    if TMH.activeModules.rares then TMH.activeModules.rares:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Display coordinates on rare bars for waypoints")
@@ -329,16 +329,16 @@ local function RegisterConfig()
 end
 
 -- Register the module with the main addon
-THH:RegisterModule("rares", RaresModule)
+TMH:RegisterModule("rares", RaresModule)
 
 -- Register config when ConfigUI is available
-if THH.ConfigUI then
+if TMH.ConfigUI then
     RegisterConfig()
 else
     local frame = CreateFrame("Frame")
     frame:RegisterEvent("ADDON_LOADED")
     frame:SetScript("OnEvent", function(self, event, loadedAddon)
-        if loadedAddon == addonName and THH.ConfigUI then
+        if loadedAddon == addonName and TMH.ConfigUI then
             RegisterConfig()
             self:UnregisterAllEvents()
         end

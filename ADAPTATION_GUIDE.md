@@ -10,12 +10,12 @@ The addon is now designed to be expansion-agnostic through configurable zone dat
 
 ### Option 1: Just Change Zones (Keep Everything Else)
 
-If you want to keep the addon name "Tamuko's TWW Helper" but track different zones:
+If you want to keep the addon name "Tamuko's Midnight Helper" but track different zones:
 
 **Edit `data.lua` only:**
 
 ```lua
-THH.Data.AutoVisibilityZones = {
+TMH.Data.AutoVisibilityZones = {
     -- This name appears in settings UI
     displayName = "Dragonflight Zones",  -- Change this
     
@@ -50,7 +50,7 @@ THH.Data.AutoVisibilityZones = {
 
 Edit the slash commands in [data.lua](data.lua):
 ```lua
-THH.Data.SlashCommands = {
+TMH.Data.SlashCommands = {
     main = {
         "/dfh",            -- Change primary command
         "/dfhelper",       -- Change secondary command  
@@ -62,7 +62,7 @@ THH.Data.SlashCommands = {
 }
 ```
 
-**Note:** If you keep the addon name "TamukosTwwHelper", you might want to keep `/twwh` for consistency.
+**Note:** If you keep the addon name "TamukosMidnightHelper", you might want to keep `/tmh` for consistency.
 
 ### Option 2: Completely New Addon (Fork It)
 
@@ -116,7 +116,7 @@ Then edit `data.lua` in the new addon to track Dragonflight zones.
 ## Example: Shadowlands Configuration
 
 ```lua
-THH.Data.AutoVisibilityZones = {
+TMH.Data.AutoVisibilityZones = {
     displayName = "Shadowlands",
     
     continentIDs = {
@@ -147,7 +147,7 @@ THH.Data.AutoVisibilityZones = {
 ## Example: Dragonflight Configuration
 
 ```lua
-THH.Data.AutoVisibilityZones = {
+TMH.Data.AutoVisibilityZones = {
     displayName = "Dragon Isles",
     
     continentIDs = {
@@ -238,7 +238,7 @@ This means:
 After updating `data.lua`:
 
 1. **/reload** in-game
-2. Open settings: `/twwh` → Interface → Tamuko's TWW Helper
+2. Open settings: `/tmh` → Interface → Tamuko's Midnight Helper
 3. Check "Auto Visibility" section:
    - Should show "Show in [Your displayName]"
    - Should show "Show Outside [Your displayName]"
@@ -293,7 +293,7 @@ If you're adapting for a different expansion, you'll also want to update:
 ```
 
 Now you have two addons:
-- **TamukosTwwHelper** - Tracks The War Within content
+- **TamukosMidnightHelper** - Tracks The War Within content
 - **TamukosDFHelper** - Tracks Dragonflight content
 
 Both can run simultaneously!
@@ -333,7 +333,7 @@ You can create one addon that supports multiple expansions:
 
 ```lua
 -- In data.lua
-THH.Data.AutoVisibilityZones = {
+TMH.Data.AutoVisibilityZones = {
     displayName = "Current Content",
     
     -- Multiple continents

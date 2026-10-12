@@ -1,4 +1,4 @@
-# Tamuko's TWW Helper - Addon Packaging Script
+# Tamuko's Midnight Helper - Addon Packaging Script
 # Usage: .\package-addon.ps1 [-Version "1.0.0"] [-NoTag]
 #
 # This script:
@@ -20,8 +20,8 @@ param(
 
 # Get script directory
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$AddonDir = Join-Path $ScriptDir "TamukosTwwHelper"
-$TOCFile = Join-Path $AddonDir "TamukosTwwHelper.toc"
+$AddonDir = Join-Path $ScriptDir "TamukosMidnightHelper"
+$TOCFile = Join-Path $AddonDir "TamukosMidnightHelper.toc"
 
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "Addon Packaging Script" -ForegroundColor Cyan
@@ -47,7 +47,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
     }
 }
 
-Write-Host "Addon Name:     TamukosTwwHelper" -ForegroundColor White
+Write-Host "Addon Name:     TamukosMidnightHelper" -ForegroundColor White
 Write-Host "Version:        $Version" -ForegroundColor White
 Write-Host "Script Dir:     $ScriptDir" -ForegroundColor White
 Write-Host ""
@@ -88,7 +88,7 @@ if (-not $NoTag) {
 Write-Host ""
 Write-Host "Creating Release Zip..." -ForegroundColor Cyan
 
-$ZipName = "TamukosTwwHelper-$Version.zip"
+$ZipName = "TamukosMidnightHelper-$Version.zip"
 $ZipPath = Join-Path $ReleaseDir $ZipName
 
 # Remove existing zip if present
@@ -108,8 +108,8 @@ $ExcludeDirs = @(
 # Build zip using PowerShell compression
 try {
     # Create temporary copy of addon folder structure
-    $TempDir = Join-Path $env:TEMP "TamukosTwwHelper_temp"
-    $TempAddonDir = Join-Path $TempDir "TamukosTwwHelper"
+    $TempDir = Join-Path $env:TEMP "TamukosMidnightHelper_temp"
+    $TempAddonDir = Join-Path $TempDir "TamukosMidnightHelper"
     
     # Clean up any existing temp folder
     if (Test-Path $TempDir) {
@@ -120,7 +120,7 @@ try {
     Copy-Item -Path $AddonDir -Destination $TempAddonDir -Recurse -Force
     
     # Update TOC version in the zip copy (only)
-    $TempTOCFile = Join-Path $TempAddonDir "TamukosTwwHelper.toc"
+    $TempTOCFile = Join-Path $TempAddonDir "TamukosMidnightHelper.toc"
     $TOCContent = Get-Content $TempTOCFile -Raw
     $TOCContent = $TOCContent -replace '## Version: [^\n]+', "## Version: $Version"
     Set-Content $TempTOCFile -Value $TOCContent -NoNewline

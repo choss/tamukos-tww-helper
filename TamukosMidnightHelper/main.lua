@@ -1,27 +1,27 @@
-local addonName, THH = ...
+local addonName, TMH = ...
 local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
 
 --[[
 ===============================================================================
 TAMUKO'S TWW HELPER - CORE FRAMEWORK
 ===============================================================================    frame:SetBackdrop({
-        bgFile = THH.Config.borders.backdrop.bgFile,
-        edgeFile = THH.Config.borders.backdrop.edgeFile,
-        tile = THH.Config.borders.backdrop.tile,
+        bgFile = TMH.Config.borders.backdrop.bgFile,
+        edgeFile = TMH.Config.borders.backdrop.edgeFile,
+        tile = TMH.Config.borders.backdrop.tile,
         tileSize = 0,
         edgeSize = 1,
         insets = {left = 0, right = 0, top = 0, bottom = 0}
     })
-    frame:SetBackdropColor(THH.Config:GetColor("background", "frame")) -- Fully transparent background
+    frame:SetBackdropColor(TMH.Config:GetColor("background", "frame")) -- Fully transparent background
     frame:SetBackdropBorderColor(0, 0, 0, 0.8) -- Black border
     
     -- Title with WeakAura-style font and bigger top margin
-    local title = self:CreateStyledText(frame, "TWW Helper", 18, "TOPLEFT", frame, "TOPLEFT", 5, THH.Config.spacing.frame.titleMargin)
-    title:SetTextColor(THH.Config:GetColor("text", "white")) -- White title text
+    local title = self:CreateStyledText(frame, "Midnight Helper", 18, "TOPLEFT", frame, "TOPLEFT", 5, TMH.Config.spacing.frame.titleMargin)
+    title:SetTextColor(TMH.Config:GetColor("text", "white")) -- White title text
     
     -- Container for progress bars with proper padding (adjusted for bigger title margin)
     local container = CreateFrame("Frame", nil, frame)
-    container:SetPoint("TOPLEFT", frame, "TOPLEFT", 5, THH.Config.spacing.container.topMargin)
+    container:SetPoint("TOPLEFT", frame, "TOPLEFT", 5, TMH.Config.spacing.container.topMargin)
     container:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -5, 5)=============
 Main addon framework providing module management, event system, and UI
 components for tracking The War Within content.
@@ -51,29 +51,29 @@ Interface: 11.0.5+ (TWW)
 --]]
 
 -- Create main addon table with simple event system
-local THH = select(2, ...)
-if not THH then
-    THH = {}
+local TMH = select(2, ...)
+if not TMH then
+    TMH = {}
 end
 
 -- Make it globally accessible
-TamukosTwwHelper = THH
+TamukosMidnightHelper = TMH
 
 -- SavedVariables name (must match TOC file)
-local SAVED_VARS_NAME = "TamukosTwwHelper"
+local SAVED_VARS_NAME = "TamukosMidnightHelperDB"
 
-THH.events = THH.events or {}
-THH.timers = THH.timers or {}
-THH.db = THH.db or {}
-THH.modules = THH.modules or {}
-THH.moduleOrder = THH.moduleOrder or {}  -- Ordered list of module names
-THH.activeModules = THH.activeModules or {}
-THH.bars = THH.bars or {}
-THH.barOrder = THH.barOrder or {}  -- Ordered list of bar IDs
-THH.barCount = THH.barCount or 0
+TMH.events = TMH.events or {}
+TMH.timers = TMH.timers or {}
+TMH.db = TMH.db or {}
+TMH.modules = TMH.modules or {}
+TMH.moduleOrder = TMH.moduleOrder or {}  -- Ordered list of module names
+TMH.activeModules = TMH.activeModules or {}
+TMH.bars = TMH.bars or {}
+TMH.barOrder = TMH.barOrder or {}  -- Ordered list of bar IDs
+TMH.barCount = TMH.barCount or 0
 
 -- Simple event system
-function THH:RegisterEvent(event, callback)
+function TMH:RegisterEvent(event, callback)
     if not self.events[event] then
         self.events[event] = {}
         self.frame:RegisterEvent(event)
@@ -83,7 +83,7 @@ function THH:RegisterEvent(event, callback)
     end
 end
 
-function THH:UnregisterEvent(event)
+function TMH:UnregisterEvent(event)
     if self.events[event] then
         self.frame:UnregisterEvent(event)
         self.events[event] = nil
@@ -91,7 +91,7 @@ function THH:UnregisterEvent(event)
 end
 
 -- Simple timer system  
-function THH:ScheduleRepeatingTimer(callback, interval)
+function TMH:ScheduleRepeatingTimer(callback, interval)
     local timer = {
         callback = callback,
         interval = interval,
@@ -101,7 +101,7 @@ function THH:ScheduleRepeatingTimer(callback, interval)
     return timer
 end
 
-function THH:CancelTimer(timer)
+function TMH:CancelTimer(timer)
     for i, t in ipairs(self.timers) do
         if t == timer then
             table.remove(self.timers, i)
@@ -111,9 +111,9 @@ function THH:CancelTimer(timer)
 end
 
 -- Print function
-function THH:Print(msg, force)
+function TMH:Print(msg, force)
     if force or (self.db and self.db.debug) then
-        print("|cFF00BFFF[TWW Helper]|r " .. msg)
+        print("|cFF00BFFF[Midnight Helper]|r " .. msg)
     end
 end
 
@@ -122,8 +122,8 @@ local ADDON_VERSION = C_AddOns.GetAddOnMetadata(addonName, "Version") or "Develo
 local API_VERSION = GetBuildInfo()
 
 -- Module system
-THH.modules = {}
-THH.activeModules = {}
+TMH.modules = {}
+TMH.activeModules = {}
 
 -- Deep merge helper function
 local function DeepMerge(target, source)
@@ -140,20 +140,20 @@ local function DeepMerge(target, source)
 end
 
 -- Initialization
-function THH:Initialize()
+function TMH:Initialize()
     -- Create event frame
-    self.frame = CreateFrame("Frame", "TamukosTwwHelperEventFrame")
+    self.frame = CreateFrame("Frame", "TamukosMidnightHelperEventFrame")
     self.frame:SetScript("OnEvent", function(frame, event, ...)
         self:OnEvent(event, ...)
     end)
     
     -- Create context menu frame
-    self.ContextMenu = CreateFrame("Frame", "TamukosTwwHelperContextMenu", UIParent, "UIDropDownMenuTemplate")
+    self.ContextMenu = CreateFrame("Frame", "TamukosMidnightHelperContextMenu", UIParent, "UIDropDownMenuTemplate")
     
-    self:Print("Tamuko's TWW Helper v" .. ADDON_VERSION .. " loaded for WoW " .. API_VERSION, true)
+    self:Print("Tamuko's Midnight Helper v" .. ADDON_VERSION .. " loaded for WoW " .. API_VERSION, true)
 end
 
-function THH:OnEvent(event, ...)
+function TMH:OnEvent(event, ...)
     -- Handle events
     if event == "ADDON_LOADED" then
         local loadedAddonName = ...
@@ -176,7 +176,7 @@ function THH:OnEvent(event, ...)
     end
 end
 
-function THH:OnAddonLoaded()
+function TMH:OnAddonLoaded()
     self:UnregisterEvent("ADDON_LOADED")
     
     -- Initialize saved variables (must happen after ADDON_LOADED)
@@ -184,7 +184,7 @@ function THH:OnAddonLoaded()
     local savedVars = _G[SAVED_VARS_NAME]
     
     -- Deep merge default settings with saved variables
-    DeepMerge(savedVars, THH.Defaults)
+    DeepMerge(savedVars, TMH.Defaults)
     self.db = savedVars
     
     -- Create main UI frame
@@ -204,7 +204,7 @@ function THH:OnAddonLoaded()
     self:InitializeModules()
 end
 
-function THH:OnPlayerEnteringWorld()
+function TMH:OnPlayerEnteringWorld()
     -- Update all active modules
     for name, module in pairs(self.activeModules) do
         if type(module.Update) == "function" then
@@ -213,7 +213,7 @@ function THH:OnPlayerEnteringWorld()
     end
 end
 
-function THH:OnQuestComplete(event, questID)
+function TMH:OnQuestComplete(event, questID)
     -- Notify modules about quest completion
     for name, module in pairs(self.activeModules) do
         if type(module.OnQuestComplete) == "function" then
@@ -222,7 +222,7 @@ function THH:OnQuestComplete(event, questID)
     end
 end
 
-function THH:OnQuestLogUpdate()
+function TMH:OnQuestLogUpdate()
     -- Notify modules about quest log updates
     for name, module in pairs(self.activeModules) do
         if type(module.OnQuestUpdate) == "function" then
@@ -232,7 +232,7 @@ function THH:OnQuestLogUpdate()
 end
 
 -- Timer update function
-function THH:UpdateTimers()
+function TMH:UpdateTimers()
     local currentTime = GetTime()
     for i = #self.timers, 1, -1 do
         local timer = self.timers[i]
@@ -244,10 +244,10 @@ function THH:UpdateTimers()
 end
 
 -- Main UI Frame
-function THH:CreateMainFrame()
+function TMH:CreateMainFrame()
     if self.mainFrame then return end
     
-    local frame = CreateFrame("Frame", "TamukosTwwHelperFrame", UIParent, "BackdropTemplate")
+    local frame = CreateFrame("Frame", "TamukosMidnightHelperFrame", UIParent, "BackdropTemplate")
     frame:SetSize(220, 30)
     frame:SetMovable(true)
     frame:EnableMouse(true)
@@ -260,7 +260,7 @@ function THH:CreateMainFrame()
         self.db.ui.mainFrame.point = point
         self.db.ui.mainFrame.x = x
         self.db.ui.mainFrame.y = y
-        _G[SAVED_VARS_NAME].ui = self.db.ui
+        -- (db is the SavedVariables table itself)
     end)
     frame:SetScript("OnMouseUp", function(self, button)
         if button == "RightButton" then
@@ -269,8 +269,8 @@ function THH:CreateMainFrame()
                     text = frame:IsShown() and "Hide Frame" or "Show Frame",
                     notCheckable = true,
                     func = function()
-                        if THH.SetMainFrameVisibility then
-                            THH:SetMainFrameVisibility(not frame:IsShown())
+                        if TMH.SetMainFrameVisibility then
+                            TMH:SetMainFrameVisibility(not frame:IsShown())
                         end
                     end
                 },
@@ -281,7 +281,7 @@ function THH:CreateMainFrame()
             }
             
             -- Initialize dropdown menu
-            local dropdown = CreateFrame("Frame", "TamukosTwwHelperDropdown", UIParent, "UIDropDownMenuTemplate")
+            local dropdown = CreateFrame("Frame", "TamukosMidnightHelperDropdown", UIParent, "UIDropDownMenuTemplate")
             UIDropDownMenu_Initialize(dropdown, function(self, level)
                 for _, item in ipairs(menu) do
                     UIDropDownMenu_AddButton(item, level)
@@ -335,10 +335,10 @@ function THH:CreateMainFrame()
         insets = {left = 0, right = 0, top = 0, bottom = 0}
     })
     titleFrame:SetBackdropColor(0, 0, 0, 0) -- Transparent background
-    titleFrame:SetBackdropBorderColor(THH.Config:GetColor("border", "title")) -- Black border
+    titleFrame:SetBackdropBorderColor(TMH.Config:GetColor("border", "title")) -- Black border
     
     -- Title with WeakAura-style font and bigger top margin
-    local title = self:CreateStyledText(titleFrame, "TWW Helper", 18, "TOPLEFT", titleFrame, "TOPLEFT", 5, -8)
+    local title = self:CreateStyledText(titleFrame, "Midnight Helper", 18, "TOPLEFT", titleFrame, "TOPLEFT", 5, -8)
     title:SetTextColor(1, 1, 1, 1) -- White title text
     
     -- Make title frame non-interactive so it doesn't block mouse events
@@ -361,7 +361,7 @@ function THH:CreateMainFrame()
     end
 end
 
-function THH:SetMainFrameVisibility(show)
+function TMH:SetMainFrameVisibility(show)
     if not self.mainFrame then return end
     if show then
         self.mainFrame:Show()
@@ -370,12 +370,12 @@ function THH:SetMainFrameVisibility(show)
         self.mainFrame:Hide()
         self.db.ui.mainFrame.shown = false
     end
-    _G[SAVED_VARS_NAME].ui = self.db.ui
+    -- (db is the SavedVariables table itself)
 end
 
 -- Utility function for styled text
-function THH:CreateStyledText(parent, text, fontSize, ...)
-    local fontName, defaultSize = THH.Config:GetFont("normal")
+function TMH:CreateStyledText(parent, text, fontSize, ...)
+    local fontName, defaultSize = TMH.Config:GetFont("normal")
     local fontPath = "Fonts\\FRIZQT__.TTF" -- Default WoW font
     if LSM then
         fontPath = LSM:Fetch("font", fontName, true) or fontPath
@@ -393,7 +393,7 @@ function THH:CreateStyledText(parent, text, fontSize, ...)
 end
 
 -- Module management
-function THH:RegisterModule(name, moduleTable)
+function TMH:RegisterModule(name, moduleTable)
     if self.modules[name] then
         self:Print("Warning: Module '" .. name .. "' already registered")
         return
@@ -419,7 +419,7 @@ function THH:RegisterModule(name, moduleTable)
     end
 end
 
-function THH:InitializeModules()
+function TMH:InitializeModules()
     -- Initialize modules in the order they were registered
     for _, name in ipairs(self.moduleOrder) do
         local module = self.modules[name]
@@ -429,7 +429,7 @@ function THH:InitializeModules()
     end
 end
 
-function THH:EnableModule(name)
+function TMH:EnableModule(name)
     local module = self.modules[name]
     if not module then return end
     
@@ -445,7 +445,7 @@ function THH:EnableModule(name)
     self:Print("Enabled module: " .. name)
 end
 
-function THH:DisableModule(name)
+function TMH:DisableModule(name)
     local module = self.activeModules[name]
     if not module then return end
     
@@ -457,7 +457,7 @@ function THH:DisableModule(name)
 end
 
 -- Bar management for modules
-function THH:CalculateNextYOffset()
+function TMH:CalculateNextYOffset()
     -- Calculate the next Y position by summing up heights of all existing bars/headers in order
     local totalOffset = 0
     
@@ -466,11 +466,11 @@ function THH:CalculateNextYOffset()
         local item = self.bars[id]
         if item then
             if item.isHeader then
-                totalOffset = totalOffset + THH.Config.spacing.modules.headerHeight + THH.Config.spacing.bars.spacing
+                totalOffset = totalOffset + TMH.Config.spacing.modules.headerHeight + TMH.Config.spacing.bars.spacing
             else
                 -- Bar height + text height extending above + spacing between bars
-                local barTotalHeight = THH.Config.spacing.bars.height + THH.Config.spacing.bars.textHeight
-                totalOffset = totalOffset + barTotalHeight + THH.Config.spacing.bars.spacing
+                local barTotalHeight = TMH.Config.spacing.bars.height + TMH.Config.spacing.bars.textHeight
+                totalOffset = totalOffset + barTotalHeight + TMH.Config.spacing.bars.spacing
             end
         end
     end
@@ -478,7 +478,7 @@ function THH:CalculateNextYOffset()
     return -totalOffset
 end
 
-function THH:CreateModuleHeader(moduleName, displayName)
+function TMH:CreateModuleHeader(moduleName, displayName)
     local headerId = "header_" .. moduleName
     
     -- Check if header already exists
@@ -488,14 +488,14 @@ function THH:CreateModuleHeader(moduleName, displayName)
     
     -- Create a frame for the header
     local header = CreateFrame("Frame", nil, self.barContainer)
-    header:SetSize(THH.Config.spacing.bars.width, THH.Config.spacing.modules.headerHeight)
+    header:SetSize(TMH.Config.spacing.bars.width, TMH.Config.spacing.modules.headerHeight)
     
     -- Position the header
     local yOffset = self:CalculateNextYOffset()
     header:SetPoint("TOPLEFT", self.barContainer, "TOPLEFT", 0, yOffset)
     
     -- Header text
-    local fontName, fontSize = THH.Config:GetFont("moduleHeader")
+    local fontName, fontSize = TMH.Config:GetFont("moduleHeader")
     local fontPath = "Fonts\\FRIZQT__.TTF"
     if LSM then
         fontPath = LSM:Fetch("font", fontName, true) or fontPath
@@ -505,7 +505,7 @@ function THH:CreateModuleHeader(moduleName, displayName)
     headerText:SetFont(fontPath, fontSize, "OUTLINE")
     headerText:SetPoint("LEFT", header, "LEFT", 0, 0)
     headerText:SetText(displayName or moduleName)
-    headerText:SetTextColor(THH.Config:GetColor("text", "white"))
+    headerText:SetTextColor(TMH.Config:GetColor("text", "white"))
     headerText:SetJustifyH("LEFT")
     
     -- Store the header and track order
@@ -518,7 +518,7 @@ function THH:CreateModuleHeader(moduleName, displayName)
     return header
 end
 
-function THH:CreateProgressBar(id, name, color, sortOrder)
+function TMH:CreateProgressBar(id, name, color, sortOrder)
     -- If bar already exists, update its color and sortOrder
     if self.bars[id] then
         if color then
@@ -530,20 +530,20 @@ function THH:CreateProgressBar(id, name, color, sortOrder)
         return self.bars[id]
     end
     
-    local fontName, fontSize = THH.Config:GetFont("normal")
-    local bgR, bgG, bgB, bgA = THH.Config:GetColor("background", "bar")
+    local fontName, fontSize = TMH.Config:GetFont("normal")
+    local bgR, bgG, bgB, bgA = TMH.Config:GetColor("background", "bar")
     
     local bar = ProgressBar:Create(
         self.barContainer,
-        THH.Config.spacing.bars.width,
-        THH.Config.spacing.bars.height,
-        color or THH.Config:GetColorTable("progress", "default"),
+        TMH.Config.spacing.bars.width,
+        TMH.Config.spacing.bars.height,
+        color or TMH.Config:GetColorTable("progress", "default"),
         {r = bgR, g = bgG, b = bgB, a = bgA},  -- Unfilled color from config
         nil, nil,
         {
             texture = "Blizzard",  -- Use a commonly available texture
             borderSize = 1,
-            borderColor = THH.Config:GetColorTable("border", "frame"),  -- Black border from theme
+            borderColor = TMH.Config:GetColorTable("border", "frame"),  -- Black border from theme
             font = fontName,
             fontSize = fontSize
         }
@@ -566,7 +566,7 @@ function THH:CreateProgressBar(id, name, color, sortOrder)
     return bar
 end
 
-function THH:RemoveProgressBar(id)
+function TMH:RemoveProgressBar(id)
     if not self.bars[id] then return end
     
     local barOrHeader = self.bars[id]
@@ -603,7 +603,7 @@ function THH:RemoveProgressBar(id)
     self:RepositionAllBars()
 end
 
-function THH:RepositionAllBars()
+function TMH:RepositionAllBars()
     -- Sort barOrder to ensure deterministic positioning
     -- This ensures bars appear in the same order on first login and after reloads
     table.sort(self.barOrder, function(a, b)
@@ -636,7 +636,7 @@ function THH:RepositionAllBars()
         -- Some modules use different names for headers vs bars
         -- TODO: Make module order user-configurable (drag-and-drop or manual order definition)
         --       This would allow users to customize which modules appear first/last
-        --       Could be stored in SavedVariables as THH.db.ui.moduleOrder override
+        --       Could be stored in SavedVariables as TMH.db.ui.moduleOrder override
         local moduleMapping = {
             activities = "activities",  -- header_activities
             timer = "activities",       -- timer_* bars
@@ -720,110 +720,110 @@ function THH:RepositionAllBars()
                 -- Reposition header
                 item.frame:ClearAllPoints()
                 item.frame:SetPoint("TOPLEFT", self.barContainer, "TOPLEFT", 0, -yOffset)
-                yOffset = yOffset + THH.Config.spacing.modules.headerHeight + THH.Config.spacing.bars.spacing
+                yOffset = yOffset + TMH.Config.spacing.modules.headerHeight + TMH.Config.spacing.bars.spacing
             else
                 -- Reposition bar
                 item:SetPosition("TOPLEFT", self.barContainer, "TOPLEFT", 0, -yOffset)
-                local barTotalHeight = THH.Config.spacing.bars.height + THH.Config.spacing.bars.textHeight
-                yOffset = yOffset + barTotalHeight + THH.Config.spacing.bars.spacing
+                local barTotalHeight = TMH.Config.spacing.bars.height + TMH.Config.spacing.bars.textHeight
+                yOffset = yOffset + barTotalHeight + TMH.Config.spacing.bars.spacing
             end
         end
     end
 end
 
 -- Commands (read from data.lua for easy configuration)
-if THH.Data and THH.Data.SlashCommands and THH.Data.SlashCommands.main then
-    for i, cmd in ipairs(THH.Data.SlashCommands.main) do
-        _G["SLASH_TAMUKOWWH" .. i] = cmd
+if TMH.Data and TMH.Data.SlashCommands and TMH.Data.SlashCommands.main then
+    for i, cmd in ipairs(TMH.Data.SlashCommands.main) do
+        _G["SLASH_TAMUKOSMIDNIGHT" .. i] = cmd
     end
 else
     -- Fallback if data.lua not loaded
-    SLASH_TAMUKOWWH1 = "/twwh"
-    SLASH_TAMUKOWWH2 = "/tamukoshelper"
+    SLASH_TAMUKOSMIDNIGHT1 = "/tmh"
+    SLASH_TAMUKOSMIDNIGHT2 = "/tamukosmidnight"
 end
-SlashCmdList["TAMUKOWWH"] = function(msg)
+SlashCmdList["TAMUKOSMIDNIGHT"] = function(msg)
     local cmd = string.lower(msg or "")
     
     if cmd == "toggle" then
-        if THH.SetMainFrameVisibility then
-            THH:SetMainFrameVisibility(not THH.mainFrame:IsShown())
+        if TMH.SetMainFrameVisibility then
+            TMH:SetMainFrameVisibility(not TMH.mainFrame:IsShown())
         end
     elseif cmd == "reset" then
-        THH.mainFrame:ClearAllPoints()
-        THH.mainFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-        THH.db.ui.mainFrame.point = "CENTER"
-        THH.db.ui.mainFrame.x = 0
-        THH.db.ui.mainFrame.y = 0
-        _G[SAVED_VARS_NAME].ui = THH.db.ui
-        THH:Print("Frame position reset to center")
+        TMH.mainFrame:ClearAllPoints()
+        TMH.mainFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+        TMH.db.ui.mainFrame.point = "CENTER"
+        TMH.db.ui.mainFrame.x = 0
+        TMH.db.ui.mainFrame.y = 0
+        -- (db is the SavedVariables table itself)
+        TMH:Print("Frame position reset to center")
     elseif cmd == "debug" then
-        THH:Print("=== DEBUG INFO ===")
+        TMH:Print("=== DEBUG INFO ===")
         local activeCount = 0
-        for _ in pairs(THH.activeModules) do activeCount = activeCount + 1 end
-        THH:Print("Active modules: " .. activeCount)
-        THH:Print("Activities enabled: " .. (THH.db.modules.activities.enabled and "Yes" or "No"))
-        THH:Print("Server time: " .. GetServerTime())
-        THH:Print("Active bars: " .. THH.barCount)
-        for name, module in pairs(THH.activeModules) do
-            THH:Print("  - " .. name .. " module loaded")
+        for _ in pairs(TMH.activeModules) do activeCount = activeCount + 1 end
+        TMH:Print("Active modules: " .. activeCount)
+        TMH:Print("Activities enabled: " .. (TMH.db.modules.activities.enabled and "Yes" or "No"))
+        TMH:Print("Server time: " .. GetServerTime())
+        TMH:Print("Active bars: " .. TMH.barCount)
+        for name, module in pairs(TMH.activeModules) do
+            TMH:Print("  - " .. name .. " module loaded")
         end
     elseif cmd == "test" then
-        THH:Print("Testing timer calculations...")
+        TMH:Print("Testing timer calculations...")
         -- Force update the activities module
-        if THH.activeModules.activities then
-            THH.activeModules.activities:Update()
-            THH:Print("Activities module updated")
+        if TMH.activeModules.activities then
+            TMH.activeModules.activities:Update()
+            TMH:Print("Activities module updated")
         else
-            THH:Print("Activities module not found!")
+            TMH:Print("Activities module not found!")
         end
     elseif cmd == "delves" then
-        THH:Print("=== DELVES DEBUG ===")
-        if THH.activeModules.delves then
-            THH.activeModules.delves:DebugDelves()
-            THH:Print(THH.activeModules.delves:GetStatus())
+        TMH:Print("=== DELVES DEBUG ===")
+        if TMH.activeModules.delves then
+            TMH.activeModules.delves:DebugDelves()
+            TMH:Print(TMH.activeModules.delves:GetStatus())
         else
-            THH:Print("Delves module not loaded!")
+            TMH:Print("Delves module not loaded!")
         end
     elseif cmd == "keys" or cmd == "mythicplus" or cmd == "mplus" then
-        THH:Print("=== MYTHIC+ KEYSTONE DEBUG ===")
-        if THH.activeModules.mythicPlus then
-            THH:Print(THH.activeModules.mythicPlus:GetStatus())
+        TMH:Print("=== MYTHIC+ KEYSTONE DEBUG ===")
+        if TMH.activeModules.mythicPlus then
+            TMH:Print(TMH.activeModules.mythicPlus:GetStatus())
         else
-            THH:Print("Mythic+ module not loaded!")
+            TMH:Print("Mythic+ module not loaded!")
         end
-    elseif cmd == "waypoint" and THH.activeModules.delves then
-        THH.activeModules.delves:ClearWaypoints()
+    elseif cmd == "waypoint" and TMH.activeModules.delves then
+        TMH.activeModules.delves:ClearWaypoints()
     elseif cmd == "config" then
-        if THH.ConfigUI and THH.ConfigUI.OpenSettings then
-            THH.ConfigUI:OpenSettings()
+        if TMH.ConfigUI and TMH.ConfigUI.OpenSettings then
+            TMH.ConfigUI:OpenSettings()
         else
-            THH:Print("Config UI not loaded!")
+            TMH:Print("Config UI not loaded!")
         end
     else
-        THH:Print("Commands:", true)
-        THH:Print("  /twwh toggle - Hide/show frame", true)
-        THH:Print("  /twwh reset - Reset position", true)
-        THH:Print("  /twwh debug - Show debug info", true)
-        THH:Print("  /twwh test - Test timer update", true)
-        THH:Print("  /twwh delves - Debug delve status", true)
-        THH:Print("  /twwh keys - Check Mythic+ keystone library status", true)
-        THH:Print("  /twwh waypoint - Clear waypoint", true)
-        THH:Print("  /twwh config - Open config panel", true)
+        TMH:Print("Commands:", true)
+        TMH:Print("  /tmh toggle - Hide/show frame", true)
+        TMH:Print("  /tmh reset - Reset position", true)
+        TMH:Print("  /tmh debug - Show debug info", true)
+        TMH:Print("  /tmh test - Test timer update", true)
+        TMH:Print("  /tmh delves - Debug delve status", true)
+        TMH:Print("  /tmh keys - Check Mythic+ keystone library status", true)
+        TMH:Print("  /tmh waypoint - Clear waypoint", true)
+        TMH:Print("  /tmh config - Open config panel", true)
     end
 end
 
 -- Create update frame for timers and repositioning
 local updateFrame = CreateFrame("Frame")
 updateFrame:SetScript("OnUpdate", function()
-    THH:UpdateTimers()
+    TMH:UpdateTimers()
     
     -- Check if repositioning is needed and do it once per frame
-    if THH.needsReposition then
-        THH:RepositionAllBars()
-        THH.needsReposition = false
+    if TMH.needsReposition then
+        TMH:RepositionAllBars()
+        TMH.needsReposition = false
     end
 end)
 
 -- Initialize addon when loaded
-THH:Initialize()
-THH:RegisterEvent("ADDON_LOADED")
+TMH:Initialize()
+TMH:RegisterEvent("ADDON_LOADED")

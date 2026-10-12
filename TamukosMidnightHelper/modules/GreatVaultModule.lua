@@ -1,4 +1,4 @@
-local addonName, THH = ...
+local addonName, TMH = ...
 
 --[[
 ===============================================================================
@@ -121,10 +121,10 @@ function GreatVaultModule:Initialize()
     self.bars = {}
     
     -- Register for vault update events
-    THH:RegisterEvent("WEEKLY_REWARDS_UPDATE", function()
+    TMH:RegisterEvent("WEEKLY_REWARDS_UPDATE", function()
         self:Update()
     end)
-    THH:RegisterEvent("WEEKLY_REWARDS_ITEM_CHANGED", function()
+    TMH:RegisterEvent("WEEKLY_REWARDS_ITEM_CHANGED", function()
         self:Update()
     end)
 end
@@ -135,19 +135,19 @@ end
 
 function GreatVaultModule:Disable()
     -- Remove module header
-    THH:RemoveProgressBar("header_vault")
+    TMH:RemoveProgressBar("header_vault")
     self.headerCreated = false
     
     -- Remove all bars
     for id, _ in pairs(self.bars) do
-        THH:RemoveProgressBar(id)
+        TMH:RemoveProgressBar(id)
     end
     self.bars = {}
 end
 
 function GreatVaultModule:Update()
     -- Check if vault module is enabled
-    if not THH.db.modules.vault.enabled then
+    if not TMH.db.modules.vault.enabled then
         return
     end
     
@@ -156,8 +156,8 @@ function GreatVaultModule:Update()
         -- Show claim indicator
         local barId = "vault_claim"
         if not self.bars[barId] then
-            THH:CreateModuleHeader("vault", "Great Vault")
-            local bar = THH:CreateProgressBar(barId, "Claim your vault!", THH.Config:GetColorTable("modules", "claimable"))
+            TMH:CreateModuleHeader("vault", "Great Vault")
+            local bar = TMH:CreateProgressBar(barId, "Claim your vault!", TMH.Config:GetColorTable("modules", "claimable"))
             bar:UpdateProgress(100, "Claim your vault!", "")
             self.bars[barId] = bar
         end
@@ -179,7 +179,7 @@ function GreatVaultModule:Update()
     
     -- Create module header if first time
     if not self.headerCreated then
-        THH:CreateModuleHeader("vault", "Great Vault")
+        TMH:CreateModuleHeader("vault", "Great Vault")
         self.headerCreated = true
     end
     
@@ -194,11 +194,11 @@ function GreatVaultModule:Update()
         -- Check if this activity type is enabled in settings
         local enabled = false
         if activityType == ACTIVITY_TYPE.DUNGEON then
-            enabled = THH.db.modules.vault.mythicPlus
+            enabled = TMH.db.modules.vault.mythicPlus
         elseif activityType == ACTIVITY_TYPE.WORLD then
-            enabled = THH.db.modules.vault.delves
+            enabled = TMH.db.modules.vault.delves
         elseif activityType == ACTIVITY_TYPE.RAID then
-            enabled = THH.db.modules.vault.raid
+            enabled = TMH.db.modules.vault.raid
         end
         
         if enabled then
@@ -226,7 +226,7 @@ function GreatVaultModule:Update()
                 -- Create or update bar (always 100% full with blue color)
                 -- Pass orderIndex as sortOrder to maintain desired order
                 if not self.bars[barId] then
-                    local bar = THH:CreateProgressBar(barId, activityName, THH.Config:GetColorTable("modules", "activity"), orderIndex)
+                    local bar = TMH:CreateProgressBar(barId, activityName, TMH.Config:GetColorTable("modules", "activity"), orderIndex)
                     bar:UpdateProgress(100, activityName, tierIndicators)
                     self.bars[barId] = bar
                 else
@@ -244,37 +244,37 @@ function GreatVaultModule:Update()
     -- Remove bars that are no longer active
     for barId, bar in pairs(self.bars) do
         if not activeBars[barId] and barId ~= "vault_claim" then
-            THH:RemoveProgressBar(barId)
+            TMH:RemoveProgressBar(barId)
             self.bars[barId] = nil
         end
     end
 end
 
 -- Register module
-THH:RegisterModule("vault", GreatVaultModule)
+TMH:RegisterModule("vault", GreatVaultModule)
 
 local function RegisterConfig()
-    if not THH.ConfigUI then
-        THH:Print("ConfigUI not loaded yet for GreatVaultModule")
+    if not TMH.ConfigUI then
+        TMH:Print("ConfigUI not loaded yet for GreatVaultModule")
         return
     end
     
-    THH.ConfigUI:RegisterModuleCheckbox("vault", "Great Vault", "Track weekly vault progress", true)
+    TMH.ConfigUI:RegisterModuleCheckbox("vault", "Great Vault", "Track weekly vault progress", true)
     
-    THH.ConfigUI:RegisterModuleConfig("vault", function(mainCategory)
+    TMH.ConfigUI:RegisterModuleConfig("vault", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Great Vault")
-        THH.ConfigUI.subcategories.vault = category
+        TMH.ConfigUI.subcategories.vault = category
         
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Activities"))
         
         -- Mythic+
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.vault.mythicPlus",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.vault.mythicPlus",
                 Settings.VarType.Boolean, "Mythic+ Dungeons", true,
-                function() return THH.db.modules.vault.mythicPlus end,
+                function() return TMH.db.modules.vault.mythicPlus end,
                 function(value)
-                    THH.db.modules.vault.mythicPlus = value
-                    if THH.activeModules.vault then THH.activeModules.vault:Update() end
+                    TMH.db.modules.vault.mythicPlus = value
+                    if TMH.activeModules.vault then TMH.activeModules.vault:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track Mythic+ dungeon progress for vault")
@@ -282,12 +282,12 @@ local function RegisterConfig()
         
         -- Delves
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.vault.delves",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.vault.delves",
                 Settings.VarType.Boolean, "Delves", true,
-                function() return THH.db.modules.vault.delves end,
+                function() return TMH.db.modules.vault.delves end,
                 function(value)
-                    THH.db.modules.vault.delves = value
-                    if THH.activeModules.vault then THH.activeModules.vault:Update() end
+                    TMH.db.modules.vault.delves = value
+                    if TMH.activeModules.vault then TMH.activeModules.vault:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track delve progress for vault")
@@ -295,12 +295,12 @@ local function RegisterConfig()
         
         -- Raid
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.vault.raid",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.vault.raid",
                 Settings.VarType.Boolean, "Raids", true,
-                function() return THH.db.modules.vault.raid end,
+                function() return TMH.db.modules.vault.raid end,
                 function(value)
-                    THH.db.modules.vault.raid = value
-                    if THH.activeModules.vault then THH.activeModules.vault:Update() end
+                    TMH.db.modules.vault.raid = value
+                    if TMH.activeModules.vault then TMH.activeModules.vault:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track raid boss kills for vault")
@@ -310,12 +310,12 @@ local function RegisterConfig()
         
         -- Show icons
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.vault.showIcons",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.vault.showIcons",
                 Settings.VarType.Boolean, "Show Icons", true,
-                function() return THH.db.modules.vault.showIcons end,
+                function() return TMH.db.modules.vault.showIcons end,
                 function(value)
-                    THH.db.modules.vault.showIcons = value
-                    if THH.activeModules.vault then THH.activeModules.vault:Update() end
+                    TMH.db.modules.vault.showIcons = value
+                    if TMH.activeModules.vault then TMH.activeModules.vault:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Display activity icons on vault bars")
@@ -327,7 +327,7 @@ end
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent", function(_, event, addonName)
-    if addonName == "TamukosTwwHelper" then
+    if addonName == "TamukosMidnightHelper" then
         RegisterConfig()
         f:UnregisterEvent("ADDON_LOADED")
     end

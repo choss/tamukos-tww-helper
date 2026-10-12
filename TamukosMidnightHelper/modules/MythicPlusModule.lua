@@ -1,5 +1,5 @@
 local addonName, addon = ...
-local THH = TamukosTwwHelper
+local TMH = TamukosMidnightHelper
 
 --[[
 ===============================================================================
@@ -110,14 +110,14 @@ function MythicPlusModule:Initialize()
 
     -- Debug: library detection
     if self.LibKeystone then
-        THH:Print("LibKeystone detected; guild/party requests enabled", false)
+        TMH:Print("LibKeystone detected; guild/party requests enabled", false)
     else
-        THH:Print("LibKeystone not found; will only show keystones from LibOpenRaid/native", false)
+        TMH:Print("LibKeystone not found; will only show keystones from LibOpenRaid/native", false)
     end
     if self.LibOpenRaid then
-        THH:Print("LibOpenRaid detected; listening for LRS addon messages", false)
+        TMH:Print("LibOpenRaid detected; listening for LRS addon messages", false)
     else
-        THH:Print("LibOpenRaid not found; skipping LRS requests", false)
+        TMH:Print("LibOpenRaid not found; skipping LRS requests", false)
     end
     
     -- Register for LibKeystone updates if available
@@ -151,7 +151,7 @@ end
 function MythicPlusModule:Enable()
     -- Create module header
     if not self.headerCreated then
-        THH:CreateModuleHeader("mythicPlus", "Mythic+ Keystones")
+        TMH:CreateModuleHeader("mythicPlus", "Mythic+ Keystones")
         self.headerCreated = true
     end
     
@@ -161,19 +161,19 @@ function MythicPlusModule:Enable()
     self:Update()
     
     -- Register for events
-    THH:RegisterEvent("CHALLENGE_MODE_COMPLETED", function() self:Update() end)
-    THH:RegisterEvent("BAG_UPDATE", function() self:Update() end)
-    THH:RegisterEvent("GROUP_ROSTER_UPDATE", function() 
+    TMH:RegisterEvent("CHALLENGE_MODE_COMPLETED", function() self:Update() end)
+    TMH:RegisterEvent("BAG_UPDATE", function() self:Update() end)
+    TMH:RegisterEvent("GROUP_ROSTER_UPDATE", function() 
         self:RequestKeystoneData()
         self:Update() 
     end)
-    THH:RegisterEvent("GUILD_ROSTER_UPDATE", function() 
+    TMH:RegisterEvent("GUILD_ROSTER_UPDATE", function() 
         self:UpdateGuildRoster()
     end)
     
     -- Register for LibOpenRaid addon messages if available
     if self.LibOpenRaid then
-        THH:RegisterEvent("CHAT_MSG_ADDON", function(event, prefix, message, channel, sender)
+        TMH:RegisterEvent("CHAT_MSG_ADDON", function(event, prefix, message, channel, sender)
             if prefix == "LRS" then
                 self:Update()
             end
@@ -184,24 +184,24 @@ function MythicPlusModule:Enable()
     self:RequestKeystoneData()
     
     -- Start update timer
-    self.updateTimer = THH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
+    self.updateTimer = TMH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
 end
 
 function MythicPlusModule:Disable()
     if self.updateTimer then
-        THH:CancelTimer(self.updateTimer)
+        TMH:CancelTimer(self.updateTimer)
         self.updateTimer = nil
     end
     
     -- Hide all bars
     for barId, _ in pairs(self.activeBars) do
-        THH:RemoveProgressBar(barId)
+        TMH:RemoveProgressBar(barId)
     end
     self.activeBars = {}
     
     -- Remove header
     if self.headerCreated then
-        THH:RemoveProgressBar("header_mythicPlus")
+        TMH:RemoveProgressBar("header_mythicPlus")
         self.headerCreated = false
     end
 end
@@ -223,7 +223,7 @@ function MythicPlusModule:UpdateGuildRoster()
 end
 
 function MythicPlusModule:RequestKeystoneData()
-    local config = THH.db.modules.mythicPlus
+    local config = TMH.db.modules.mythicPlus
     if not config.enabled then return end
     
     -- Request data from LibKeystone if available
@@ -235,10 +235,10 @@ function MythicPlusModule:RequestKeystoneData()
         
         -- Request from guild
         if config.guild and IsInGuild() then
-            THH:Print("Requesting guild keystones via LibKeystone", false)
+            TMH:Print("Requesting guild keystones via LibKeystone", false)
             self.LibKeystone.Request("GUILD")
         elseif config.guild and not IsInGuild() then
-            THH:Print("Guild keystone request skipped: not in a guild", false)
+            TMH:Print("Guild keystone request skipped: not in a guild", false)
         end
     end
     
@@ -259,17 +259,17 @@ function MythicPlusModule:RequestKeystoneData()
         
         -- Request from guild
         if config.guild and IsInGuild() then
-            THH:Print("Requesting guild keystones via LibOpenRaid", false)
+            TMH:Print("Requesting guild keystones via LibOpenRaid", false)
             self.LibOpenRaid.RequestKeystoneDataFromGuild()
         elseif config.guild and not IsInGuild() then
-            THH:Print("Guild keystone request skipped: not in a guild", false)
+            TMH:Print("Guild keystone request skipped: not in a guild", false)
         end
     end
 end
 
 function MythicPlusModule:GetKeystoneData()
     local keystones = {}
-    local config = THH.db.modules.mythicPlus
+    local config = TMH.db.modules.mythicPlus
     
     -- Step 1: LibKeystone (DBM/BigWigs) - use stored data from callbacks (highest priority)
     if self.LibKeystone and self.keystoneData then
@@ -368,7 +368,7 @@ function MythicPlusModule:ShouldShowKeystone(unitType, config)
 end
 
 function MythicPlusModule:Update()
-    if not THH.db.modules.mythicPlus.enabled then
+    if not TMH.db.modules.mythicPlus.enabled then
         return
     end
     
@@ -391,7 +391,7 @@ function MythicPlusModule:Update()
         
         local bar = self.activeBars[barId]
         if not bar then
-            bar = THH:CreateProgressBar(barId, "", {r = 0.2, g = 0.2, b = 0.2, a = 0.8})
+            bar = TMH:CreateProgressBar(barId, "", {r = 0.2, g = 0.2, b = 0.2, a = 0.8})
             self.activeBars[barId] = bar
         end
         
@@ -434,7 +434,7 @@ end
 
 function MythicPlusModule:RemoveBar(barId)
     if self.activeBars[barId] then
-        THH:RemoveProgressBar(barId)
+        TMH:RemoveProgressBar(barId)
         self.activeBars[barId] = nil
     end
 end
@@ -508,31 +508,31 @@ function MythicPlusModule:GetStatus()
 end
 
 -- Register the module with the main addon
-THH:RegisterModule("mythicPlus", MythicPlusModule)
+TMH:RegisterModule("mythicPlus", MythicPlusModule)
 
 
 local function RegisterConfig()
-    if not THH.ConfigUI then
-        THH:Print("ConfigUI not loaded yet for MythicPlusModule")
+    if not TMH.ConfigUI then
+        TMH:Print("ConfigUI not loaded yet for MythicPlusModule")
         return
     end
     
-    THH.ConfigUI:RegisterModuleCheckbox("mythicPlus", "Mythic+ Keystones", "Track Mythic+ keystones", true)
+    TMH.ConfigUI:RegisterModuleCheckbox("mythicPlus", "Mythic+ Keystones", "Track Mythic+ keystones", true)
     
-    THH.ConfigUI:RegisterModuleConfig("mythicPlus", function(mainCategory)
+    TMH.ConfigUI:RegisterModuleConfig("mythicPlus", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Mythic+ Keystones")
-        THH.ConfigUI.subcategories.mythicPlus = category
+        TMH.ConfigUI.subcategories.mythicPlus = category
         
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Keystones"))
         
         -- Own key
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.mythicPlus.ownKey",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.mythicPlus.ownKey",
                 Settings.VarType.Boolean, "Your Keystone", true,
-                function() return THH.db.modules.mythicPlus.ownKey end,
+                function() return TMH.db.modules.mythicPlus.ownKey end,
                 function(value)
-                    THH.db.modules.mythicPlus.ownKey = value
-                    if THH.activeModules.mythicPlus then THH.activeModules.mythicPlus:Update() end
+                    TMH.db.modules.mythicPlus.ownKey = value
+                    if TMH.activeModules.mythicPlus then TMH.activeModules.mythicPlus:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Show your own keystone")
@@ -540,12 +540,12 @@ local function RegisterConfig()
         
         -- Party
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.mythicPlus.party",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.mythicPlus.party",
                 Settings.VarType.Boolean, "Party Keystones", true,
-                function() return THH.db.modules.mythicPlus.party end,
+                function() return TMH.db.modules.mythicPlus.party end,
                 function(value)
-                    THH.db.modules.mythicPlus.party = value
-                    if THH.activeModules.mythicPlus then THH.activeModules.mythicPlus:Update() end
+                    TMH.db.modules.mythicPlus.party = value
+                    if TMH.activeModules.mythicPlus then TMH.activeModules.mythicPlus:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Show party member keystones")
@@ -553,12 +553,12 @@ local function RegisterConfig()
         
         -- Raid
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.mythicPlus.raid",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.mythicPlus.raid",
                 Settings.VarType.Boolean, "Raid Keystones", false,
-                function() return THH.db.modules.mythicPlus.raid end,
+                function() return TMH.db.modules.mythicPlus.raid end,
                 function(value)
-                    THH.db.modules.mythicPlus.raid = value
-                    if THH.activeModules.mythicPlus then THH.activeModules.mythicPlus:Update() end
+                    TMH.db.modules.mythicPlus.raid = value
+                    if TMH.activeModules.mythicPlus then TMH.activeModules.mythicPlus:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Show raid member keystones")
@@ -566,12 +566,12 @@ local function RegisterConfig()
         
         -- Guild
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.mythicPlus.guild",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.mythicPlus.guild",
                 Settings.VarType.Boolean, "Guild Keystones", false,
-                function() return THH.db.modules.mythicPlus.guild end,
+                function() return TMH.db.modules.mythicPlus.guild end,
                 function(value)
-                    THH.db.modules.mythicPlus.guild = value
-                    if THH.activeModules.mythicPlus then THH.activeModules.mythicPlus:Update() end
+                    TMH.db.modules.mythicPlus.guild = value
+                    if TMH.activeModules.mythicPlus then TMH.activeModules.mythicPlus:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Show guild member keystones")
@@ -583,7 +583,7 @@ end
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent", function(_, event, addonName)
-    if addonName == "TamukosTwwHelper" then
+    if addonName == "TamukosMidnightHelper" then
         RegisterConfig()
         f:UnregisterEvent("ADDON_LOADED")
     end

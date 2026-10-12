@@ -1,4 +1,4 @@
-# Tamuko's TWW Helper - Architecture & Design Principles
+# Tamuko's Midnight Helper - Architecture & Design Principles
 
 ## Overview
 A modular World of Warcraft addon for tracking The War Within expansion content using a unified progress bar system.
@@ -10,7 +10,7 @@ A modular World of Warcraft addon for tracking The War Within expansion content 
 
 Each module is a self-contained unit that:
 - Inherits from a base module structure
-- Registers itself via `THH:RegisterModule(name, module)`
+- Registers itself via `TMH:RegisterModule(name, module)`
 - Implements standard lifecycle methods: `Initialize()`, `Enable()`, `Disable()`, `Update()`
 - Creates its own progress bars using the centralized bar system
 
@@ -22,7 +22,7 @@ Each module is a self-contained unit that:
 **Module Naming Convention:**
 ```lua
 -- Module registration name must match everywhere
-THH:RegisterModule("moduleName", ModuleObject)  -- Use this exact name in:
+TMH:RegisterModule("moduleName", ModuleObject)  -- Use this exact name in:
 -- - Config registration: RegisterModuleCheckbox("moduleName", ...)
 -- - Header creation: CreateModuleHeader("moduleName", ...)
 -- - Header removal: RemoveProgressBar("header_moduleName")
@@ -35,13 +35,13 @@ THH:RegisterModule("moduleName", ModuleObject)  -- Use this exact name in:
 ```lua
 -- Each module includes this at the end of its file
 local function RegisterConfig()
-    if not THH.ConfigUI then
-        THH:Print("ConfigUI not loaded yet for ModuleName")
+    if not TMH.ConfigUI then
+        TMH:Print("ConfigUI not loaded yet for ModuleName")
         return
     end
     
     -- Register enable/disable checkbox
-    THH.ConfigUI:RegisterModuleCheckbox(
+    TMH.ConfigUI:RegisterModuleCheckbox(
         "moduleName",           -- Must match module registration name
         "Display Name",
         "Tooltip description",
@@ -49,9 +49,9 @@ local function RegisterConfig()
     )
     
     -- Register settings subcategory
-    THH.ConfigUI:RegisterModuleConfig("moduleName", function(mainCategory)
+    TMH.ConfigUI:RegisterModuleConfig("moduleName", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Display Name")
-        THH.ConfigUI.subcategories.moduleName = category
+        TMH.ConfigUI.subcategories.moduleName = category
         
         -- Add settings here using Settings.RegisterProxySetting and Settings.CreateCheckbox
     end)
@@ -61,7 +61,7 @@ end
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent", function(_, event, addonName)
-    if addonName == "TamukosTwwHelper" then
+    if addonName == "TamukosMidnightHelper" then
         RegisterConfig()
         f:UnregisterEvent("ADDON_LOADED")
     end
@@ -140,14 +140,14 @@ local moduleOrder = {
 **Location:** `data.lua`
 
 Centralized data storage for:
-- Auto-visibility zones (`THH.Data.AutoVisibilityZones`)
-- Currency definitions (`THH.Data.Currency`)
-- Faction lists (`THH.Data.Factions`)
-- Rare spawns (`THH.Data.Rares`)
-- Timer events (`THH.Data.Timers`)
-- Weekly quests (`THH.Data.WeeklyQuests`)
-- Character stats (`THH.Data.CharacterStats`)
-- Slash commands (`THH.Data.SlashCommands`)
+- Auto-visibility zones (`TMH.Data.AutoVisibilityZones`)
+- Currency definitions (`TMH.Data.Currency`)
+- Faction lists (`TMH.Data.Factions`)
+- Rare spawns (`TMH.Data.Rares`)
+- Timer events (`TMH.Data.Timers`)
+- Weekly quests (`TMH.Data.WeeklyQuests`)
+- Character stats (`TMH.Data.CharacterStats`)
+- Slash commands (`TMH.Data.SlashCommands`)
 
 **Key Principles:**
 - Keep game data separate from logic
@@ -159,7 +159,7 @@ Centralized data storage for:
 
 **Settings hierarchy:**
 ```
-THH.db.modules.moduleName = {
+TMH.db.modules.moduleName = {
     enabled = true/false,     -- Module enable/disable
     ...moduleSpecificSettings
 }
@@ -167,7 +167,7 @@ THH.db.modules.moduleName = {
 
 **Key Principles:**
 - Use `nil` for settings that defer to module defaults
-- Always check `THH.db.modules.moduleName.enabled` in `Update()` functions
+- Always check `TMH.db.modules.moduleName.enabled` in `Update()` functions
 - Provide sensible defaults for first-time users
 
 ### 7. Theme System
@@ -180,14 +180,14 @@ Centralized color definitions organized by:
 
 **Key Principles:**
 - No hardcoded colors in modules
-- Use `THH.Config:GetColorTable(category, key)` to retrieve colors
+- Use `TMH.Config:GetColorTable(category, key)` to retrieve colors
 - Maintain consistent visual language across modules
 
 ## Module Lifecycle
 
 ### Enable Sequence
 1. User enables module in config UI
-2. `THH:EnableModule(name)` called
+2. `TMH:EnableModule(name)` called
 3. Module's `Enable()` method executed:
    - Create header if `headerCreated` is false
    - Register event handlers
@@ -196,9 +196,9 @@ Centralized color definitions organized by:
 
 ### Disable Sequence
 1. User disables module in config UI
-2. `THH:DisableModule(name)` called
+2. `TMH:DisableModule(name)` called
 3. Module's `Disable()` method executed:
-   - Remove module header: `THH:RemoveProgressBar("header_modulename")`
+   - Remove module header: `TMH:RemoveProgressBar("header_modulename")`
    - Reset `headerCreated` flag to `false`
    - Remove all module bars
    - Unregister events (if possible)
@@ -214,12 +214,12 @@ local barId = "modulename_identifier"
 if not self.bars[barId] then
     -- Create header first (only once)
     if not self.headerCreated then
-        THH:CreateModuleHeader("modulename", "Display Name")
+        TMH:CreateModuleHeader("modulename", "Display Name")
         self.headerCreated = true
     end
     
     -- Create bar
-    local bar = THH:CreateProgressBar(barId, "Label Text", colorTable)
+    local bar = TMH:CreateProgressBar(barId, "Label Text", colorTable)
     self.bars[barId] = bar
 end
 
@@ -231,28 +231,28 @@ bar:UpdateProgress(current, max, leftText, rightText)
 ### Config Settings Access
 ```lua
 -- Get module-wide setting
-local isEnabled = THH.db.modules.modulename.enabled
+local isEnabled = TMH.db.modules.modulename.enabled
 
 -- Get item-specific setting (with fallback to data default)
-local configValue = THH.db.modules.modulename.tracked[itemId]
+local configValue = TMH.db.modules.modulename.tracked[itemId]
 local isEnabled = (configValue ~= nil) and configValue or item.enabled
 ```
 
 ### Dynamic Config Options
 ```lua
 -- Loop through data to create checkboxes
-for _, item in ipairs(THH.Data.Items) do
+for _, item in ipairs(TMH.Data.Items) do
     local setting = Settings.RegisterProxySetting(
         category,
-        "TamukosTwwHelper.modules.modulename." .. item.id,
+        "TamukosMidnightHelper.modules.modulename." .. item.id,
         Settings.VarType.Boolean,
         item.name,
         item.enabled,
-        function() return THH.db.modules.modulename[tostring(item.id)] end,
+        function() return TMH.db.modules.modulename[tostring(item.id)] end,
         function(value)
-            THH.db.modules.modulename[tostring(item.id)] = value
-            if THH.activeModules.modulename then 
-                THH.activeModules.modulename:Update() 
+            TMH.db.modules.modulename[tostring(item.id)] = value
+            if TMH.activeModules.modulename then 
+                TMH.activeModules.modulename:Update() 
             end
         end
     )
@@ -263,13 +263,13 @@ end
 ## File Structure
 
 ```
-TamukosTwwHelper/
+TamukosMidnightHelper/
 ├── main.lua              # Core addon, module system, bar management
 ├── config_ui.lua         # Config framework, registration APIs
 ├── defaults.lua          # Default settings structure
 ├── theme.lua            # Color definitions
 ├── data.lua             # Game data (zones, items, quests, etc.)
-├── TamukosTwwHelper.toc # TOC file
+├── TamukosMidnightHelper.toc # TOC file
 ├── embeds.xml           # Library dependencies
 ├── modules/
 │   ├── TimerModule.lua           # Beledar's Shadow, Theater Troupe
@@ -307,7 +307,7 @@ TamukosTwwHelper/
 
 2. Register module at end of file:
    ```lua
-   THH:RegisterModule("moduleName", NewModule)
+   TMH:RegisterModule("moduleName", NewModule)
    ```
 
 3. Add `RegisterConfig()` function with checkbox and settings

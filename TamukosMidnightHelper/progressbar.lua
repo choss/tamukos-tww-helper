@@ -1,4 +1,4 @@
-local addonName, THH = ...
+local addonName, TMH = ...
 local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
 
 --[[
@@ -49,12 +49,12 @@ function ProgressBar:Create(parent, width, height, filledColor, unfilledColor, i
     -- Get default colors from config or fallback
     local defaultFilled = filledColor
     if not defaultFilled or not defaultFilled.r then
-        defaultFilled = THH.Config:GetColorTable("progress", "default")
+        defaultFilled = TMH.Config:GetColorTable("progress", "default")
     end
     
     local defaultUnfilled = unfilledColor
     if not defaultUnfilled or not defaultUnfilled.r then
-        defaultUnfilled = THH.Config:GetColorTable("background", "bar")
+        defaultUnfilled = TMH.Config:GetColorTable("background", "bar")
     end
     
     self.filledColor = defaultFilled

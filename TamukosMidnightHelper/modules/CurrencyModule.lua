@@ -1,5 +1,5 @@
 local addonName, addon = ...
-local THH = TamukosTwwHelper
+local TMH = TamukosMidnightHelper
 
 --[[
 ===============================================================================
@@ -25,8 +25,8 @@ Version: 1.0
 
 local CurrencyModule = {}
 
--- Get currency database from THH.Data
-local CURRENCY_DATA = THH.Data.Currency or {}
+-- Get currency database from TMH.Data
+local CURRENCY_DATA = TMH.Data.Currency or {}
 
 -- Format large numbers with abbreviations
 local function FormatNumber(num)
@@ -51,43 +51,43 @@ end
 function CurrencyModule:Enable()
     -- Create module header
     if not self.headerCreated then
-        THH:CreateModuleHeader("currency", "Currencies")
+        TMH:CreateModuleHeader("currency", "Currencies")
         self.headerCreated = true
     end
     
     self:Update()
     
     -- Register for currency/item change events
-    THH:RegisterEvent("CHAT_MSG_CURRENCY", function() self:Update() end)
-    THH:RegisterEvent("CHAT_MSG_LOOT", function() self:Update() end)
-    THH:RegisterEvent("BAG_UPDATE", function() self:Update() end)
-    THH:RegisterEvent("CURRENCY_DISPLAY_UPDATE", function() self:Update() end)
+    TMH:RegisterEvent("CHAT_MSG_CURRENCY", function() self:Update() end)
+    TMH:RegisterEvent("CHAT_MSG_LOOT", function() self:Update() end)
+    TMH:RegisterEvent("BAG_UPDATE", function() self:Update() end)
+    TMH:RegisterEvent("CURRENCY_DISPLAY_UPDATE", function() self:Update() end)
     
     -- Start update timer
-    self.updateTimer = THH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
+    self.updateTimer = TMH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
 end
 
 function CurrencyModule:Disable()
     if self.updateTimer then
-        THH:CancelTimer(self.updateTimer)
+        TMH:CancelTimer(self.updateTimer)
         self.updateTimer = nil
     end
     
     -- Hide all bars
     for barId, _ in pairs(self.activeBars) do
-        THH:RemoveProgressBar(barId)
+        TMH:RemoveProgressBar(barId)
     end
     self.activeBars = {}
     
     -- Remove header
     if self.headerCreated then
-        THH:RemoveProgressBar("header_currency")
+        TMH:RemoveProgressBar("header_currency")
         self.headerCreated = false
     end
 end
 
 function CurrencyModule:Update()
-    if not THH.db.modules.currency.enabled then
+    if not TMH.db.modules.currency.enabled then
         return
     end
     
@@ -98,14 +98,14 @@ function CurrencyModule:Update()
     self.lastUpdate = currentTime
     
     -- Update Crests compact bar (with nil check for custom addons)
-    if CURRENCY_DATA.crests and THH.db.modules.currency.crests and THH.db.modules.currency.crests.enabled then
+    if CURRENCY_DATA.crests and TMH.db.modules.currency.crests and TMH.db.modules.currency.crests.enabled then
         self:UpdateCrestsBar()
     else
         self:RemoveBar("currency_crests")
     end
     
     -- Update PvP compact bar (with nil check for custom addons)
-    if CURRENCY_DATA.pvp and THH.db.modules.currency.pvp and THH.db.modules.currency.pvp.enabled then
+    if CURRENCY_DATA.pvp and TMH.db.modules.currency.pvp and TMH.db.modules.currency.pvp.enabled then
         self:UpdatePvPBar()
     else
         self:RemoveBar("currency_pvp")
@@ -140,7 +140,7 @@ function CurrencyModule:UpdateCrestsBar()
     end
     
     -- Hide if no crests and hideMissing is enabled
-    if THH.db.modules.currency.hideMissing and not hasAny then
+    if TMH.db.modules.currency.hideMissing and not hasAny then
         self:RemoveBar(barId)
         return
     end
@@ -148,7 +148,7 @@ function CurrencyModule:UpdateCrestsBar()
     -- Create or get bar
     local bar = self.activeBars[barId]
     if not bar then
-        bar = THH:CreateProgressBar(barId, data.name, {r = 0.5, g = 0.5, b = 0.5, a = 0.8}, CURRENCY_DATA.crests.sortOrder)
+        bar = TMH:CreateProgressBar(barId, data.name, {r = 0.5, g = 0.5, b = 0.5, a = 0.8}, CURRENCY_DATA.crests.sortOrder)
         self.activeBars[barId] = bar
     else
         bar.sortOrder = CURRENCY_DATA.crests.sortOrder
@@ -183,7 +183,7 @@ function CurrencyModule:UpdatePvPBar()
     end
     
     -- Hide if no pvp currencies and hideMissing is enabled
-    if THH.db.modules.currency.hideMissing and not hasAny then
+    if TMH.db.modules.currency.hideMissing and not hasAny then
         self:RemoveBar(barId)
         return
     end
@@ -191,7 +191,7 @@ function CurrencyModule:UpdatePvPBar()
     -- Create or get bar
     local bar = self.activeBars[barId]
     if not bar then
-        bar = THH:CreateProgressBar(barId, data.name, {r = 0.5, g = 0.5, b = 0.5, a = 0.8}, CURRENCY_DATA.pvp.sortOrder)
+        bar = TMH:CreateProgressBar(barId, data.name, {r = 0.5, g = 0.5, b = 0.5, a = 0.8}, CURRENCY_DATA.pvp.sortOrder)
         self.activeBars[barId] = bar
     else
         bar.sortOrder = CURRENCY_DATA.pvp.sortOrder
@@ -208,7 +208,7 @@ function CurrencyModule:UpdateIndividualBars()
     -- Build list of enabled currencies with their data
     for _, item in ipairs(CURRENCY_DATA.individual) do
         -- Check if this item is enabled (check config first, fall back to default)
-        local configValue = THH.db.modules.currency.tracked[tostring(item.id)]
+        local configValue = TMH.db.modules.currency.tracked[tostring(item.id)]
         local isEnabled = configValue
         if configValue == nil then
             isEnabled = item.enabled ~= false -- Default to true unless explicitly false
@@ -228,7 +228,7 @@ function CurrencyModule:UpdateIndividualBars()
                     maxCount = currencyInfo.maxQuantity or 0
                     
                     -- Show percentage if enabled and has a cap
-                    if THH.db.modules.currency.showCap and maxCount > 0 then
+                    if TMH.db.modules.currency.showCap and maxCount > 0 then
                         local percent = math.floor(count / maxCount * 100)
                         percentText = " (" .. percent .. "%)"
                     end
@@ -238,7 +238,7 @@ function CurrencyModule:UpdateIndividualBars()
             end
             
             -- Skip if zero and hideMissing is enabled
-            if not (THH.db.modules.currency.hideMissing and count == 0) then
+            if not (TMH.db.modules.currency.hideMissing and count == 0) then
                 table.insert(currencyList, {
                     barId = barId,
                     item = item,
@@ -275,7 +275,7 @@ function CurrencyModule:UpdateIndividualBars()
         -- Create or get bar, passing sortOrder
         local bar = self.activeBars[data.barId]
         if not bar then
-            bar = THH:CreateProgressBar(data.barId, data.item.name, data.item.color, data.sortOrder)
+            bar = TMH:CreateProgressBar(data.barId, data.item.name, data.item.color, data.sortOrder)
             self.activeBars[data.barId] = bar
         else
             -- Update sortOrder on existing bar
@@ -297,7 +297,7 @@ end
 
 function CurrencyModule:RemoveBar(barId)
     if self.activeBars[barId] then
-        THH:RemoveProgressBar(barId)
+        TMH:RemoveProgressBar(barId)
         self.activeBars[barId] = nil
     end
 end
@@ -311,30 +311,30 @@ function CurrencyModule:GetStatus()
 end
 
 -- Register the module with the main addon
-THH:RegisterModule("currency", CurrencyModule)
+TMH:RegisterModule("currency", CurrencyModule)
 
 local function RegisterConfig()
-    if not THH.ConfigUI then
-        THH:Print("ConfigUI not loaded yet for CurrencyModule")
+    if not TMH.ConfigUI then
+        TMH:Print("ConfigUI not loaded yet for CurrencyModule")
         return
     end
     
-    THH.ConfigUI:RegisterModuleCheckbox("currency", "Currency Tracking", "Track TWW currencies and items", true)
+    TMH.ConfigUI:RegisterModuleCheckbox("currency", "Currency Tracking", "Track TWW currencies and items", true)
     
-    THH.ConfigUI:RegisterModuleConfig("currency", function(mainCategory)
+    TMH.ConfigUI:RegisterModuleConfig("currency", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Currency Tracking")
-        THH.ConfigUI.subcategories.currency = category
+        TMH.ConfigUI.subcategories.currency = category
         
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
         
         -- Hide missing
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.currency.hideMissing",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.currency.hideMissing",
                 Settings.VarType.Boolean, "Hide Zero-Count Items", true,
-                function() return THH.db.modules.currency.hideMissing end,
+                function() return TMH.db.modules.currency.hideMissing end,
                 function(value)
-                    THH.db.modules.currency.hideMissing = value
-                    if THH.activeModules.currency then THH.activeModules.currency:Update() end
+                    TMH.db.modules.currency.hideMissing = value
+                    if TMH.activeModules.currency then TMH.activeModules.currency:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Hide currencies and items you don't have")
@@ -342,12 +342,12 @@ local function RegisterConfig()
         
         -- Show cap
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.currency.showCap",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.currency.showCap",
                 Settings.VarType.Boolean, "Show Cap Percentage", true,
-                function() return THH.db.modules.currency.showCap end,
+                function() return TMH.db.modules.currency.showCap end,
                 function(value)
-                    THH.db.modules.currency.showCap = value
-                    if THH.activeModules.currency then THH.activeModules.currency:Update() end
+                    TMH.db.modules.currency.showCap = value
+                    if TMH.activeModules.currency then TMH.activeModules.currency:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Display percentage when near currency cap")
@@ -357,12 +357,12 @@ local function RegisterConfig()
         
         -- Crests
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.currency.crests.enabled",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.currency.crests.enabled",
                 Settings.VarType.Boolean, "Upgrade Crests", true,
-                function() return THH.db.modules.currency.crests.enabled end,
+                function() return TMH.db.modules.currency.crests.enabled end,
                 function(value)
-                    THH.db.modules.currency.crests.enabled = value
-                    if THH.activeModules.currency then THH.activeModules.currency:Update() end
+                    TMH.db.modules.currency.crests.enabled = value
+                    if TMH.activeModules.currency then TMH.activeModules.currency:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track Weathered/Carved/Runed/Gilded Crests")
@@ -370,12 +370,12 @@ local function RegisterConfig()
         
         -- PvP
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.currency.pvp.enabled",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.currency.pvp.enabled",
                 Settings.VarType.Boolean, "PvP Currencies", true,
-                function() return THH.db.modules.currency.pvp.enabled end,
+                function() return TMH.db.modules.currency.pvp.enabled end,
                 function(value)
-                    THH.db.modules.currency.pvp.enabled = value
-                    if THH.activeModules.currency then THH.activeModules.currency:Update() end
+                    TMH.db.modules.currency.pvp.enabled = value
+                    if TMH.activeModules.currency then TMH.activeModules.currency:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track Honor and Conquest points")
@@ -385,8 +385,8 @@ local function RegisterConfig()
         
         -- Group currencies by category
         local categories = {}
-        if THH.Data.Currency and THH.Data.Currency.individual then
-            for _, currency in ipairs(THH.Data.Currency.individual) do
+        if TMH.Data.Currency and TMH.Data.Currency.individual then
+            for _, currency in ipairs(TMH.Data.Currency.individual) do
                 local cat = currency.category or "Other"
                 if not categories[cat] then
                     categories[cat] = {}
@@ -400,12 +400,12 @@ local function RegisterConfig()
             layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Essential"))
             for _, currency in ipairs(categories["Essential"]) do
                 local setting = Settings.RegisterProxySetting(category, 
-                    "TamukosTwwHelper.modules.currency.tracked." .. currency.id,
+                    "TamukosMidnightHelper.modules.currency.tracked." .. currency.id,
                     Settings.VarType.Boolean, currency.name, currency.enabled,
-                    function() return THH.db.modules.currency.tracked[tostring(currency.id)] end,
+                    function() return TMH.db.modules.currency.tracked[tostring(currency.id)] end,
                     function(value)
-                        THH.db.modules.currency.tracked[tostring(currency.id)] = value
-                        if THH.activeModules.currency then THH.activeModules.currency:Update() end
+                        TMH.db.modules.currency.tracked[tostring(currency.id)] = value
+                        if TMH.activeModules.currency then TMH.activeModules.currency:Update() end
                     end
                 )
                 Settings.CreateCheckbox(category, setting, "Track " .. currency.name)
@@ -417,12 +417,12 @@ local function RegisterConfig()
             layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Optional"))
             for _, currency in ipairs(categories["Optional"]) do
                 local setting = Settings.RegisterProxySetting(category, 
-                    "TamukosTwwHelper.modules.currency.tracked." .. currency.id,
+                    "TamukosMidnightHelper.modules.currency.tracked." .. currency.id,
                     Settings.VarType.Boolean, currency.name, currency.enabled,
-                    function() return THH.db.modules.currency.tracked[tostring(currency.id)] end,
+                    function() return TMH.db.modules.currency.tracked[tostring(currency.id)] end,
                     function(value)
-                        THH.db.modules.currency.tracked[tostring(currency.id)] = value
-                        if THH.activeModules.currency then THH.activeModules.currency:Update() end
+                        TMH.db.modules.currency.tracked[tostring(currency.id)] = value
+                        if TMH.activeModules.currency then TMH.activeModules.currency:Update() end
                     end
                 )
                 Settings.CreateCheckbox(category, setting, "Track " .. currency.name)
@@ -435,7 +435,7 @@ end
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent", function(_, event, addonName)
-    if addonName == "TamukosTwwHelper" then
+    if addonName == "TamukosMidnightHelper" then
         RegisterConfig()
         f:UnregisterEvent("ADDON_LOADED")
     end

@@ -36,12 +36,12 @@ if ($NewSavedVars -match '\s') {
 }
 
 # Current values (what we're replacing)
-$OldAddonName = "TamukosTwwHelper"
-$OldNamespace = "THH"
+$OldAddonName = "TamukosMidnightHelper"
+$OldNamespace = "TMH"
 $OldSavedVars = "TamukosHelperSV"
 $OldSlashCmd = "TWWH"
 $OldSlashCmdLower = "twwh"
-$OldTitle = "Tamuko's TWW Helper"
+$OldTitle = "Tamuko's Midnight Helper"
 
 # Derive new slash command from namespace
 $NewSlashCmd = $NewNamespace.ToUpper()
@@ -93,7 +93,7 @@ foreach ($file in $luaFiles) {
     $content = Get-Content $file.FullName -Raw -Encoding UTF8
     $modified = $false
     
-    # Replace namespace (THH -> NewNamespace)
+    # Replace namespace (TMH -> NewNamespace)
     # Be careful with whole-word matching
     if ($content -match [regex]::Escape($OldNamespace)) {
         $content = $content -replace "\b$OldNamespace\b", $NewNamespace
@@ -114,31 +114,31 @@ foreach ($file in $luaFiles) {
     
     # Replace slash commands in data.lua
     if ($file.Name -eq "data.lua") {
-        # Primary command: "/twwh" -> "/newcmd"
-        if ($content -match [regex]::Escape('"/twwh"')) {
-            $content = $content -replace [regex]::Escape('"/twwh"'), "`"/$NewSlashCmdLower`""
+        # Primary command: "/tmh" -> "/newcmd"
+        if ($content -match [regex]::Escape('"/tmh"')) {
+            $content = $content -replace [regex]::Escape('"/tmh"'), "`"/$NewSlashCmdLower`""
             $modified = $true
         }
-        # Config command: "/twwhconfig" -> "/newcmdconfig"
-        if ($content -match [regex]::Escape('"/twwhconfig"')) {
-            $content = $content -replace [regex]::Escape('"/twwhconfig"'), "`"/${NewSlashCmdLower}config`""
+        # Config command: "/tmhconfig" -> "/newcmdconfig"
+        if ($content -match [regex]::Escape('"/tmhconfig"')) {
+            $content = $content -replace [regex]::Escape('"/tmhconfig"'), "`"/${NewSlashCmdLower}config`""
             $modified = $true
         }
-        # Alternate config: "/twwh config" -> "/newcmd config"
-        if ($content -match [regex]::Escape('"/twwh config"')) {
-            $content = $content -replace [regex]::Escape('"/twwh config"'), "`"/$NewSlashCmdLower config`""
+        # Alternate config: "/tmh config" -> "/newcmd config"
+        if ($content -match [regex]::Escape('"/tmh config"')) {
+            $content = $content -replace [regex]::Escape('"/tmh config"'), "`"/$NewSlashCmdLower config`""
             $modified = $true
         }
-        # Secondary command: "/tamukoshelper" -> "/newname"
-        if ($content -match [regex]::Escape('"/tamukoshelper"')) {
-            $content = $content -replace [regex]::Escape('"/tamukoshelper"'), "`"/$($NewAddonName.ToLower())`""
+        # Secondary command: "/tamukosmidnight" -> "/newname"
+        if ($content -match [regex]::Escape('"/tamukosmidnight"')) {
+            $content = $content -replace [regex]::Escape('"/tamukosmidnight"'), "`"/$($NewAddonName.ToLower())`""
             $modified = $true
         }
     }
     
     # Replace title strings in config_ui.lua
     if ($file.Name -eq "config_ui.lua") {
-        # Settings.RegisterVerticalLayoutCategory("Tamuko's TWW Helper")
+        # Settings.RegisterVerticalLayoutCategory("Tamuko's Midnight Helper")
         if ($content -match [regex]::Escape("`"$OldTitle`"")) {
             $content = $content -replace [regex]::Escape("`"$OldTitle`""), "`"$NewTitle`""
             $modified = $true

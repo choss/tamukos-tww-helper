@@ -1,5 +1,5 @@
 local addonName, addon = ...
-local THH = TamukosTwwHelper
+local TMH = TamukosMidnightHelper
 
 --[[
 ===============================================================================
@@ -39,10 +39,10 @@ Version: 1.0
 
 local ProfessionsModule = {}
 
--- Profession database - build lookup from THH.Data
+-- Profession database - build lookup from TMH.Data
 local PROFESSIONS = {}
-if THH.Data.Professions then
-    for _, prof in ipairs(THH.Data.Professions) do
+if TMH.Data.Professions then
+    for _, prof in ipairs(TMH.Data.Professions) do
         PROFESSIONS[prof.skillLineID] = {
             name = prof.name:sub(1, 2):upper(),  -- First 2 letters abbreviated
             fullName = prof.name,
@@ -55,7 +55,7 @@ end
 -- Ordered list for consistent display
 local PROFESSION_ORDER = {171, 164, 333, 202, 182, 773, 755, 165, 186, 393, 197}
 
--- Event types with quest data from THH.Data
+-- Event types with quest data from TMH.Data
 local EVENT_TYPES = {
     chest = {
         name = "Chests",
@@ -171,7 +171,7 @@ end
 function ProfessionsModule:Enable()
     -- Create module header
     if not self.headerCreated then
-        THH:CreateModuleHeader("professions", "Professions")
+        TMH:CreateModuleHeader("professions", "Professions")
         self.headerCreated = true
     end
     
@@ -179,7 +179,7 @@ function ProfessionsModule:Enable()
     self:UpdatePlayerProfessions()
     
     -- Defensive: Ensure ignoredProfessions table exists
-    local profConfig = THH.db.modules.professions
+    local profConfig = TMH.db.modules.professions
     if type(profConfig.ignoredProfessions) ~= "table" then
         profConfig.ignoredProfessions = {}
     end
@@ -187,32 +187,32 @@ function ProfessionsModule:Enable()
     self:Update()
     
     -- Register for quest-related events
-    THH:RegisterEvent("QUEST_TURNED_IN", function() self:Update() end)
-    THH:RegisterEvent("QUEST_LOG_UPDATE", function() self:Update() end)
-    THH:RegisterEvent("SKILL_LINES_CHANGED", function() 
+    TMH:RegisterEvent("QUEST_TURNED_IN", function() self:Update() end)
+    TMH:RegisterEvent("QUEST_LOG_UPDATE", function() self:Update() end)
+    TMH:RegisterEvent("SKILL_LINES_CHANGED", function() 
         self:UpdatePlayerProfessions()
         self:Update()
     end)
     
     -- Start update timer
-    self.updateTimer = THH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
+    self.updateTimer = TMH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
 end
 
 function ProfessionsModule:Disable()
     if self.updateTimer then
-        THH:CancelTimer(self.updateTimer)
+        TMH:CancelTimer(self.updateTimer)
         self.updateTimer = nil
     end
     
     -- Hide all bars
     for barId, _ in pairs(self.activeBars) do
-        THH:RemoveProgressBar(barId)
+        TMH:RemoveProgressBar(barId)
     end
     self.activeBars = {}
     
     -- Remove header
     if self.headerCreated then
-        THH:RemoveProgressBar("header_professions")
+        TMH:RemoveProgressBar("header_professions")
         self.headerCreated = false
     end
 end
@@ -254,7 +254,7 @@ function ProfessionsModule:IsProfessionMaxed(skillLine)
 end
 
 function ProfessionsModule:Update()
-    if not THH.db.modules.professions.enabled then
+    if not TMH.db.modules.professions.enabled then
         return
     end
     
@@ -271,7 +271,7 @@ function ProfessionsModule:Update()
     for _, skillLine in ipairs(PROFESSION_ORDER) do
         if self.playerProfessions[skillLine] then
             local profData = PROFESSIONS[skillLine]
-            local profConfig = THH.db.modules.professions
+            local profConfig = TMH.db.modules.professions
             
             -- Check if profession is ignored
             if not profConfig.ignoredProfessions[profData.index] then
@@ -302,7 +302,7 @@ function ProfessionsModule:Update()
                                     
                                     local bar = self.activeBars[barId]
                                     if not bar then
-                                        bar = THH:CreateProgressBar(barId, "", eventData.color)
+                                        bar = TMH:CreateProgressBar(barId, "", eventData.color)
                                         self.activeBars[barId] = bar
                                     end
                                     
@@ -342,7 +342,7 @@ end
 
 function ProfessionsModule:RemoveBar(barId)
     if self.activeBars[barId] then
-        THH:RemoveProgressBar(barId)
+        TMH:RemoveProgressBar(barId)
         self.activeBars[barId] = nil
     end
 end
@@ -356,31 +356,31 @@ function ProfessionsModule:GetStatus()
 end
 
 -- Register the module with the main addon
-THH:RegisterModule("professions", ProfessionsModule)
+TMH:RegisterModule("professions", ProfessionsModule)
 
 
 local function RegisterConfig()
-    if not THH.ConfigUI then
-        THH:Print("ConfigUI not loaded yet for ProfessionsModule")
+    if not TMH.ConfigUI then
+        TMH:Print("ConfigUI not loaded yet for ProfessionsModule")
         return
     end
     
-    THH.ConfigUI:RegisterModuleCheckbox("professions", "Professions", "Track profession knowledge and weekly activities", true)
+    TMH.ConfigUI:RegisterModuleCheckbox("professions", "Professions", "Track profession knowledge and weekly activities", true)
     
-    THH.ConfigUI:RegisterModuleConfig("professions", function(mainCategory)
+    TMH.ConfigUI:RegisterModuleConfig("professions", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Professions")
-        THH.ConfigUI.subcategories.professions = category
+        TMH.ConfigUI.subcategories.professions = category
         
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
         
         -- Hide completed
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.hideComplete",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.professions.hideComplete",
                 Settings.VarType.Boolean, "Hide Completed", true,
-                function() return THH.db.modules.professions.hideComplete end,
+                function() return TMH.db.modules.professions.hideComplete end,
                 function(value)
-                    THH.db.modules.professions.hideComplete = value
-                    if THH.activeModules.professions then THH.activeModules.professions:Update() end
+                    TMH.db.modules.professions.hideComplete = value
+                    if TMH.activeModules.professions then TMH.activeModules.professions:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Hide completed profession activities")
@@ -390,12 +390,12 @@ local function RegisterConfig()
         
         -- Treatises
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.treatise",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.professions.treatise",
                 Settings.VarType.Boolean, "Treatises", true,
-                function() return THH.db.modules.professions.treatise end,
+                function() return TMH.db.modules.professions.treatise end,
                 function(value)
-                    THH.db.modules.professions.treatise = value
-                    if THH.activeModules.professions then THH.activeModules.professions:Update() end
+                    TMH.db.modules.professions.treatise = value
+                    if TMH.activeModules.professions then TMH.activeModules.professions:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track weekly craftable treatises")
@@ -403,12 +403,12 @@ local function RegisterConfig()
         
         -- Gathering drops
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.drops",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.professions.drops",
                 Settings.VarType.Boolean, "Gathering Drops", true,
-                function() return THH.db.modules.professions.drops end,
+                function() return TMH.db.modules.professions.drops end,
                 function(value)
-                    THH.db.modules.professions.drops = value
-                    if THH.activeModules.professions then THH.activeModules.professions:Update() end
+                    TMH.db.modules.professions.drops = value
+                    if TMH.activeModules.professions then TMH.activeModules.professions:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track gathering profession drops (Enchanting, Herbalism, Mining, Skinning)")
@@ -416,12 +416,12 @@ local function RegisterConfig()
         
         -- Profession quests
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.profQuest",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.professions.profQuest",
                 Settings.VarType.Boolean, "Profession Trainer Quests", true,
-                function() return THH.db.modules.professions.profQuest end,
+                function() return TMH.db.modules.professions.profQuest end,
                 function(value)
-                    THH.db.modules.professions.profQuest = value
-                    if THH.activeModules.professions then THH.activeModules.professions:Update() end
+                    TMH.db.modules.professions.profQuest = value
+                    if TMH.activeModules.professions then TMH.activeModules.professions:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track profession trainer quests")
@@ -429,12 +429,12 @@ local function RegisterConfig()
         
         -- Treasure chests
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.chest",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.professions.chest",
                 Settings.VarType.Boolean, "Treasure Chests", true,
-                function() return THH.db.modules.professions.chest end,
+                function() return TMH.db.modules.professions.chest end,
                 function(value)
-                    THH.db.modules.professions.chest = value
-                    if THH.activeModules.professions then THH.activeModules.professions:Update() end
+                    TMH.db.modules.professions.chest = value
+                    if TMH.activeModules.professions then TMH.activeModules.professions:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track treasure chest discoveries")
@@ -442,12 +442,12 @@ local function RegisterConfig()
         
         -- Craft orders
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.craftOrder",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.professions.craftOrder",
                 Settings.VarType.Boolean, "Artisan's Consortium Weekly", true,
-                function() return THH.db.modules.professions.craftOrder end,
+                function() return TMH.db.modules.professions.craftOrder end,
                 function(value)
-                    THH.db.modules.professions.craftOrder = value
-                    if THH.activeModules.professions then THH.activeModules.professions:Update() end
+                    TMH.db.modules.professions.craftOrder = value
+                    if TMH.activeModules.professions then TMH.activeModules.professions:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track Artisan's Consortium weekly quest")
@@ -455,12 +455,12 @@ local function RegisterConfig()
         
         -- Darkmoon Faire quest
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.professions.dmfQuest",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.professions.dmfQuest",
                 Settings.VarType.Boolean, "Darkmoon Faire Quest", true,
-                function() return THH.db.modules.professions.dmfQuest end,
+                function() return TMH.db.modules.professions.dmfQuest end,
                 function(value)
-                    THH.db.modules.professions.dmfQuest = value
-                    if THH.activeModules.professions then THH.activeModules.professions:Update() end
+                    TMH.db.modules.professions.dmfQuest = value
+                    if TMH.activeModules.professions then TMH.activeModules.professions:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track Darkmoon Faire profession quest")
@@ -472,7 +472,7 @@ end
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent", function(_, event, addonName)
-    if addonName == "TamukosTwwHelper" then
+    if addonName == "TamukosMidnightHelper" then
         RegisterConfig()
         f:UnregisterEvent("ADDON_LOADED")
     end

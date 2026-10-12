@@ -1,4 +1,4 @@
-local addonName, THH = ...
+local addonName, TMH = ...
 
 --[[
 ===============================================================================
@@ -16,7 +16,7 @@ Version: 1.0
 ===============================================================================
 --]]
 
-THH.Defaults = {
+TMH.Defaults = {
     debug = false,  -- Enable/disable addon messages
     modules = {
         activities = {

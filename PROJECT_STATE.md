@@ -1,4 +1,4 @@
-# Tamuko's TWW Helper - Project State Documentation
+# Tamuko's Midnight Helper - Project State Documentation
 **Date:** November 12, 2025  
 **Session:** Module Self-Registration & Config UI Refactoring
 
@@ -10,12 +10,12 @@ Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 
 
 ## Quick Cheatsheet
 
-- Zones (Auto-Visibility): Edit in `data.lua` under `THH.Data.AutoVisibilityZones` (`displayName`, `continentIDs`, `zoneIDs`, `zoneNames`). Labels in settings use `displayName`.
-- Slash Commands: Edit in `data.lua` under `THH.Data.SlashCommands` (`main`, `config`). Registered in `main.lua` and `config_ui.lua`.
+- Zones (Auto-Visibility): Edit in `data.lua` under `TMH.Data.AutoVisibilityZones` (`displayName`, `continentIDs`, `zoneIDs`, `zoneNames`). Labels in settings use `displayName`.
+- Slash Commands: Edit in `data.lua` under `TMH.Data.SlashCommands` (`main`, `config`). Registered in `main.lua` and `config_ui.lua`.
 - Defaults: Edit in `defaults.lua` (`ui.autoVisibility.*`, `modules.*`). Controls initial enabled state and options.
-- Add/Remove Modules: Toggle load via `TamukosTwwHelper.toc` (comment/uncomment). Modules self-register config; no core edits needed.
+- Add/Remove Modules: Toggle load via `TamukosMidnightHelper.toc` (comment/uncomment). Modules self-register config; no core edits needed.
 - Rename/Fork: Use `rename-addon.ps1` and see `FORKING_GUIDE.md`. Script updates namespace, SavedVariables, TOC, and slash commands in `data.lua`.
-- Test & Settings: Use your configured `/twwh` (or custom) for commands; settings via `/twwhconfig` or Interface → AddOns.
+- Test & Settings: Use your configured `/tmh` (or custom) for commands; settings via `/tmhconfig` or Interface → AddOns.
 
 ## Current Progress Status
 
@@ -40,13 +40,13 @@ Converting a comprehensive WeakAura (`Haldu.json`) into a native WoW addon with 
 ```lua
 -- Each module file ends with:
 local function RegisterConfig()
-    if not THH.ConfigUI then return end
+    if not TMH.ConfigUI then return end
     
     -- Register enable/disable checkbox
-    THH.ConfigUI:RegisterModuleCheckbox("moduleName", "Display Name", "Tooltip", true)
+    TMH.ConfigUI:RegisterModuleCheckbox("moduleName", "Display Name", "Tooltip", true)
     
     -- Register settings subcategory
-    THH.ConfigUI:RegisterModuleConfig("moduleName", function(mainCategory)
+    TMH.ConfigUI:RegisterModuleConfig("moduleName", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Display Name")
         -- Add settings here
     end)
@@ -56,7 +56,7 @@ end
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent", function(_, event, addonName)
-    if addonName == "TamukosTwwHelper" then
+    if addonName == "TamukosMidnightHelper" then
         RegisterConfig()
         f:UnregisterEvent("ADDON_LOADED")
     end
@@ -84,7 +84,7 @@ moduleOrder = {
 - **Files:**
   - `theme.lua` - All visual styling (colors, fonts, spacing)
   - `data.lua` - All tracking configuration (zones, slash commands, quest IDs, currency IDs, coordinates)
-  - `modules/*.lua` - Pure business logic referencing THH.Data and THH.Config
+  - `modules/*.lua` - Pure business logic referencing TMH.Data and TMH.Config
 - **Key Achievement:** Separation of concerns - data, styling, and logic are independent
 - **Benefits:**
   - Single source of truth for quest IDs, coordinates, etc.
@@ -100,8 +100,8 @@ moduleOrder = {
   - Timer system with repeating timers
   - Progress bar management with positioning
   - Saved variables system (`TamukosHelperSV`)
-  - Debug commands: `/twwh debug`, `/twwh test`, `/twwh toggle`, `/twwh reset`
-  - Slash commands configurable via `data.lua` (`THH.Data.SlashCommands`)
+  - Debug commands: `/tmh debug`, `/tmh test`, `/tmh toggle`, `/tmh reset`
+  - Slash commands configurable via `data.lua` (`TMH.Data.SlashCommands`)
 - **Key Functions:** `RegisterModule()`, `EnableModule()`, `CreateProgressBar()`, `UpdateTimers()`
 - **Dependencies:** Optional LibSharedMedia-3.0 with fallbacks
 
@@ -146,7 +146,7 @@ moduleOrder = {
   - Waypoint integration (TomTom + built-in support)
   - Color coding: Green (current zone), Yellow (other zones)
   - Zone filtering options
-  - Debug commands: `/twwh delves`, `/twwh waypoint`
+  - Debug commands: `/tmh delves`, `/tmh waypoint`
   - Auto-updates every 5 seconds + zone change events
 - **Key Functions:** `Update()`, `SetWaypoint()`, `DebugDelves()`
 - **Delve IDs:** 7779-7790 (original), 8181 (Excavation), 8246 (Sidestreet), 8273 (Archival)
@@ -267,7 +267,7 @@ moduleOrder = {
     * `party` = true (show party keystones) - **default enabled**
     * `raid` = false (show raid keystones)
     * `guild` = false (show guild keystones) - **default disabled**
-  - **Debug Command:** `/twwh keys` shows "Tracking X keystones (LibKeystone + LibOpenRaid)" or single library
+  - **Debug Command:** `/tmh keys` shows "Tracking X keystones (LibKeystone + LibOpenRaid)" or single library
   - **Guild Roster Tracking:** Maintains guild member list for filtering
   - Auto-updates with CHALLENGE_MODE_COMPLETED, BAG_UPDATE, GROUP_ROSTER_UPDATE events
 - **Key Functions:** `Initialize()`, `RequestKeystoneData()`, `GetKeystoneData()`, `GetDungeonAbbreviation()`, `GetStatus()`
@@ -297,7 +297,7 @@ moduleOrder = {
   - Color coding: Green (incomplete), Yellow (complete)
   - Auto-updates every 1 second + quest events
 - **Key Functions:** `Update()`, `SetWaypoint()`, `IsRareCompleted()`, `GetCurrentZone()`
-- **Database:** Complete rare spawn data from THH.Data.Rares
+- **Database:** Complete rare spawn data from TMH.Data.Rares
 - **Configuration:** Zone filtering, completion hiding, coordinate display
 
 #### 12. Character Stats Module (`modules/CharacterStatsModule.lua`)
@@ -314,7 +314,7 @@ moduleOrder = {
   - Shows both rating values and percentage bonuses
   - Auto-updates with PLAYER_EQUIPMENT_CHANGED, UNIT_STATS events
 - **Key Functions:** `Update()`, `GetStatValue()`, `FormatStatDisplay()`
-- **Database:** Complete stat definitions in THH.Data.CharacterStats
+- **Database:** Complete stat definitions in TMH.Data.CharacterStats
 - **Configuration:** Individual stat toggles, category grouping
 
 ### 🔄 IN PROGRESS
@@ -332,8 +332,8 @@ None - All 12 core modules complete + architecture refactoring done
 
 ### File Structure
 ```
-TamukosTwwHelper/
-├── TamukosTwwHelper.toc        # Addon manifest
+TamukosMidnightHelper/
+├── TamukosMidnightHelper.toc        # Addon manifest
 ├── embeds.xml                  # External libraries
 ├── theme.lua                   # Visual configuration (colors, fonts)
 ├── data.lua                    # Database configuration (IDs, coordinates)
@@ -358,7 +358,7 @@ TamukosTwwHelper/
 ### Data Architecture (New)
 ```lua
 -- theme.lua: Visual styling only
-THH.Config = {
+TMH.Config = {
     colors = {
         modules = {
             assembly_of_the_deeps = {r, g, b, a},
@@ -371,7 +371,7 @@ THH.Config = {
 }
 
 -- data.lua: All tracking configuration
-THH.Data = {
+TMH.Data = {
     Timers = {
         beledarShadow = { questID, interval, duration, epoch, ... },
         theaterTroupe = { ... }
@@ -412,12 +412,12 @@ THH.Data = {
 }
 
 -- modules/*.lua: Business logic only
--- References: THH.Data.*, THH.Config.*
+-- References: TMH.Data.*, TMH.Config.*
 ```
 
 ### Configuration Schema
 ```lua
-THH.db = {
+TMH.db = {
     modules = {
         activities = {
             enabled = true,
@@ -516,7 +516,7 @@ function MyModule:Initialize() end
 function MyModule:Enable() end  
 function MyModule:Disable() end
 function MyModule:Update() end
-THH:RegisterModule("moduleName", MyModule)
+TMH:RegisterModule("moduleName", MyModule)
 ```
 
 ## Development Guidelines
@@ -530,7 +530,7 @@ THH:RegisterModule("moduleName", MyModule)
 
 ### Testing Protocol
 1. **In-Game Testing:** Load addon, verify modules appear
-2. **Debug Commands:** Use `/twwh debug` for module status
+2. **Debug Commands:** Use `/tmh debug` for module status
 3. **Module-Specific:** Each module has dedicated debug commands
 4. **Git Commits:** Regular commits with descriptive messages
 
@@ -570,13 +570,13 @@ THH:RegisterModule("moduleName", MyModule)
 ## Current Session Commands
 ```bash
 # Debug and testing
-/twwh debug        # Module status and info
-/twwh test         # Force timer update
-/twwh delves       # Delve status debug
-/twwh waypoint     # Clear all waypoints
-/twwh toggle       # Show/hide main frame
-/twwh reset        # Reset frame position
-/twwh keys         # Mythic+ keystone debug (shows active library)
+/tmh debug        # Module status and info
+/tmh test         # Force timer update
+/tmh delves       # Delve status debug
+/tmh waypoint     # Clear all waypoints
+/tmh toggle       # Show/hide main frame
+/tmh reset        # Reset frame position
+/tmh keys         # Mythic+ keystone debug (shows active library)
 
 # Git commands (recent work)
 git log --oneline -5    # Recent commits
@@ -655,14 +655,14 @@ fe4f21a - Refactor: Module self-registration pattern for config UI (Nov 12, 2025
 ## Files Modified Previous Session (Nov 10, 2025)
 - `theme.lua` (created - visual configuration separation)
 - `data.lua` (created - database centralization)
-- `modules/TimerModule.lua` (refactored - uses THH.Data.Timers)
-- `modules/BountifulDelvesModule.lua` (refactored - uses THH.Data.Delves, fixed coordinates)
-- `modules/FactionModule.lua` (refactored - uses THH.Data.Factions)
-- `modules/CurrencyModule.lua` (refactored - uses THH.Data.Currency)
-- `modules/WeeklyQuestsModule.lua` (refactored - uses THH.Data.WeeklyQuests)
-- `modules/ProfessionsModule.lua` (refactored - uses THH.Data.Professions)
-- `modules/RaresModule.lua` (completed - tooltips, waypoints, uses THH.Data.Rares)
-- `TamukosTwwHelper.toc` (updated - added theme.lua and data.lua load order)
+- `modules/TimerModule.lua` (refactored - uses TMH.Data.Timers)
+- `modules/BountifulDelvesModule.lua` (refactored - uses TMH.Data.Delves, fixed coordinates)
+- `modules/FactionModule.lua` (refactored - uses TMH.Data.Factions)
+- `modules/CurrencyModule.lua` (refactored - uses TMH.Data.Currency)
+- `modules/WeeklyQuestsModule.lua` (refactored - uses TMH.Data.WeeklyQuests)
+- `modules/ProfessionsModule.lua` (refactored - uses TMH.Data.Professions)
+- `modules/RaresModule.lua` (completed - tooltips, waypoints, uses TMH.Data.Rares)
+- `TamukosMidnightHelper.toc` (updated - added theme.lua and data.lua load order)
 
 ---
 **End of Session State - 12 Core Modules Complete + Self-Registration Architecture**

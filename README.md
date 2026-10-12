@@ -1,4 +1,4 @@
-# Tamuko's TWW Helper
+# Tamuko's Midnight Helper
 
 A lightweight World of Warcraft addon that collects weekly/seasonal chores and progress into a clean, compact set of progress bars. Built for The War Within, adaptable to other expansions.
 
@@ -23,29 +23,29 @@ A lightweight World of Warcraft addon that collects weekly/seasonal chores and p
 
 ## Installation
 1. Download or clone this repository.
-2. Place the `TamukosTwwHelper` folder into your WoW `Interface/AddOns/` directory.
+2. Place the `TamukosMidnightHelper` folder into your WoW `Interface/AddOns/` directory.
 3. Launch WoW and enable the addon.
 
 ## Screenshots
 
-![Tamuko's TWW Helper UI](Images/TWW-Window.png)
+![Tamuko's Midnight Helper UI](Images/TWW-Window.png)
 
 ## Usage
 - Toggle and utilities (defaults):
-  - `/twwh toggle` — Show/Hide the frame
-  - `/twwh reset` — Reset frame to center
-  - `/twwh debug` — Show module status
-  - `/twwh test` — Force timer update
-  - `/twwh delves` — Delves debug output
-  - `/twwh keys` — Mythic+ library status
-  - `/twwh waypoint` — Clear delve waypoints
-  - `/twwh config` — Open the settings UI
-- Open Settings via Interface → AddOns → Tamuko's TWW Helper.
+  - `/tmh toggle` — Show/Hide the frame
+  - `/tmh reset` — Reset frame to center
+  - `/tmh debug` — Show module status
+  - `/tmh test` — Force timer update
+  - `/tmh delves` — Delves debug output
+  - `/tmh keys` — Mythic+ library status
+  - `/tmh waypoint` — Clear delve waypoints
+  - `/tmh config` — Open the settings UI
+- Open Settings via Interface → AddOns → Tamuko's Midnight Helper.
 
 Note: Slash commands are configurable. See Configuration → Data-Driven below.
 
 ## Auto-Visibility
-Settings: Interface → AddOns → Tamuko's TWW Helper → Auto Visibility
+Settings: Interface → AddOns → Tamuko's Midnight Helper → Auto Visibility
 - Enable Auto Visibility
 - Show in <DisplayName> (zones/continent)
 - Show Outside <DisplayName> (bypass zone restriction)
@@ -55,11 +55,11 @@ Settings: Interface → AddOns → Tamuko's TWW Helper → Auto Visibility
 Behavior: All enabled toggles act as requirements. Example: If "Show in Dungeons/Raids/Delves" is enabled, the UI shows only inside instances, even if you also allow showing outside tracked zones.
 
 ## Configuration (Data-Driven)
-Key configuration lives in `TamukosTwwHelper/data.lua`:
+Key configuration lives in `TamukosMidnightHelper/data.lua`:
 
 - Auto-visibility zones (labels/IDs/names):
 ```lua
-THH.Data.AutoVisibilityZones = {
+TMH.Data.AutoVisibilityZones = {
   displayName = "Khaz Algar",     -- Shown in the settings UI
   continentIDs = { 2274 },         -- Root continent map IDs
   zoneIDs = { 2248, 2214, 2215 },  -- Specific zone IDs
@@ -69,14 +69,14 @@ THH.Data.AutoVisibilityZones = {
 
 - Slash commands (main + config):
 ```lua
-THH.Data.SlashCommands = {
-  main = { "/twwh", "/tamukoshelper" },
-  config = { "/twwhconfig", "/twwh config" }
+TMH.Data.SlashCommands = {
+  main = { "/tmh", "/tamukosmidnight" },
+  config = { "/tmhconfig", "/tmh config" }
 }
 ```
 These are registered automatically by the addon; change them here to customize your commands.
 
-- Default settings live in `TamukosTwwHelper/defaults.lua` (module toggles, UI defaults, auto visibility flags).
+- Default settings live in `TamukosMidnightHelper/defaults.lua` (module toggles, UI defaults, auto visibility flags).
 
 ## Adapting to Other Expansions
 This addon is expansion-agnostic via the data layer. To switch from TWW to another expansion (e.g., Dragonflight), update `AutoVisibilityZones` and your data tables.
@@ -88,11 +88,11 @@ Want a standalone addon with a new name and namespace?
 - Follow: `FORKING_GUIDE.md` for a complete checklist (TOC, SavedVariables, namespace, slash commands in data.lua)
 
 ## Troubleshooting
-- Help text: Running `/twwh` with no parameters prints available commands.
+- Help text: Running `/tmh` with no parameters prints available commands.
 - Nothing prints in chat? Enable debug in settings, or note that user-facing help is printed regardless of debug.
 - Auto-visibility doesn’t show in Dornogal? Zone detection uses IDs and a parent-chain; Dornogal (2339) is included by default.
 - Mythic+ guild keys not showing? Requires LibKeystone or LibOpenRaid with guildmates broadcasting.
-- SavedVariables: `WTF/Account/<Account>/SavedVariables/TamukosTwwHelper.lua`
+- SavedVariables: `WTF/Account/<Account>/SavedVariables/TamukosMidnightHelper.lua`
 
 ## Credits & Inspiration
 - Inspired by Haldu's WeakAura. This addon began as a native-addon reimplementation of the ideas in the original aura and keeps the same spirit while providing a lightweight, modular codebase.

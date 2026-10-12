@@ -1,9 +1,9 @@
 -- Configuration file for visual settings
 -- Fonts, colors, borders, and spacings
 
-local addonName, THH = ...
+local addonName, TMH = ...
 
-THH.Config = {
+TMH.Config = {
     -- Font Settings
     fonts = {
         primary = "Expressway",  -- Main font used throughout addon
@@ -134,7 +134,7 @@ THH.Config = {
 }
 
 -- Helper function to get color as unpacked values
-function THH.Config:GetColor(category, name)
+function TMH.Config:GetColor(category, name)
     if category == "modules" then
         -- Handle nested module colors
         if self.colors.modules[name] then
@@ -147,7 +147,7 @@ function THH.Config:GetColor(category, name)
 end
 
 -- Helper function to get color as table
-function THH.Config:GetColorTable(category, name)
+function TMH.Config:GetColorTable(category, name)
     if category == "modules" then
         if self.colors.modules and self.colors.modules[name] then
             local c = self.colors.modules[name]
@@ -166,7 +166,7 @@ function THH.Config:GetColorTable(category, name)
 end
 
 -- Helper function to get font settings
-function THH.Config:GetFont(sizeType)
+function TMH.Config:GetFont(sizeType)
     local size = self.fonts.size[sizeType] or self.fonts.size.normal
     return self.fonts.primary, size
 end

@@ -1,10 +1,10 @@
-local addonName, THH = ...
+local addonName, TMH = ...
 
--- Data configuration file for Tamuko's TWW Helper
+-- Data configuration file for Tamuko's Midnight Helper
 -- Contains all databases, quest IDs, currency IDs, and tracking configurations
 -- Modules should reference this data instead of maintaining their own copies
 
-THH.Data = {}
+TMH.Data = {}
 
 -- ============================================================================
 -- ZONE DATA
@@ -12,7 +12,7 @@ THH.Data = {}
 -- Map IDs and zone names for content tracking
 -- Used for auto-visibility and zone detection
 -- Configure these for the expansion/content you want to track
-THH.Data.AutoVisibilityZones = {
+TMH.Data.AutoVisibilityZones = {
     -- Display name for the tracked zones (used in UI)
     displayName = "Khaz Algar",
     -- Root continent map IDs to track
@@ -47,23 +47,23 @@ THH.Data.AutoVisibilityZones = {
 -- ============================================================================
 -- Configure slash commands for the addon
 -- These are the commands you type in chat to control the addon
-THH.Data.SlashCommands = {
+TMH.Data.SlashCommands = {
     -- Main addon commands
     main = {
-        "/twwh",           -- Primary short command
-        "/tamukoshelper",  -- Secondary full name command
+        "/tmh",           -- Primary short command
+        "/tamukosmidnight",  -- Secondary full name command
     },
     -- Settings/config commands
     config = {
-        "/twwhconfig",      -- Direct config command
-        "/twwh config",     -- Alternative config command
+        "/tmhconfig",      -- Direct config command
+        "/tmh config",     -- Alternative config command
     }
 }
 
 -- ============================================================================
 -- TIMER DATA
 -- ============================================================================
-THH.Data.Timers = {
+TMH.Data.Timers = {
     ["beledarShadow"] = {
         name = {
             enUS = "Beledar's Shadow",
@@ -124,7 +124,7 @@ THH.Data.Timers = {
 -- ============================================================================
 -- DELVES DATA
 -- ============================================================================
-THH.Data.Delves = {
+TMH.Data.Delves = {
     {name = "The Dread Pit", delveID = 7788, zone = 2, x = 74.2, y = 37.3},
     {name = "Earthcrawl Mines", delveID = 7787, zone = 1, x = 38.6, y = 74.0},
     {name = "Fungal Folly", delveID = 7779, zone = 1, x = 52.03, y = 65.77},
@@ -143,7 +143,7 @@ THH.Data.Delves = {
 }
 
 -- Zone mapping: zone number => {name, zoneID, abbr}
-THH.Data.DelveZones = {
+TMH.Data.DelveZones = {
     [1] = {name = "Isle of Dorn", zoneID = 2248, abbr = "IoD"},
     [2] = {name = "The Ringing Deeps", zoneID = 2214, abbr = "Deeps"},
     [3] = {name = "Hallowfall", zoneID = 2215, abbr = "HFall"},
@@ -155,33 +155,33 @@ THH.Data.DelveZones = {
 -- ============================================================================
 -- FACTION DATA
 -- ============================================================================
-THH.Data.Factions = {
+TMH.Data.Factions = {
     major = {
-        {id = 2594, name = "Assembly of the Deeps", color = THH.Config:GetColorTable("modules", "assembly_of_the_deeps")},
-        {id = 2590, name = "Council of Dornogal", color = THH.Config:GetColorTable("modules", "council_of_dornogal")},
-        {id = 2570, name = "Hallowfall Arathi", color = THH.Config:GetColorTable("modules", "hallowfall_arathi")},
-        {id = 2600, name = "Severed Threads", color = THH.Config:GetColorTable("modules", "severed_threads")}
+        {id = 2594, name = "Assembly of the Deeps", color = TMH.Config:GetColorTable("modules", "assembly_of_the_deeps")},
+        {id = 2590, name = "Council of Dornogal", color = TMH.Config:GetColorTable("modules", "council_of_dornogal")},
+        {id = 2570, name = "Hallowfall Arathi", color = TMH.Config:GetColorTable("modules", "hallowfall_arathi")},
+        {id = 2600, name = "Severed Threads", color = TMH.Config:GetColorTable("modules", "severed_threads")}
     },
     minor = {
-        {id = 2640, name = "Brann Bronzebeard", color = THH.Config:GetColorTable("modules", "brann_bronzebeard")},
-        {id = 2605, name = "The General", color = THH.Config:GetColorTable("modules", "the_general")},
-        {id = 2607, name = "The Vizier", color = THH.Config:GetColorTable("modules", "the_vizier")},
-        {id = 2601, name = "The Weaver", color = THH.Config:GetColorTable("modules", "the_weaver")}
+        {id = 2640, name = "Brann Bronzebeard", color = TMH.Config:GetColorTable("modules", "brann_bronzebeard")},
+        {id = 2605, name = "The General", color = TMH.Config:GetColorTable("modules", "the_general")},
+        {id = 2607, name = "The Vizier", color = TMH.Config:GetColorTable("modules", "the_vizier")},
+        {id = 2601, name = "The Weaver", color = TMH.Config:GetColorTable("modules", "the_weaver")}
     }
 }
 
 -- ============================================================================
 -- CURRENCY DATA
 -- ============================================================================
-THH.Data.Currency = {
+TMH.Data.Currency = {
     -- Crests (for compact bar) - Season 3 Harbinger Crests
     crests = {
         name = "Crests",
         items = {
-            {id = 3284, name = "Weathered", color = THH.Config:GetColorTable("modules", "weathered")},
-            {id = 3286, name = "Carved", color = THH.Config:GetColorTable("modules", "carved")},
-            {id = 3288, name = "Runed", color = THH.Config:GetColorTable("modules", "runed")},
-            {id = 3290, name = "Gilded", color = THH.Config:GetColorTable("modules", "gilded")}
+            {id = 3284, name = "Weathered", color = TMH.Config:GetColorTable("modules", "weathered")},
+            {id = 3286, name = "Carved", color = TMH.Config:GetColorTable("modules", "carved")},
+            {id = 3288, name = "Runed", color = TMH.Config:GetColorTable("modules", "runed")},
+            {id = 3290, name = "Gilded", color = TMH.Config:GetColorTable("modules", "gilded")}
         },
         sortOrder = 1
     },
@@ -190,8 +190,8 @@ THH.Data.Currency = {
     pvp = {
         name = "PvP",
         items = {
-            {id = 1792, name = "Honor", color = THH.Config:GetColorTable("modules", "honor")},
-            {id = 1602, name = "Conquest", color = THH.Config:GetColorTable("modules", "conquest")}
+            {id = 1792, name = "Honor", color = TMH.Config:GetColorTable("modules", "honor")},
+            {id = 1602, name = "Conquest", color = TMH.Config:GetColorTable("modules", "conquest")}
         },
         sortOrder = 2
     },
@@ -199,35 +199,35 @@ THH.Data.Currency = {
     -- Individual currencies/items
     individual = {
         -- Essential Currencies (Enabled by default)
-        {id = 3008, name = "Valorstones", type = "currency", category = "Essential", color = THH.Config:GetColorTable("modules", "valorstones"), enabled = true, sortOrder = 3},
-        {id = 3028, name = "Restored Coffer Key", type = "currency", category = "Essential", color = THH.Config:GetColorTable("modules", "coffer_key"), enabled = true},
-        {id = 211296, name = "Spark of Omens", type = "item", category = "Essential", color = THH.Config:GetColorTable("modules", "spark"), enabled = true},
-        {id = 211297, name = "Fractured Spark of Omens", type = "item", category = "Essential", color = THH.Config:GetColorTable("modules", "fractured_spark"), enabled = true},
+        {id = 3008, name = "Valorstones", type = "currency", category = "Essential", color = TMH.Config:GetColorTable("modules", "valorstones"), enabled = true, sortOrder = 3},
+        {id = 3028, name = "Restored Coffer Key", type = "currency", category = "Essential", color = TMH.Config:GetColorTable("modules", "coffer_key"), enabled = true},
+        {id = 211296, name = "Spark of Omens", type = "item", category = "Essential", color = TMH.Config:GetColorTable("modules", "spark"), enabled = true},
+        {id = 211297, name = "Fractured Spark of Omens", type = "item", category = "Essential", color = TMH.Config:GetColorTable("modules", "fractured_spark"), enabled = true},
         
         -- Optional Currencies
-        {id = 2815, name = "Resonance Crystals", type = "currency", category = "Optional", color = THH.Config:GetColorTable("modules", "resonance"), enabled = false},
-        {id = 3056, name = "Kej", type = "currency", category = "Optional", color = THH.Config:GetColorTable("modules", "kej"), enabled = false},
-        {id = 220769, name = "Algari Token of Merit", type = "item", category = "Optional", color = THH.Config:GetColorTable("modules", "merit"), enabled = false},
-        {id = 210814, name = "Artisan's Acuity", type = "item", category = "Optional", color = THH.Config:GetColorTable("modules", "acuity"), enabled = false},
-        {id = 229899, name = "Coffer Key Shard", type = "item", category = "Optional", color = THH.Config:GetColorTable("modules", "shard"), enabled = false},
-        {id = 212493, name = "Odd Glob of Wax", type = "item", category = "Optional", color = THH.Config:GetColorTable("modules", "odd_glob_of_wax"), enabled = false},
-        {id = 206350, name = "Radiant Remnant", type = "currency", category = "Optional", color = THH.Config:GetColorTable("modules", "radiant_remnant"), enabled = false},
-        {id = 2123, name = "Bloody Tokens", type = "currency", category = "Optional", color = THH.Config:GetColorTable("modules", "bloody_tokens"), enabled = false},
-        {id = 137642, name = "Mark of Honor", type = "currency", category = "Optional", color = THH.Config:GetColorTable("modules", "mark_of_honor"), enabled = false}
+        {id = 2815, name = "Resonance Crystals", type = "currency", category = "Optional", color = TMH.Config:GetColorTable("modules", "resonance"), enabled = false},
+        {id = 3056, name = "Kej", type = "currency", category = "Optional", color = TMH.Config:GetColorTable("modules", "kej"), enabled = false},
+        {id = 220769, name = "Algari Token of Merit", type = "item", category = "Optional", color = TMH.Config:GetColorTable("modules", "merit"), enabled = false},
+        {id = 210814, name = "Artisan's Acuity", type = "item", category = "Optional", color = TMH.Config:GetColorTable("modules", "acuity"), enabled = false},
+        {id = 229899, name = "Coffer Key Shard", type = "item", category = "Optional", color = TMH.Config:GetColorTable("modules", "shard"), enabled = false},
+        {id = 212493, name = "Odd Glob of Wax", type = "item", category = "Optional", color = TMH.Config:GetColorTable("modules", "odd_glob_of_wax"), enabled = false},
+        {id = 206350, name = "Radiant Remnant", type = "currency", category = "Optional", color = TMH.Config:GetColorTable("modules", "radiant_remnant"), enabled = false},
+        {id = 2123, name = "Bloody Tokens", type = "currency", category = "Optional", color = TMH.Config:GetColorTable("modules", "bloody_tokens"), enabled = false},
+        {id = 137642, name = "Mark of Honor", type = "currency", category = "Optional", color = TMH.Config:GetColorTable("modules", "mark_of_honor"), enabled = false}
     }
 }
 
 -- ============================================================================
 -- WEEKLY QUESTS DATA
 -- ============================================================================
-THH.Data.WeeklyQuests = {
+TMH.Data.WeeklyQuests = {
     spreadLight = {
         name = "Spreading The Light",
         questIDs = {76586},
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = THH.Config:GetColorTable("modules", "spreading_the_light")
+        color = TMH.Config:GetColorTable("modules", "spreading_the_light")
     },
     
     awakenMachine = {
@@ -236,7 +236,7 @@ THH.Data.WeeklyQuests = {
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = THH.Config:GetColorTable("modules", "awakening_machine")
+        color = TMH.Config:GetColorTable("modules", "awakening_machine")
     },
     
     worldSoul = {
@@ -254,7 +254,7 @@ THH.Data.WeeklyQuests = {
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = THH.Config:GetColorTable("modules", "delves")
+        color = TMH.Config:GetColorTable("modules", "delves")
     },
     
     specialAssignment = {
@@ -263,7 +263,7 @@ THH.Data.WeeklyQuests = {
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = THH.Config:GetColorTable("modules", "archives")
+        color = TMH.Config:GetColorTable("modules", "archives")
     },
     
     adventureCache = {
@@ -272,7 +272,7 @@ THH.Data.WeeklyQuests = {
         required = 4,
         showProgress = true,
         isWeekend = false,
-        color = THH.Config:GetColorTable("modules", "pvp_weekly")
+        color = TMH.Config:GetColorTable("modules", "pvp_weekly")
     },
     
     rollinDeep = {
@@ -281,7 +281,7 @@ THH.Data.WeeklyQuests = {
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = THH.Config:GetColorTable("modules", "rollin_down")
+        color = TMH.Config:GetColorTable("modules", "rollin_down")
     },
     
     underworldOperative = {
@@ -290,7 +290,7 @@ THH.Data.WeeklyQuests = {
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = THH.Config:GetColorTable("modules", "archives")
+        color = TMH.Config:GetColorTable("modules", "archives")
     },
     
     weeklyDungeon = {
@@ -299,7 +299,7 @@ THH.Data.WeeklyQuests = {
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = THH.Config:GetColorTable("modules", "dungeon_weekly")
+        color = TMH.Config:GetColorTable("modules", "dungeon_weekly")
     },
     
     worldBoss = {
@@ -308,7 +308,7 @@ THH.Data.WeeklyQuests = {
         required = 1,
         showProgress = false,
         isWeekend = false,
-        color = THH.Config:GetColorTable("modules", "severed_threads"),
+        color = TMH.Config:GetColorTable("modules", "severed_threads"),
         bossNames = {
             [82653] = "Aggregation of Horrors",
             [81653] = "Shurrai",
@@ -323,14 +323,14 @@ THH.Data.WeeklyQuests = {
         required = 1,
         showProgress = false,
         isWeekend = true,
-        color = THH.Config:GetColorTable("modules", "worldsoul_weekly")
+        color = TMH.Config:GetColorTable("modules", "worldsoul_weekly")
     }
 }
 
 -- ============================================================================
 -- PROFESSIONS DATA
 -- ============================================================================
-THH.Data.Professions = {
+TMH.Data.Professions = {
     {
         id = 1,
         name = "Alchemy",
@@ -479,7 +479,7 @@ THH.Data.Professions = {
 -- ============================================================================
 -- RARES DATA
 -- ============================================================================
-THH.Data.Rares = {
+TMH.Data.Rares = {
     -- Azj-Kahet (zone 1, mapID 2255)
     {name = "Cha-tak", npcID = 216042, questID = 81704, zone = 1, x = 42.8, y = 21.9},
     {name = "Deepcrawler Tx'kesh", npcID = 222624, questID = 82077, zone = 1, x = 60.4, y = 55.6},
@@ -549,7 +549,7 @@ THH.Data.Rares = {
     {name = "Zilthara", npcID = 218298, questID = 81923, zone = 4, x = 58.8, y = 81.6}
 }
 
-THH.Data.RareZones = {
+TMH.Data.RareZones = {
     [1] = {name = "Azj-Kahet", zoneID = 2255},
     [2] = {name = "Hallowfall", zoneID = 2215},
     [3] = {name = "Isle of Dorn", zoneID = 2248},
@@ -559,7 +559,7 @@ THH.Data.RareZones = {
 -- ============================================================================
 -- CHARACTER STATS DATA
 -- ============================================================================
-THH.Data.CharacterStats = {
+TMH.Data.CharacterStats = {
     primary = {
         {id = 29, key = "versatility", name = "Versatility", enabled = true, sortOrder = 1},  -- CR_VERSATILITY_DAMAGE_DONE
         {id = 9, key = "crit", name = "Crit", enabled = true, sortOrder = 2},                 -- CR_CRIT_MELEE (unified in modern WoW)

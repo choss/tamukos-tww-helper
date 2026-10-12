@@ -21,7 +21,7 @@ Decide on:
 ## Step 2: Rename the Addon Folder
 
 1. Navigate to your `Interface\AddOns\` directory
-2. Rename the folder from `TamukosTwwHelper` to `YourAddonName`
+2. Rename the folder from `TamukosMidnightHelper` to `YourAddonName`
    - Example: `MyCustomHelper`
 
 ## Step 3: Update the TOC File
@@ -29,7 +29,7 @@ Decide on:
 **File:** `YourAddonName.toc`
 
 ### 3.1 Rename the File
-Rename `TamukosTwwHelper.toc` to `YourAddonName.toc`
+Rename `TamukosMidnightHelper.toc` to `YourAddonName.toc`
 - Example: `MyCustomHelper.toc`
 
 ### 3.2 Edit TOC Contents
@@ -76,17 +76,17 @@ modules\CharacterStatsModule.lua
 Use a text editor with "Find in Files" capability (VS Code, Notepad++, etc.) to replace these strings across ALL Lua files:
 
 ### 4.1 Namespace Changes
-1. **Find:** `THH` (the global table)
+1. **Find:** `TMH` (the global table)
    **Replace with:** `MCH` (your abbreviation)
    **Files:** All `.lua` files
-   **Note:** This is case-sensitive! Make sure to replace exactly `THH`, not `Thh` or `thh`
+   **Note:** This is case-sensitive! Make sure to replace exactly `TMH`, not `Thh` or `thh`
 
 2. **Find:** `TamukosHelperSV`
    **Replace with:** `YourSavedVariablesName`
    **Files:** `main.lua`, any file that references saved variables
    **Example:** `MyCustomHelperSV`
 
-3. **Find:** `TamukosTwwHelper` (addon name in strings)
+3. **Find:** `TamukosMidnightHelper` (addon name in strings)
    **Replace with:** `YourAddonName`
    **Files:** All module files (in `ADDON_LOADED` event handlers)
    **Example:** `MyCustomHelper`
@@ -98,7 +98,7 @@ After replacing, verify these critical locations:
 **main.lua:**
 ```lua
 -- Line 1: Global namespace declaration
-MCH = {}  -- Changed from THH = {}
+MCH = {}  -- Changed from TMH = {}
 
 -- Saved variables initialization
 function MCH:InitializeDatabase()
@@ -112,7 +112,7 @@ function MCH:InitializeDatabase()
 ```lua
 -- In RegisterConfig() function at the bottom
 f:SetScript("OnEvent", function(_, event, addonName)
-    if addonName == "MyCustomHelper" then  -- Changed from "TamukosTwwHelper"
+    if addonName == "MyCustomHelper" then  -- Changed from "TamukosMidnightHelper"
         RegisterConfig()
         f:UnregisterEvent("ADDON_LOADED")
     end
@@ -122,21 +122,21 @@ end)
 **progressbar.lua:**
 ```lua
 -- Line 1
-local MCH = _G.MCH  -- Changed from local THH = _G.THH
+local MCH = _G.MCH  -- Changed from local TMH = _G.TMH
 ```
 
 **config_ui.lua:**
 ```lua
 -- Line 1
-local MCH = _G.MCH  -- Changed from local THH = _G.THH
+local MCH = _G.MCH  -- Changed from local TMH = _G.TMH
 
 -- Early in file
 MCH.ConfigUI = {}
 ```
 
 **All other files:**
-- Every reference to `THH.Something` should now be `MCH.Something`
-- Every reference to `THH:Function()` should now be `MCH:Function()`
+- Every reference to `TMH.Something` should now be `MCH.Something`
+- Every reference to `TMH:Function()` should now be `MCH:Function()`
 
 ## Step 5: Update Slash Commands (Optional)
 
@@ -144,14 +144,14 @@ MCH.ConfigUI = {}
 
 Find the slash command configuration:
 ```lua
-THH.Data.SlashCommands = {
+TMH.Data.SlashCommands = {
     main = {
-        "/twwh",
-        "/tamukoshelper",
+        "/tmh",
+        "/tamukosmidnight",
     },
     config = {
-        "/twwhconfig",
-        "/twwh config",
+        "/tmhconfig",
+        "/tmh config",
     }
 }
 ```
@@ -345,24 +345,24 @@ Remove files you don't need:
 - Verify `MCH:RegisterModule("modulename", Module)` is called
 - Check module's `RegisterConfig()` function uses correct addon name in `ADDON_LOADED` event
 
-### Issue: Bars show "THH" or old namespace
+### Issue: Bars show "TMH" or old namespace
 **Fix:**
 - You missed some references in Find & Replace
-- Search for `THH` again (case-sensitive)
+- Search for `TMH` again (case-sensitive)
 - Check `:Print()` statements and error messages
 
 ## Quick Reference: Files to Edit
 
 | File | What to Change | Find | Replace With |
 |------|---------------|------|--------------|
-| **Folder** | Rename folder | `TamukosTwwHelper` | `YourAddonName` |
-| **TOC File** | Rename & edit | `TamukosTwwHelper.toc` | `YourAddonName.toc` |
+| **Folder** | Rename folder | `TamukosMidnightHelper` | `YourAddonName` |
+| **TOC File** | Rename & edit | `TamukosMidnightHelper.toc` | `YourAddonName.toc` |
 | TOC: SavedVariables | Variable name | `TamukosHelperSV` | `YourSavedVariablesName` |
-| TOC: Title | Display name | `Tamuko's TWW Helper` | `Your Addon Title` |
-| **All .lua files** | Global namespace | `THH` | `MCH` (your abbreviation) |
+| TOC: Title | Display name | `Tamuko's Midnight Helper` | `Your Addon Title` |
+| **All .lua files** | Global namespace | `TMH` | `MCH` (your abbreviation) |
 | **main.lua** | SavedVariables ref | `TamukosHelperSV` | `YourSavedVariablesName` |
-| **data.lua** | Slash commands | `"/twwh"`, `"/tamukoshelper"` | `"/mch"`, `"/yourcmd"` |
-| **All modules** | Addon name check | `"TamukosTwwHelper"` | `"YourAddonName"` |
+| **data.lua** | Slash commands | `"/tmh"`, `"/tamukosmidnight"` | `"/mch"`, `"/yourcmd"` |
+| **All modules** | Addon name check | `"TamukosMidnightHelper"` | `"YourAddonName"` |
 | **data.lua** | Zone tracking | `AutoVisibilityZones.displayName` | Your expansion name |
 | **data.lua** | Zone IDs | `continentIDs`, `zoneIDs` | Your zone map IDs |
 | **data.lua** | Tracked content | (All data tables) | Your custom data |
@@ -374,12 +374,12 @@ Remove files you don't need:
 **Before:**
 ```lua
 -- main.lua
-THH = {}
+TMH = {}
 TamukosHelperSV = {}
-THH:Print("Tamuko's TWW Helper loaded")
+TMH:Print("Tamuko's Midnight Helper loaded")
 
 -- TimerModule.lua
-if addonName == "TamukosTwwHelper" then
+if addonName == "TamukosMidnightHelper" then
 ```
 
 **After:**

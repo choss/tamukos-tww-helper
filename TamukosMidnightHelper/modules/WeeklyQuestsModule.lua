@@ -1,5 +1,5 @@
 local addonName, addon = ...
-local THH = TamukosTwwHelper
+local TMH = TamukosMidnightHelper
 
 --[[
 ===============================================================================
@@ -35,8 +35,8 @@ Version: 1.0
 
 local WeeklyQuestsModule = {}
 
--- Get weekly quest database from THH.Data
-local WEEKLY_QUESTS = THH.Data.WeeklyQuests or {}
+-- Get weekly quest database from TMH.Data
+local WEEKLY_QUESTS = TMH.Data.WeeklyQuests or {}
 
 -- Build sorted list of quest keys based on sortOrder (manual first, then default order)
 local function GetSortedQuestKeys()
@@ -79,42 +79,42 @@ end
 function WeeklyQuestsModule:Enable()
     -- Create module header
     if not self.headerCreated then
-        THH:CreateModuleHeader("weekly", "Weekly")
+        TMH:CreateModuleHeader("weekly", "Weekly")
         self.headerCreated = true
     end
     
     self:Update()
     
     -- Register for quest-related events
-    THH:RegisterEvent("QUEST_TURNED_IN", function() self:Update() end)
-    THH:RegisterEvent("QUEST_LOG_UPDATE", function() self:Update() end)
-    THH:RegisterEvent("UNIT_QUEST_LOG_CHANGED", function() self:Update() end)
+    TMH:RegisterEvent("QUEST_TURNED_IN", function() self:Update() end)
+    TMH:RegisterEvent("QUEST_LOG_UPDATE", function() self:Update() end)
+    TMH:RegisterEvent("UNIT_QUEST_LOG_CHANGED", function() self:Update() end)
     
     -- Start update timer
-    self.updateTimer = THH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
+    self.updateTimer = TMH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
 end
 
 function WeeklyQuestsModule:Disable()
     if self.updateTimer then
-        THH:CancelTimer(self.updateTimer)
+        TMH:CancelTimer(self.updateTimer)
         self.updateTimer = nil
     end
     
     -- Hide all bars
     for barId, _ in pairs(self.activeBars) do
-        THH:RemoveProgressBar(barId)
+        TMH:RemoveProgressBar(barId)
     end
     self.activeBars = {}
     
     -- Remove header
     if self.headerCreated then
-        THH:RemoveProgressBar("header_weekly")
+        TMH:RemoveProgressBar("header_weekly")
         self.headerCreated = false
     end
 end
 
 function WeeklyQuestsModule:Update()
-    if not THH.db.modules.weekly.enabled then
+    if not TMH.db.modules.weekly.enabled then
         return
     end
     
@@ -137,7 +137,7 @@ function WeeklyQuestsModule:Update()
     for _, questKey in ipairs(sortedQuestKeys) do
         local questData = WEEKLY_QUESTS[questKey]
         -- Check if this quest is enabled in config (default to true if not set)
-        local isEnabled = THH.db.modules.weekly[questKey]
+        local isEnabled = TMH.db.modules.weekly[questKey]
         if isEnabled == nil then
             isEnabled = true
         end
@@ -146,7 +146,7 @@ function WeeklyQuestsModule:Update()
             local shouldShow = true
             
             -- Skip weekend events during weekdays if hideWeekends is enabled
-            if questData.isWeekend and THH.db.modules.weekly.hideWeekends then
+            if questData.isWeekend and TMH.db.modules.weekly.hideWeekends then
                 if dayOfWeek > 1 and dayOfWeek < 7 then -- Monday-Friday
                     self:RemoveBar("weekly_" .. questKey)
                     shouldShow = false
@@ -181,14 +181,14 @@ function WeeklyQuestsModule:Update()
                 local isComplete = completed >= questData.required
                 
                 -- Skip if complete and hideComplete is enabled
-                if not (isComplete and THH.db.modules.weekly.hideComplete) then
+                if not (isComplete and TMH.db.modules.weekly.hideComplete) then
                     -- Create/update bar
                     local barId = "weekly_" .. questKey
                     visibleBars[barId] = true
                     
                     local bar = self.activeBars[barId]
                     if not bar then
-                        bar = THH:CreateProgressBar(barId, questData.name, questData.color)
+                        bar = TMH:CreateProgressBar(barId, questData.name, questData.color)
                         self.activeBars[barId] = bar
                     end
                     
@@ -235,7 +235,7 @@ end
 
 function WeeklyQuestsModule:RemoveBar(barId)
     if self.activeBars[barId] then
-        THH:RemoveProgressBar(barId)
+        TMH:RemoveProgressBar(barId)
         self.activeBars[barId] = nil
     end
 end
@@ -249,31 +249,31 @@ function WeeklyQuestsModule:GetStatus()
 end
 
 -- Register the module with the main addon
-THH:RegisterModule("weekly", WeeklyQuestsModule)
+TMH:RegisterModule("weekly", WeeklyQuestsModule)
 
 
 local function RegisterConfig()
-    if not THH.ConfigUI then
-        THH:Print("ConfigUI not loaded yet for WeeklyQuestsModule")
+    if not TMH.ConfigUI then
+        TMH:Print("ConfigUI not loaded yet for WeeklyQuestsModule")
         return
     end
     
-    THH.ConfigUI:RegisterModuleCheckbox("weekly", "Weekly Activities", "Track weekly quests and activities", true)
+    TMH.ConfigUI:RegisterModuleCheckbox("weekly", "Weekly Activities", "Track weekly quests and activities", true)
     
-    THH.ConfigUI:RegisterModuleConfig("weekly", function(mainCategory)
+    TMH.ConfigUI:RegisterModuleConfig("weekly", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Weekly Activities")
-        THH.ConfigUI.subcategories.weekly = category
+        TMH.ConfigUI.subcategories.weekly = category
         
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
         
         -- Hide completed
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.weekly.hideComplete",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.weekly.hideComplete",
                 Settings.VarType.Boolean, "Hide Completed", true,
-                function() return THH.db.modules.weekly.hideComplete end,
+                function() return TMH.db.modules.weekly.hideComplete end,
                 function(value)
-                    THH.db.modules.weekly.hideComplete = value
-                    if THH.activeModules.weekly then THH.activeModules.weekly:Update() end
+                    TMH.db.modules.weekly.hideComplete = value
+                    if TMH.activeModules.weekly then TMH.activeModules.weekly:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Hide weekly activities after completion")
@@ -281,12 +281,12 @@ local function RegisterConfig()
         
         -- Hide weekends
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.weekly.hideWeekends",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.weekly.hideWeekends",
                 Settings.VarType.Boolean, "Hide Weekend Events", true,
-                function() return THH.db.modules.weekly.hideWeekends end,
+                function() return TMH.db.modules.weekly.hideWeekends end,
                 function(value)
-                    THH.db.modules.weekly.hideWeekends = value
-                    if THH.activeModules.weekly then THH.activeModules.weekly:Update() end
+                    TMH.db.modules.weekly.hideWeekends = value
+                    if TMH.activeModules.weekly then TMH.activeModules.weekly:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Hide weekend events during weekdays (Mon-Fri)")
@@ -295,15 +295,15 @@ local function RegisterConfig()
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Activities"))
         
         -- Generate weekly quests dynamically from data.lua
-        if THH.Data.WeeklyQuests then
-            for questKey, questData in pairs(THH.Data.WeeklyQuests) do
+        if TMH.Data.WeeklyQuests then
+            for questKey, questData in pairs(TMH.Data.WeeklyQuests) do
             local setting = Settings.RegisterProxySetting(category, 
-                "TamukosTwwHelper.modules.weekly.quests." .. questKey,
+                "TamukosMidnightHelper.modules.weekly.quests." .. questKey,
                 Settings.VarType.Boolean, questData.name, true,
-                function() return THH.db.modules.weekly.quests[questKey] end,
+                function() return TMH.db.modules.weekly.quests[questKey] end,
                 function(value)
-                    THH.db.modules.weekly.quests[questKey] = value
-                    if THH.activeModules.weekly then THH.activeModules.weekly:Update() end
+                    TMH.db.modules.weekly.quests[questKey] = value
+                    if TMH.activeModules.weekly then TMH.activeModules.weekly:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track " .. questData.name)
@@ -316,7 +316,7 @@ end
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent", function(_, event, addonName)
-    if addonName == "TamukosTwwHelper" then
+    if addonName == "TamukosMidnightHelper" then
         RegisterConfig()
         f:UnregisterEvent("ADDON_LOADED")
     end

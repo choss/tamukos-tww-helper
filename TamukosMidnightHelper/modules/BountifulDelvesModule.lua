@@ -1,5 +1,5 @@
 local addonName, addon = ...
-local THH = TamukosTwwHelper
+local TMH = TamukosMidnightHelper
 
 --[[
 ===============================================================================
@@ -21,13 +21,13 @@ Version: 1.0
 
 local BountifulDelvesModule = {}
 
--- Use delve database and zone mapping from THH.Data
-local DELVE_DATABASE = THH.Data.Delves or {}
+-- Use delve database and zone mapping from TMH.Data
+local DELVE_DATABASE = TMH.Data.Delves or {}
 
--- Build ZONE_IDS mapping from THH.Data.DelveZones
+-- Build ZONE_IDS mapping from TMH.Data.DelveZones
 local ZONE_IDS = {}
-if THH.Data.DelveZones then
-    for zoneNum, zoneData in pairs(THH.Data.DelveZones) do
+if TMH.Data.DelveZones then
+    for zoneNum, zoneData in pairs(TMH.Data.DelveZones) do
         ZONE_IDS[zoneNum] = zoneData.zoneID
     end
 end
@@ -42,42 +42,42 @@ end
 function BountifulDelvesModule:Enable()
     -- Create module header
     if not self.headerCreated then
-        THH:CreateModuleHeader("delves", "Bountiful Delves")
+        TMH:CreateModuleHeader("delves", "Bountiful Delves")
         self.headerCreated = true
     end
     
     self:Update()
     -- Register for events that might affect delve status
-    THH:RegisterEvent("ZONE_CHANGED_NEW_AREA", function() self:Update() end)
-    THH:RegisterEvent("PLAYER_ENTERING_WORLD", function() self:Update() end)
+    TMH:RegisterEvent("ZONE_CHANGED_NEW_AREA", function() self:Update() end)
+    TMH:RegisterEvent("PLAYER_ENTERING_WORLD", function() self:Update() end)
     
     -- Start update timer
-    self.updateTimer = THH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
+    self.updateTimer = TMH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
 end
 
 function BountifulDelvesModule:Disable()
     if self.updateTimer then
-        THH:CancelTimer(self.updateTimer)
+        TMH:CancelTimer(self.updateTimer)
         self.updateTimer = nil
     end
     
     -- Hide all delve bars
     for delveID, delveInfo in pairs(self.activeDelves) do
         if delveInfo.bar then
-            THH:RemoveProgressBar("delve_" .. delveID)
+            TMH:RemoveProgressBar("delve_" .. delveID)
         end
     end
     self.activeDelves = {}
     
     -- Remove header
     if self.headerCreated then
-        THH:RemoveProgressBar("header_delves")
+        TMH:RemoveProgressBar("header_delves")
         self.headerCreated = false
     end
 end
 
 function BountifulDelvesModule:Update()
-    if not THH.db.modules.delves.enabled then
+    if not TMH.db.modules.delves.enabled then
         return
     end
     
@@ -101,7 +101,7 @@ function BountifulDelvesModule:Update()
                 
                 -- Check if we should show this delve based on settings
                 local shouldShow = true
-                if THH.db.modules.delves.currentZoneOnly and not isInCurrentZone then
+                if TMH.db.modules.delves.currentZoneOnly and not isInCurrentZone then
                     shouldShow = false
                 end
                 
@@ -126,7 +126,7 @@ function BountifulDelvesModule:UpdateDisplay(bountifulDelves)
     for delveID, delveInfo in pairs(self.activeDelves) do
         if not bountifulDelves[delveID] then
             if delveInfo.bar then
-                THH:RemoveProgressBar("delve_" .. delveID)
+                TMH:RemoveProgressBar("delve_" .. delveID)
             end
             self.activeDelves[delveID] = nil
         end
@@ -140,10 +140,10 @@ function BountifulDelvesModule:UpdateDisplay(bountifulDelves)
         if not bar then
             -- Create new progress bar
             local color = delveInfo.isInCurrentZone and 
-                         THH.Config:GetColorTable("modules", "current_zone") or
-                         THH.Config:GetColorTable("modules", "other_zone")
+                         TMH.Config:GetColorTable("modules", "current_zone") or
+                         TMH.Config:GetColorTable("modules", "other_zone")
             
-            bar = THH:CreateProgressBar(barId, delveInfo.data.name, color)
+            bar = TMH:CreateProgressBar(barId, delveInfo.data.name, color)
             
             self.activeDelves[delveID] = {
                 bar = bar,
@@ -159,8 +159,8 @@ function BountifulDelvesModule:UpdateDisplay(bountifulDelves)
         -- Progress is always 100% for bountiful delves (just an indicator)
         bar:UpdateProgress(100, delveInfo.data.name, statusText, 
                           delveInfo.isInCurrentZone and 
-                          THH.Config:GetColorTable("modules", "current_zone") or
-                          THH.Config:GetColorTable("modules", "other_zone"))
+                          TMH.Config:GetColorTable("modules", "current_zone") or
+                          TMH.Config:GetColorTable("modules", "other_zone"))
         
         -- Set tooltip
         bar.frame:SetScript("OnEnter", function(self)
@@ -199,9 +199,9 @@ function BountifulDelvesModule:CreateTooltip(delveInfo)
 end
 
 function BountifulDelvesModule:GetZoneName(mapID)
-    -- Use abbreviated zone names from THH.Data
-    if THH.Data.DelveZones then
-        for _, zoneData in pairs(THH.Data.DelveZones) do
+    -- Use abbreviated zone names from TMH.Data
+    if TMH.Data.DelveZones then
+        for _, zoneData in pairs(TMH.Data.DelveZones) do
             if zoneData.zoneID == mapID then
                 return zoneData.abbr
             end
@@ -222,16 +222,16 @@ function BountifulDelvesModule:SetWaypoint(delveInfo)
             }
         }
         C_Map.SetUserWaypoint(waypoint)
-        THH:Print(string.format("Waypoint set for %s at %.1f, %.1f", delveInfo.data.name, delveInfo.data.x, delveInfo.data.y))
+        TMH:Print(string.format("Waypoint set for %s at %.1f, %.1f", delveInfo.data.name, delveInfo.data.x, delveInfo.data.y))
     else
-        THH:Print("Failed to set waypoint - invalid map information")
+        TMH:Print("Failed to set waypoint - invalid map information")
     end
 end
 
 function BountifulDelvesModule:ClearWaypoints()
     -- Clear built-in Blizzard waypoint
     C_Map.ClearUserWaypoint()
-    THH:Print("Waypoint cleared")
+    TMH:Print("Waypoint cleared")
 end
 
 function BountifulDelvesModule:GetStatus()
@@ -244,7 +244,7 @@ end
 
 -- Debug function to list all delves and their status
 function BountifulDelvesModule:DebugDelves()
-    THH:Print("=== Delve Status Debug ===")
+    TMH:Print("=== Delve Status Debug ===")
     for _, delveData in ipairs(DELVE_DATABASE) do
         local zoneMapID = ZONE_IDS[delveData.zone]
         local poiInfo = C_AreaPoiInfo.GetAreaPOIInfo(zoneMapID, delveData.delveID)
@@ -260,34 +260,34 @@ function BountifulDelvesModule:DebugDelves()
             status = "No POI Info"
         end
         
-        THH:Print(string.format("%s (ID: %d): %s", delveData.name, delveData.delveID, status))
+        TMH:Print(string.format("%s (ID: %d): %s", delveData.name, delveData.delveID, status))
     end
 end
 
 -- Register the module with the main addon
-THH:RegisterModule("delves", BountifulDelvesModule)
+TMH:RegisterModule("delves", BountifulDelvesModule)
 local function RegisterConfig()
-    if not THH.ConfigUI then
-        THH:Print("ConfigUI not loaded yet for BountifulDelvesModule")
+    if not TMH.ConfigUI then
+        TMH:Print("ConfigUI not loaded yet for BountifulDelvesModule")
         return
     end
     
-    THH.ConfigUI:RegisterModuleCheckbox("delves", "Bountiful Delves", "Track bountiful delves across all zones", true)
+    TMH.ConfigUI:RegisterModuleCheckbox("delves", "Bountiful Delves", "Track bountiful delves across all zones", true)
     
-    THH.ConfigUI:RegisterModuleConfig("delves", function(mainCategory)
+    TMH.ConfigUI:RegisterModuleConfig("delves", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Bountiful Delves")
-        THH.ConfigUI.subcategories.delves = category
+        TMH.ConfigUI.subcategories.delves = category
         
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
         
         -- Show coordinates
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.delves.showCoordinates",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.delves.showCoordinates",
                 Settings.VarType.Boolean, "Show Coordinates", true,
-                function() return THH.db.modules.delves.showCoordinates end,
+                function() return TMH.db.modules.delves.showCoordinates end,
                 function(value)
-                    THH.db.modules.delves.showCoordinates = value
-                    if THH.activeModules.delves then THH.activeModules.delves:Update() end
+                    TMH.db.modules.delves.showCoordinates = value
+                    if TMH.activeModules.delves then TMH.activeModules.delves:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Display coordinates on delve bars")
@@ -295,12 +295,12 @@ local function RegisterConfig()
         
         -- Current zone only
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.delves.currentZoneOnly",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.delves.currentZoneOnly",
                 Settings.VarType.Boolean, "Current Zone Only", false,
-                function() return THH.db.modules.delves.currentZoneOnly end,
+                function() return TMH.db.modules.delves.currentZoneOnly end,
                 function(value)
-                    THH.db.modules.delves.currentZoneOnly = value
-                    if THH.activeModules.delves then THH.activeModules.delves:Update() end
+                    TMH.db.modules.delves.currentZoneOnly = value
+                    if TMH.activeModules.delves then TMH.activeModules.delves:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Only show delves in your current zone")
@@ -308,12 +308,12 @@ local function RegisterConfig()
         
         -- Auto waypoints
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.delves.autoWaypoints",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.delves.autoWaypoints",
                 Settings.VarType.Boolean, "Auto Waypoints", false,
-                function() return THH.db.modules.delves.autoWaypoints end,
+                function() return TMH.db.modules.delves.autoWaypoints end,
                 function(value)
-                    THH.db.modules.delves.autoWaypoints = value
-                    if THH.activeModules.delves then THH.activeModules.delves:Update() end
+                    TMH.db.modules.delves.autoWaypoints = value
+                    if TMH.activeModules.delves then TMH.activeModules.delves:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Automatically set waypoint to bountiful delves")
@@ -325,7 +325,7 @@ end
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent", function(_, event, addonName)
-    if addonName == "TamukosTwwHelper" then
+    if addonName == "TamukosMidnightHelper" then
         RegisterConfig()
         f:UnregisterEvent("ADDON_LOADED")
     end

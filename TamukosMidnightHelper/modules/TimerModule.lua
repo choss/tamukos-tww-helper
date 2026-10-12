@@ -1,5 +1,5 @@
 local addonName, addon = ...
-local THH = TamukosTwwHelper
+local TMH = TamukosMidnightHelper
 
 --[[
 ===============================================================================
@@ -69,8 +69,8 @@ local L = {
 -- Get localized text
 local function GetLocalizedText(key)
     local locale = GetLocale()
-    -- Check if we have localized data in THH.Data
-    for eventKey, eventData in pairs(THH.Data.Timers) do
+    -- Check if we have localized data in TMH.Data
+    for eventKey, eventData in pairs(TMH.Data.Timers) do
         if eventData.name[locale] and eventData.name[locale] == key or eventData.name.enUS == key then
             return eventData.name[locale] or eventData.name.enUS
         end
@@ -79,11 +79,11 @@ local function GetLocalizedText(key)
     return (L[locale] and L[locale][key]) or L["enUS"][key] or key
 end
 
--- Build event database dynamically from THH.Data.Timers
+-- Build event database dynamically from TMH.Data.Timers
 local function BuildEventDatabase()
     local eventDatabase = {}
     
-    for eventKey, timerData in pairs(THH.Data.Timers) do
+    for eventKey, timerData in pairs(TMH.Data.Timers) do
         -- Get localized name (fallback to enUS)
         local localizedName
         if type(timerData.name) == "table" then
@@ -95,7 +95,7 @@ local function BuildEventDatabase()
         
         -- Get color (fallback to default if not found)
         local colorKey = eventKey:gsub("(%u)", function(c) return "_" .. c:lower() end):gsub("^_", "")
-        local color = THH.Config:GetColorTable("modules", colorKey) or {r = 0.5, g = 0.5, b = 0.5, a = 0.8}
+        local color = TMH.Config:GetColorTable("modules", colorKey) or {r = 0.5, g = 0.5, b = 0.5, a = 0.8}
         
         eventDatabase[eventKey] = {
             name = localizedName,
@@ -127,38 +127,38 @@ end
 function TimerModule:Enable()
     -- Create module header
     if not self.headerCreated then
-        THH:CreateModuleHeader("activities", GetLocalizedText("Activities"))
+        TMH:CreateModuleHeader("activities", GetLocalizedText("Activities"))
         self.headerCreated = true
     end
     
     self:Update()
     -- Start update timer (update every 1 second for smooth countdown)
-    self.updateTimer = THH:ScheduleRepeatingTimer(function() self:Update() end, 1)
+    self.updateTimer = TMH:ScheduleRepeatingTimer(function() self:Update() end, 1)
 end
 
 function TimerModule:Disable()
     if self.updateTimer then
-        THH:CancelTimer(self.updateTimer)
+        TMH:CancelTimer(self.updateTimer)
         self.updateTimer = nil
     end
     
     -- Hide all bars
     for eventKey, barInfo in pairs(self.activeBars) do
         if barInfo.bar then
-            THH:RemoveProgressBar("timer_" .. eventKey)
+            TMH:RemoveProgressBar("timer_" .. eventKey)
         end
     end
     self.activeBars = {}
     
     -- Remove header
     if self.headerCreated then
-        THH:RemoveProgressBar("header_activities")
+        TMH:RemoveProgressBar("header_activities")
         self.headerCreated = false
     end
 end
 
 function TimerModule:Update()
-    if not THH.db.modules.activities.enabled then
+    if not TMH.db.modules.activities.enabled then
         return
     end
     
@@ -167,7 +167,7 @@ function TimerModule:Update()
     
     for eventKey, eventData in pairs(eventDatabase) do
         -- Check if event is enabled (default to true if not set)
-        local isEnabled = THH.db.modules.activities[eventKey]
+        local isEnabled = TMH.db.modules.activities[eventKey]
         if isEnabled == nil then
             isEnabled = true
         end
@@ -177,7 +177,7 @@ function TimerModule:Update()
         else
             -- Remove bar if event is disabled
             if self.activeBars[eventKey] then
-                THH:RemoveProgressBar("timer_" .. eventKey)
+                TMH:RemoveProgressBar("timer_" .. eventKey)
                 self.activeBars[eventKey] = nil
             end
         end
@@ -186,11 +186,11 @@ end
 
 function TimerModule:UpdateEventTimer(eventKey, eventData, currentTime, region)
     -- Check if quest is completed and we should hide completed events
-    if THH.db.modules.activities.hideCompleted then
+    if TMH.db.modules.activities.hideCompleted then
         local isComplete = self:IsEventCompleted(eventData)
         if isComplete then
             if self.activeBars[eventKey] then
-                THH:RemoveProgressBar("timer_" .. eventKey)
+                TMH:RemoveProgressBar("timer_" .. eventKey)
                 self.activeBars[eventKey] = nil
             end
             return
@@ -198,10 +198,10 @@ function TimerModule:UpdateEventTimer(eventKey, eventData, currentTime, region)
     end
     
     -- Calculate timing with offset (defensive against nil saved vars)
-    local activitiesCfg = THH.db.modules.activities or {}
+    local activitiesCfg = TMH.db.modules.activities or {}
     if type(activitiesCfg.timerOffset) ~= "table" then
         activitiesCfg.timerOffset = {}
-        THH.db.modules.activities.timerOffset = activitiesCfg.timerOffset
+        TMH.db.modules.activities.timerOffset = activitiesCfg.timerOffset
     end
     local offsetMinutes = activitiesCfg.timerOffset[eventKey] or 0
     local adjustedTime = currentTime + (offsetMinutes * 60)
@@ -230,7 +230,7 @@ function TimerModule:UpdateEventTimer(eventKey, eventData, currentTime, region)
     local bar = self.activeBars[eventKey] and self.activeBars[eventKey].bar
     
     if not bar then
-        bar = THH:CreateProgressBar(barId, eventData.name, eventData.color)
+        bar = TMH:CreateProgressBar(barId, eventData.name, eventData.color)
         self.activeBars[eventKey] = {
             bar = bar,
             lastAlertTime = 0
@@ -260,7 +260,7 @@ function TimerModule:UpdateEventTimer(eventKey, eventData, currentTime, region)
     local alertsCfg = activitiesCfg.eventAlerts
     if type(alertsCfg) ~= "table" then
         alertsCfg = {}
-        THH.db.modules.activities.eventAlerts = alertsCfg
+        TMH.db.modules.activities.eventAlerts = alertsCfg
     end
     if alertsCfg[eventKey] and not isActive then
         self:CheckAlert(eventKey, timeRemaining, eventData.alertTime)
@@ -284,8 +284,8 @@ function TimerModule:IsEventCompleted(eventData)
 end
 
 function TimerModule:GetCurrentRegion()
-    if THH.db.modules.activities.regionForce and THH.db.modules.activities.regionForce.enable then
-        return THH.db.modules.activities.regionForce.region
+    if TMH.db.modules.activities.regionForce and TMH.db.modules.activities.regionForce.enable then
+        return TMH.db.modules.activities.regionForce.region
     end
     
     -- Determine region based on server
@@ -325,7 +325,7 @@ function TimerModule:CheckAlert(eventKey, timeRemaining, alertTime)
             barInfo.lastAlertTime = currentTime
             
             local eventData = eventDatabase[eventKey]
-            THH:Print(string.format("%s starts in %s!", eventData.name, self:FormatTime(timeRemaining)))
+            TMH:Print(string.format("%s starts in %s!", eventData.name, self:FormatTime(timeRemaining)))
         end
     end
 end
@@ -364,33 +364,33 @@ function TimerModule:OnQuestUpdate()
 end
 
 -- Register the module with the main addon
-THH:RegisterModule("activities", TimerModule)
+TMH:RegisterModule("activities", TimerModule)
 
 -- Register config UI
 local function RegisterConfig()
-    THH.ConfigUI:RegisterModuleCheckbox(
+    TMH.ConfigUI:RegisterModuleCheckbox(
         "activities",
         "Event Timers",
         "Track timed world events like Beledar's Shadow and Theater Troupe",
         true
     )
     
-    THH.ConfigUI:RegisterModuleConfig("activities", function(mainCategory)
+    TMH.ConfigUI:RegisterModuleConfig("activities", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Event Timers")
-        THH.ConfigUI.subcategories.activities = category
+        TMH.ConfigUI.subcategories.activities = category
         
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Events"))
         
         -- Generate event timers dynamically from data.lua
-        for timerKey, timerData in pairs(THH.Data.Timers) do
+        for timerKey, timerData in pairs(TMH.Data.Timers) do
             local timerName = timerData.name.enUS or timerData.name
             local setting = Settings.RegisterProxySetting(category, 
-                "TamukosTwwHelper.modules.activities." .. timerKey,
+                "TamukosMidnightHelper.modules.activities." .. timerKey,
                 Settings.VarType.Boolean, timerName, true,
-                function() return THH.db.modules.activities[timerKey] end,
+                function() return TMH.db.modules.activities[timerKey] end,
                 function(value)
-                    THH.db.modules.activities[timerKey] = value
-                    if THH.activeModules.activities then THH.activeModules.activities:Update() end
+                    TMH.db.modules.activities[timerKey] = value
+                    if TMH.activeModules.activities then TMH.activeModules.activities:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track " .. timerName .. " event timer")
@@ -400,12 +400,12 @@ local function RegisterConfig()
         
         -- Hide completed
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.activities.hideCompleted",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.activities.hideCompleted",
                 Settings.VarType.Boolean, "Hide Completed Events", false,
-                function() return THH.db.modules.activities.hideCompleted end,
+                function() return TMH.db.modules.activities.hideCompleted end,
                 function(value)
-                    THH.db.modules.activities.hideCompleted = value
-                    if THH.activeModules.activities then THH.activeModules.activities:Update() end
+                    TMH.db.modules.activities.hideCompleted = value
+                    if TMH.activeModules.activities then TMH.activeModules.activities:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Hide events after completion")
@@ -414,13 +414,13 @@ local function RegisterConfig()
 end
 
 -- Register config when ConfigUI is available
-if THH.ConfigUI then
+if TMH.ConfigUI then
     RegisterConfig()
 else
     local frame = CreateFrame("Frame")
     frame:RegisterEvent("ADDON_LOADED")
     frame:SetScript("OnEvent", function(self, event, loadedAddon)
-        if loadedAddon == addonName and THH.ConfigUI then
+        if loadedAddon == addonName and TMH.ConfigUI then
             RegisterConfig()
             self:UnregisterAllEvents()
         end

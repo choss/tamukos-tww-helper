@@ -1,4 +1,4 @@
-local addonName, THH = ...
+local addonName, TMH = ...
 
 --[[
 ===============================================================================
@@ -20,7 +20,7 @@ Version: 1.0
 ===============================================================================
 --]]
 
-THH.StatCalculations = {}
+TMH.StatCalculations = {}
 
 -- Constants from Blizzard's implementation
 local MAX_SPELL_SCHOOLS = 7
@@ -45,7 +45,7 @@ end
     Versatility Calculation
     Based on PaperDollFrame_SetVersatility()
 --]]
-function THH.StatCalculations:GetVersatility()
+function TMH.StatCalculations:GetVersatility()
     local versatility = GetCombatRating(29) -- CR_VERSATILITY_DAMAGE_DONE
     local versatilityDamageBonus = GetCombatRatingBonus(29) + (GetVersatilityBonus and GetVersatilityBonus(29) or 0)
     local versatilityDamageTakenReduction = GetCombatRatingBonus(31) + (GetVersatilityBonus and GetVersatilityBonus(31) or 0) -- CR_VERSATILITY_DAMAGE_TAKEN
@@ -64,7 +64,7 @@ end
     Critical Strike Calculation
     Based on PaperDollFrame_SetCritChance()
 --]]
-function THH.StatCalculations:GetCriticalStrike()
+function TMH.StatCalculations:GetCriticalStrike()
     local rating = 9 -- CR_CRIT_MELEE (unified in modern WoW)
     local spellCrit, rangedCrit, meleeCrit
     local critChance
@@ -97,7 +97,7 @@ end
     Haste Calculation
     Based on PaperDollFrame_SetHaste()
 --]]
-function THH.StatCalculations:GetHaste()
+function TMH.StatCalculations:GetHaste()
     local haste = GetHaste()
     local rating = 18 -- CR_HASTE_MELEE
     local hasteRating = GetCombatRating(rating)
@@ -128,7 +128,7 @@ end
     Mastery Calculation
     Based on PaperDollFrame_SetMastery() and Mastery_OnEnter()
 --]]
-function THH.StatCalculations:GetMastery()
+function TMH.StatCalculations:GetMastery()
     local mastery, bonusCoeff = GetMasteryEffect()
     local masteryBonus = GetSecondaryBonus(26, mastery, bonusCoeff) -- CR_MASTERY
     local masteryRating = GetCombatRating(26)
@@ -159,7 +159,7 @@ end
     Speed Calculation
     Based on PaperDollFrame_SetSpeed()
 --]]
-function THH.StatCalculations:GetSpeed()
+function TMH.StatCalculations:GetSpeed()
     local speed = GetSpeed()
     local speedRating = GetCombatRating(20) -- CR_SPEED
     local speedBonus = GetCombatRatingBonus(20)
@@ -178,7 +178,7 @@ end
     Leech (Lifesteal) Calculation
     Based on PaperDollFrame_SetLifesteal()
 --]]
-function THH.StatCalculations:GetLeech()
+function TMH.StatCalculations:GetLeech()
     local lifesteal = GetLifesteal()
     local rating = GetCombatRating(30) -- CR_LIFESTEAL
     local bonus = GetCombatRatingBonus(30)
@@ -197,7 +197,7 @@ end
     Avoidance Calculation
     Based on PaperDollFrame_SetAvoidance()
 --]]
-function THH.StatCalculations:GetAvoidance()
+function TMH.StatCalculations:GetAvoidance()
     local avoidance = GetAvoidance()
     local rating = GetCombatRating(19) -- CR_AVOIDANCE
     local bonus = GetCombatRatingBonus(19)
@@ -230,7 +230,7 @@ local statCalculators = {
     Generic stat calculation function
     Returns comprehensive stat information for any supported stat
 --]]
-function THH.StatCalculations:CalculateStat(statId)
+function TMH.StatCalculations:CalculateStat(statId)
     local calculator = statCalculators[statId]
     if calculator then
         return calculator(self)
@@ -253,7 +253,7 @@ end
     Format stat value for display
     Handles special formatting cases like negative values, percentages, etc.
 --]]
-function THH.StatCalculations:FormatStatValue(statData, precision)
+function TMH.StatCalculations:FormatStatValue(statData, precision)
     precision = precision or 2
     local value = statData.displayValue
     
@@ -268,7 +268,7 @@ end
     Get color for stat value
     Returns appropriate color based on stat value and conditions
 --]]
-function THH.StatCalculations:GetStatColor(statData, baseColor)
+function TMH.StatCalculations:GetStatColor(statData, baseColor)
     -- Check for negative values (like haste in PvP)
     if statData.displayValue < 0 and not (GetPVPGearStatRules and GetPVPGearStatRules()) then
         return {r = 1.0, g = 0.125, b = 0.125, a = 0.8} -- Red for negative

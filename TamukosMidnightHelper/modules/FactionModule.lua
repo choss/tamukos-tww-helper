@@ -1,4 +1,4 @@
-local addonName, THH = ...
+local addonName, TMH = ...
 
 --[[
 ===============================================================================
@@ -29,31 +29,31 @@ local FactionModule = {
     headerCreated = false,
     bars = {},
     
-    -- Get faction data from THH.Data
-    factions = THH.Data.Factions or {}
+    -- Get faction data from TMH.Data
+    factions = TMH.Data.Factions or {}
 }
 
 function FactionModule:Initialize()
-    THH:Print("Faction Progress Module initialized")
+    TMH:Print("Faction Progress Module initialized")
 end
 
 function FactionModule:Enable()
     -- Create module header
     if not self.headerCreated then
-        THH:CreateModuleHeader("factions", "Faction Progress")
+        TMH:CreateModuleHeader("factions", "Faction Progress")
         self.headerCreated = true
     end
     
     -- Register events
-    THH:RegisterEvent("MAJOR_FACTION_RENOWN_LEVEL_CHANGED", function()
+    TMH:RegisterEvent("MAJOR_FACTION_RENOWN_LEVEL_CHANGED", function()
         self:Update()
     end)
     
-    THH:RegisterEvent("UPDATE_FACTION", function()
+    TMH:RegisterEvent("UPDATE_FACTION", function()
         self:Update()
     end)
     
-    THH:RegisterEvent("CHAT_MSG_COMBAT_FACTION_CHANGE", function()
+    TMH:RegisterEvent("CHAT_MSG_COMBAT_FACTION_CHANGE", function()
         self:Update()
     end)
     
@@ -64,13 +64,13 @@ end
 function FactionModule:Disable()
     -- Remove all faction bars
     for barId, _ in pairs(self.bars) do
-        THH:RemoveProgressBar(barId)
+        TMH:RemoveProgressBar(barId)
     end
     self.bars = {}
     
     -- Remove module header
     if self.headerCreated then
-        THH:RemoveProgressBar("header_factions")
+        TMH:RemoveProgressBar("header_factions")
         self.headerCreated = false
     end
 end
@@ -171,10 +171,10 @@ local function AbbreviateFriendshipLevel(reaction)
 end
 
 function FactionModule:Update()
-    if not THH.db.modules.factions.enabled then return end
+    if not TMH.db.modules.factions.enabled then return end
     
-    local showPercent = THH.db.modules.factions.showPercent
-    local sortByType = THH.db.modules.factions.sortByType
+    local showPercent = TMH.db.modules.factions.showPercent
+    local sortByType = TMH.db.modules.factions.sortByType
     
     -- Collect all faction bars that need updating
     local factionBars = {}
@@ -182,7 +182,7 @@ function FactionModule:Update()
     
     -- Process major factions
     for i, faction in ipairs(self.factions.major) do
-        if THH.db.modules.factions[tostring(faction.id)] ~= false then
+        if TMH.db.modules.factions[tostring(faction.id)] ~= false then
             local info = self:GetMajorFactionInfo(faction.id)
             
             if info then
@@ -213,7 +213,7 @@ function FactionModule:Update()
     
     -- Process minor factions
     for i, faction in ipairs(self.factions.minor) do
-        if THH.db.modules.factions[tostring(faction.id)] ~= false then
+        if TMH.db.modules.factions[tostring(faction.id)] ~= false then
             local info = self:GetMinorFactionInfo(faction.id)
             
             if info then
@@ -249,7 +249,7 @@ function FactionModule:Update()
     
     -- Now create/update bars in the correct order
     for _, data in ipairs(factionBars) do
-        local bar = THH:CreateProgressBar(data.barId, data.faction.name, data.faction.color)
+        local bar = TMH:CreateProgressBar(data.barId, data.faction.name, data.faction.color)
         
         -- Ensure color is set (in case bar already existed)
         bar:SetBarColor(data.faction.color)
@@ -319,37 +319,37 @@ function FactionModule:Update()
     -- Remove bars that should no longer be visible
     for barId, _ in pairs(self.bars) do
         if not visibleBars[barId] then
-            THH:RemoveProgressBar(barId)
+            TMH:RemoveProgressBar(barId)
             self.bars[barId] = nil
         end
     end
 end
 
 -- Register the module
-THH:RegisterModule("factions", FactionModule)
+TMH:RegisterModule("factions", FactionModule)
 
 local function RegisterConfig()
-    if not THH.ConfigUI then
-        THH:Print("ConfigUI not loaded yet for FactionModule")
+    if not TMH.ConfigUI then
+        TMH:Print("ConfigUI not loaded yet for FactionModule")
         return
     end
     
-    THH.ConfigUI:RegisterModuleCheckbox("factions", "Faction Progress", "Track reputation with TWW factions", true)
+    TMH.ConfigUI:RegisterModuleCheckbox("factions", "Faction Progress", "Track reputation with TWW factions", true)
     
-    THH.ConfigUI:RegisterModuleConfig("factions", function(mainCategory)
+    TMH.ConfigUI:RegisterModuleConfig("factions", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Faction Progress")
-        THH.ConfigUI.subcategories.factions = category
+        TMH.ConfigUI.subcategories.factions = category
         
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
         
         -- Show percent
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.showPercent",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.factions.showPercent",
                 Settings.VarType.Boolean, "Show as Percentage", true,
-                function() return THH.db.modules.factions.showPercent end,
+                function() return TMH.db.modules.factions.showPercent end,
                 function(value)
-                    THH.db.modules.factions.showPercent = value
-                    if THH.activeModules.factions then THH.activeModules.factions:Update() end
+                    TMH.db.modules.factions.showPercent = value
+                    if TMH.activeModules.factions then TMH.activeModules.factions:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Display progress as percentage instead of current/max")
@@ -357,12 +357,12 @@ local function RegisterConfig()
         
         -- Sort by type
         do
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.factions.sortByType",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.factions.sortByType",
                 Settings.VarType.Boolean, "Group by Type", true,
-                function() return THH.db.modules.factions.sortByType end,
+                function() return TMH.db.modules.factions.sortByType end,
                 function(value)
-                    THH.db.modules.factions.sortByType = value
-                    if THH.activeModules.factions then THH.activeModules.factions:Update() end
+                    TMH.db.modules.factions.sortByType = value
+                    if TMH.activeModules.factions then TMH.activeModules.factions:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Group major and minor factions separately")
@@ -371,17 +371,17 @@ local function RegisterConfig()
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Factions"))
         
         -- Generate major factions dynamically from data.lua
-        if THH.Data.Factions and THH.Data.Factions.major then
+        if TMH.Data.Factions and TMH.Data.Factions.major then
             layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Major Factions (Renown)"))
-            for _, faction in ipairs(THH.Data.Factions.major) do
+            for _, faction in ipairs(TMH.Data.Factions.major) do
             local factionId = tostring(faction.id)
             local setting = Settings.RegisterProxySetting(category, 
-                "TamukosTwwHelper.modules.factions." .. factionId,
+                "TamukosMidnightHelper.modules.factions." .. factionId,
                 Settings.VarType.Boolean, faction.name, true,
-                function() return THH.db.modules.factions[factionId] end,
+                function() return TMH.db.modules.factions[factionId] end,
                 function(value)
-                    THH.db.modules.factions[factionId] = value
-                    if THH.activeModules.factions then THH.activeModules.factions:Update() end
+                    TMH.db.modules.factions[factionId] = value
+                    if TMH.activeModules.factions then TMH.activeModules.factions:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track " .. faction.name .. " reputation")
@@ -389,17 +389,17 @@ local function RegisterConfig()
         end
         
         -- Generate minor factions dynamically from data.lua
-        if THH.Data.Factions and THH.Data.Factions.minor then
+        if TMH.Data.Factions and TMH.Data.Factions.minor then
             layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Minor Factions (Friendship)"))
-            for _, faction in ipairs(THH.Data.Factions.minor) do
+            for _, faction in ipairs(TMH.Data.Factions.minor) do
                 local factionId = tostring(faction.id)
                 local setting = Settings.RegisterProxySetting(category, 
-                    "TamukosTwwHelper.modules.factions." .. factionId,
+                    "TamukosMidnightHelper.modules.factions." .. factionId,
                     Settings.VarType.Boolean, faction.name, true,
-                    function() return THH.db.modules.factions[factionId] end,
+                    function() return TMH.db.modules.factions[factionId] end,
                     function(value)
-                        THH.db.modules.factions[factionId] = value
-                        if THH.activeModules.factions then THH.activeModules.factions:Update() end
+                        TMH.db.modules.factions[factionId] = value
+                        if TMH.activeModules.factions then TMH.activeModules.factions:Update() end
                     end
                 )
                 Settings.CreateCheckbox(category, setting, "Track " .. faction.name .. " friendship")
@@ -412,7 +412,7 @@ end
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent", function(_, event, addonName)
-    if addonName == "TamukosTwwHelper" then
+    if addonName == "TamukosMidnightHelper" then
         RegisterConfig()
         f:UnregisterEvent("ADDON_LOADED")
     end

@@ -1,4 +1,4 @@
-local addonName, THH = ...
+local addonName, TMH = ...
 
 --[[
 ===============================================================================
@@ -25,7 +25,7 @@ Version: 1.0
 local CharacterStatsModule = {}
 
 -- Get stat definitions from data.lua
-local STATS = THH.Data.CharacterStats
+local STATS = TMH.Data.CharacterStats
 
 function CharacterStatsModule:Initialize()
     self.activeBars = {}
@@ -37,53 +37,53 @@ end
 function CharacterStatsModule:Enable()
     -- Create module header
     if not self.headerCreated then
-        THH:CreateModuleHeader("characterstats", "Character Stats")
+        TMH:CreateModuleHeader("characterstats", "Character Stats")
         self.headerCreated = true
     end
     
     self:Update()
     
     -- Register for stat change events
-    THH:RegisterEvent("UNIT_STATS", function(event, unit)
+    TMH:RegisterEvent("UNIT_STATS", function(event, unit)
         if unit == "player" then
             self:Update()
         end
     end)
-    THH:RegisterEvent("COMBAT_RATING_UPDATE", function()
+    TMH:RegisterEvent("COMBAT_RATING_UPDATE", function()
         self:Update()
     end)
-    THH:RegisterEvent("PLAYER_EQUIPMENT_CHANGED", function()
+    TMH:RegisterEvent("PLAYER_EQUIPMENT_CHANGED", function()
         self:Update()
     end)
-    THH:RegisterEvent("UPDATE_INVENTORY_DURABILITY", function()
+    TMH:RegisterEvent("UPDATE_INVENTORY_DURABILITY", function()
         self:Update()
     end)
     
     -- Start update timer
-    self.updateTimer = THH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
+    self.updateTimer = TMH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
 end
 
 function CharacterStatsModule:Disable()
     if self.updateTimer then
-        THH:CancelTimer(self.updateTimer)
+        TMH:CancelTimer(self.updateTimer)
         self.updateTimer = nil
     end
     
     -- Hide all bars
     for barId, _ in pairs(self.activeBars) do
-        THH:RemoveProgressBar(barId)
+        TMH:RemoveProgressBar(barId)
     end
     self.activeBars = {}
     
     -- Remove header
     if self.headerCreated then
-        THH:RemoveProgressBar("header_characterstats")
+        TMH:RemoveProgressBar("header_characterstats")
         self.headerCreated = false
     end
 end
 
 function CharacterStatsModule:Update()
-    if not THH.db.modules.characterstats or not THH.db.modules.characterstats.enabled then
+    if not TMH.db.modules.characterstats or not TMH.db.modules.characterstats.enabled then
         return
     end
     
@@ -93,7 +93,7 @@ function CharacterStatsModule:Update()
     end
     self.lastUpdate = currentTime
     
-    local config = THH.db.modules.characterstats
+    local config = TMH.db.modules.characterstats
     
     -- Update primary stats (if they exist in data)
     if STATS.primary and config.showPrimary then
@@ -161,21 +161,21 @@ function CharacterStatsModule:UpdateStatBar(category, stat)
     local barId = "stat_" .. category .. "_" .. stat.id
     
     -- Use the new stat calculation helper for accurate results
-    local statData = THH.StatCalculations:CalculateStat(stat.id)
+    local statData = TMH.StatCalculations:CalculateStat(stat.id)
     
     -- Format display text using the helper
-    local displayText = THH.StatCalculations:FormatStatValue(statData, 2)
+    local displayText = TMH.StatCalculations:FormatStatValue(statData, 2)
     
     -- Get base color from theme
-    local baseColor = THH.Config:GetColorTable("modules", stat.key)
+    local baseColor = TMH.Config:GetColorTable("modules", stat.key)
     
     -- Get appropriate color (handles special cases like negative values)
-    local color = THH.StatCalculations:GetStatColor(statData, baseColor)
+    local color = TMH.StatCalculations:GetStatColor(statData, baseColor)
     
     -- Create or get bar
     local bar = self.activeBars[barId]
     if not bar then
-        bar = THH:CreateProgressBar(barId, stat.name, color, stat.sortOrder)
+        bar = TMH:CreateProgressBar(barId, stat.name, color, stat.sortOrder)
         self.activeBars[barId] = bar
     else
         -- Update sortOrder on existing bar
@@ -219,7 +219,7 @@ function CharacterStatsModule:UpdateDurabilityBar()
     end
     
     -- Color based on durability level (use theme color as base, adjust by condition)
-    local baseColor = THH.Config:GetColorTable("modules", "durability")
+    local baseColor = TMH.Config:GetColorTable("modules", "durability")
     local color
     if percentage >= 75 then
         color = {r = 0.0, g = 1.0, b = 0.0, a = 0.8}  -- Green (good)
@@ -243,7 +243,7 @@ function CharacterStatsModule:UpdateDurabilityBar()
     -- Create or get bar
     local bar = self.activeBars[barId]
     if not bar then
-        bar = THH:CreateProgressBar(barId, "Durability", baseColor, sortOrder)
+        bar = TMH:CreateProgressBar(barId, "Durability", baseColor, sortOrder)
         self.activeBars[barId] = bar
     else
         -- Update sortOrder on existing bar
@@ -256,7 +256,7 @@ end
 
 function CharacterStatsModule:RemoveBar(barId)
     if self.activeBars[barId] then
-        THH:RemoveProgressBar(barId)
+        TMH:RemoveProgressBar(barId)
         self.activeBars[barId] = nil
     end
 end
@@ -272,7 +272,7 @@ end
 -- Register config UI (will be called after ConfigUI is initialized)
 local function RegisterConfig()
     -- Register the module enable/disable checkbox
-    THH.ConfigUI:RegisterModuleCheckbox(
+    TMH.ConfigUI:RegisterModuleCheckbox(
         "characterstats",
         "Character Stats",
         "Track character statistics (Versatility, Crit, Haste, Mastery, Speed, Leech, Avoidance, Durability)",
@@ -280,20 +280,20 @@ local function RegisterConfig()
     )
     
     -- Register the subcategory creator
-    THH.ConfigUI:RegisterModuleConfig("characterstats", function(mainCategory)
+    TMH.ConfigUI:RegisterModuleConfig("characterstats", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Character Stats")
-        THH.ConfigUI.subcategories.characterstats = category
+        TMH.ConfigUI.subcategories.characterstats = category
         
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
         
         -- Show primary stats (if they exist in data)
         if STATS.primary and #STATS.primary > 0 then
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.characterstats.showPrimary",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.characterstats.showPrimary",
                 Settings.VarType.Boolean, "Show Primary Stats", true,
-                function() return THH.db.modules.characterstats.showPrimary end,
+                function() return TMH.db.modules.characterstats.showPrimary end,
                 function(value)
-                    THH.db.modules.characterstats.showPrimary = value
-                    if THH.activeModules.characterstats then THH.activeModules.characterstats:Update() end
+                    TMH.db.modules.characterstats.showPrimary = value
+                    if TMH.activeModules.characterstats then TMH.activeModules.characterstats:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Show primary stats (Versatility, Crit, Haste, Mastery)")
@@ -301,12 +301,12 @@ local function RegisterConfig()
         
         -- Show secondary stats (if they exist in data)
         if STATS.secondary and #STATS.secondary > 0 then
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.characterstats.showSecondary",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.characterstats.showSecondary",
                 Settings.VarType.Boolean, "Show Secondary Stats", true,
-                function() return THH.db.modules.characterstats.showSecondary end,
+                function() return TMH.db.modules.characterstats.showSecondary end,
                 function(value)
-                    THH.db.modules.characterstats.showSecondary = value
-                    if THH.activeModules.characterstats then THH.activeModules.characterstats:Update() end
+                    TMH.db.modules.characterstats.showSecondary = value
+                    if TMH.activeModules.characterstats then TMH.activeModules.characterstats:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Show secondary stats (Speed, Leech, Avoidance)")
@@ -314,12 +314,12 @@ local function RegisterConfig()
         
         -- Show durability (if it exists in data)
         if STATS.equipment and STATS.equipment[1] then
-            local setting = Settings.RegisterProxySetting(category, "TamukosTwwHelper.modules.characterstats.showDurability",
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.characterstats.showDurability",
                 Settings.VarType.Boolean, "Show Durability", true,
-                function() return THH.db.modules.characterstats.showDurability end,
+                function() return TMH.db.modules.characterstats.showDurability end,
                 function(value)
-                    THH.db.modules.characterstats.showDurability = value
-                    if THH.activeModules.characterstats then THH.activeModules.characterstats:Update() end
+                    TMH.db.modules.characterstats.showDurability = value
+                    if TMH.activeModules.characterstats then TMH.activeModules.characterstats:Update() end
                 end
             )
             Settings.CreateCheckbox(category, setting, "Show equipment durability percentage")
@@ -391,17 +391,17 @@ function CharacterStatsModule:SetupStatTooltip(bar, stat, statData)
 end
 
 -- Register the module with the main addon
-THH:RegisterModule("characterstats", CharacterStatsModule)
+TMH:RegisterModule("characterstats", CharacterStatsModule)
 
 -- Register config when ConfigUI is available
-if THH.ConfigUI then
+if TMH.ConfigUI then
     RegisterConfig()
 else
     -- Wait for ConfigUI to be initialized
     local frame = CreateFrame("Frame")
     frame:RegisterEvent("ADDON_LOADED")
     frame:SetScript("OnEvent", function(self, event, loadedAddon)
-        if loadedAddon == addonName and THH.ConfigUI then
+        if loadedAddon == addonName and TMH.ConfigUI then
             RegisterConfig()
             self:UnregisterAllEvents()
         end
