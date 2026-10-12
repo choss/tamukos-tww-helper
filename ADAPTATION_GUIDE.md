@@ -43,8 +43,8 @@ TMH.Data.AutoVisibilityZones = {
 ```
 
 **Result:** Settings will now show:
-- "Show in Dragonflight Zones" instead of "Show in Khaz Algar"
-- "Show Outside Dragonflight Zones" instead of "Show Outside Khaz Algar"
+- "Show in Dragonflight Zones" instead of "Show in Quel'Thalas"
+- "Show Outside Dragonflight Zones" instead of "Show Outside Quel'Thalas"
 
 ### Optionally Change Slash Commands:
 
@@ -56,8 +56,7 @@ TMH.Data.SlashCommands = {
         "/dfhelper",       -- Change secondary command  
     },
     config = {
-        "/dfhconfig",
-        "/dfh config",
+        "/dfhconfig",      -- one word only; "/dfh config" is handled by the main command
     }
 }
 ```
@@ -72,7 +71,7 @@ To create a completely separate addon (e.g., "MyDFHelper"), use the rename scrip
 .\rename-addon.ps1 `
     -NewAddonName "MyDFHelper" `
     -NewNamespace "DFH" `
-    -NewSavedVars "MyDFHelperSV" `
+    -NewSavedVars "MyDFHelperDB" `
     -NewTitle "My Dragonflight Helper" `
     -NewAuthor "YourName"
 ```
@@ -87,17 +86,17 @@ Then edit `data.lua` in the new addon to track Dragonflight zones.
    ```lua
    /dump C_Map.GetBestMapForUnit("player")
    ```
-   Returns: `2248` (your current zone's map ID)
+   Returns: `2395` (your current zone's map ID)
 
 2. **Get zone info:**
    ```lua
-   /dump C_Map.GetMapInfo(2248)
+   /dump C_Map.GetMapInfo(2395)
    ```
    Returns: Table with `mapID`, `name`, `parentMapID`, `mapType`
 
 3. **Walk up to continent:**
    ```lua
-   /dump C_Map.GetMapInfo(C_Map.GetMapInfo(2248).parentMapID)
+   /dump C_Map.GetMapInfo(C_Map.GetMapInfo(2395).parentMapID)
    ```
    Keep running with each parent until you find the continent
 
@@ -105,6 +104,7 @@ Then edit `data.lua` in the new addon to track Dragonflight zones.
 
 - **Wowhead:** Check zone pages for map IDs
 - **WoWpedia:** Map ID lists for each expansion
+- **wago.tools:** The game's own `UiMap` table (https://wago.tools/db2/UiMap)
 
 ### Method 3: Browse All Maps
 
@@ -194,7 +194,17 @@ This means:
 
 ## Common Map IDs by Expansion
 
-### The War Within (Current)
+### Midnight (Current)
+- **2537** - Quel'Thalas (continent)
+- **2395** - Eversong Woods
+- **2393** - Silvermoon City (city)
+- **2437** - Zul'Aman
+- **2413** - Harandar
+- **2405** - Voidstorm
+- **2424** - Isle of Quel'Danas
+- **2512** - The Coiled Isle (Season 2)
+
+### The War Within
 - **2274** - Khaz Algar (continent)
 - **2248** - Isle of Dorn
 - **2214** - The Ringing Deeps
@@ -238,7 +248,7 @@ This means:
 After updating `data.lua`:
 
 1. **/reload** in-game
-2. Open settings: `/tmh` → Interface → Tamuko's Midnight Helper
+2. Open settings: `/tmh config` (or Options → AddOns → Tamuko's Midnight Helper)
 3. Check "Auto Visibility" section:
    - Should show "Show in [Your displayName]"
    - Should show "Show Outside [Your displayName]"
@@ -254,12 +264,14 @@ If you're adapting for a different expansion, you'll also want to update:
 
 ### Tracked Content (`data.lua`)
 
-- **Timers:** Remove TWW events, add your expansion's events
+- **Timers:** Replace the event POI IDs in `TMH.Data.Timers` (the schedule itself comes from the game)
+- **Delve zones:** List your expansion's zones in `TMH.Data.DelveZones` (delves are read from the game)
 - **Currencies:** Change to your expansion's currencies
 - **Factions:** Update reputation factions
 - **Weekly Quests:** Change quest IDs
-- **Delves/Locations:** Update to your expansion's content
-- **Professions:** Usually expansion-agnostic, but check activity IDs
+- **Rares:** Replace `TMH.Data.Rares` and `TMH.Data.RareZones`
+- **Professions:** Replace the activity quest IDs in `TMH.Data.Professions`
+- **Mythic+:** Add new dungeons to `TMH.Data.DungeonAbbreviations`
 
 ### Visual Theme (`theme.lua`)
 
@@ -271,14 +283,14 @@ If you're adapting for a different expansion, you'll also want to update:
 - Adjust which modules are enabled by default
 - Update default positions if needed
 
-## Migration Path: TWW → Dragonflight Example
+## Migration Path: Midnight → Dragonflight Example
 
 ```powershell
 # 1. Create a copy for Dragonflight
 .\rename-addon.ps1 `
     -NewAddonName "TamukosDFHelper" `
     -NewNamespace "TDH" `
-    -NewSavedVars "TamukosDFHelperSV" `
+    -NewSavedVars "TamukosDFHelperDB" `
     -NewTitle "Tamuko's DF Helper" `
     -NewAuthor "Tamuko"
 
@@ -293,7 +305,7 @@ If you're adapting for a different expansion, you'll also want to update:
 ```
 
 Now you have two addons:
-- **TamukosMidnightHelper** - Tracks The War Within content
+- **TamukosMidnightHelper** - Tracks Midnight content
 - **TamukosDFHelper** - Tracks Dragonflight content
 
 Both can run simultaneously!
@@ -315,7 +327,7 @@ You **don't need to edit** auto_visibility.lua - it automatically reads from `da
 - Add that map ID to `zoneIDs`
 - Or add the zone name to `zoneNames`
 
-### Settings still show "Khaz Algar"
+### Settings still show "Quel'Thalas"
 - Check `displayName` in `data.lua`
 - **/reload** to refresh settings UI
 
@@ -338,22 +350,22 @@ TMH.Data.AutoVisibilityZones = {
     
     -- Multiple continents
     continentIDs = {
+        2537,  -- Quel'Thalas (Midnight)
         2274,  -- Khaz Algar (TWW)
-        1978,  -- Dragon Isles (Dragonflight)
     },
     
     -- All zones from both
     zoneIDs = {
+        -- Midnight zones
+        2395, 2393, 2437, 2413, 2405, 2424,
         -- TWW zones
         2248, 2214, 2215, 2213, 2339,
-        -- Dragonflight zones
-        2022, 2023, 2024, 2025, 2112,
     },
     
     zoneNames = {
         -- Combined names
+        ["Quel'Thalas"] = true,
         ["Khaz Algar"] = true,
-        ["Dragon Isles"] = true,
         -- etc.
     }
 }

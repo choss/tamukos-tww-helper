@@ -37,51 +37,68 @@ TMH.Config = {
         },
         -- Module-specific colors
         modules = {
-            -- Timers
-            beledars_shadow = {148/255, 130/255, 201/255, 0.8},  -- Purple
-            theater_troupe = {11/255, 182/255, 205/255, 0.8},     -- Cyan
+            -- Event timers (keys match TMH.Data.Timers, camelCase -> snake_case)
+            soiree = {0.95, 0.75, 0.30, 0.8},          -- Gold
+            stormarion = {0.45, 0.55, 0.95, 0.8},      -- Storm Blue
+            abundance = {0.40, 0.80, 0.35, 0.8},       -- Green
+            legends = {0.30, 0.75, 0.60, 0.8},         -- Teal
+            void_assaults = {0.55, 0.30, 0.85, 0.8},   -- Void Purple
+            curse_surge = {0.35, 0.80, 0.30, 0.8},     -- Venom Green
+            nymrissa = {0.20, 0.60, 0.85, 0.8},        -- Sea Blue
+            other_event = {0.60, 0.60, 0.60, 0.8},     -- Gray
             -- Factions
-            assembly_of_the_deeps = {0.8, 0.6, 0.2, 0.8},  -- Orange-Brown
-            council_of_dornogal = {0.6, 0.7, 0.9, 0.8},    -- Light Blue
-            hallowfall_arathi = {0.9, 0.8, 0.3, 0.8},      -- Yellow
-            severed_threads = {0.6, 0.3, 0.8, 0.8},        -- Purple
-            brann_bronzebeard = {0.8, 0.5, 0.3, 0.8},      -- Brown-Orange
-            the_general = {0.7, 0.3, 0.3, 0.8},            -- Red
-            the_vizier = {0.4, 0.6, 0.8, 0.8},             -- Blue
-            the_weaver = {0.5, 0.7, 0.5, 0.8},             -- Green
+            silvermoon_court = {0.85, 0.20, 0.25, 0.8},  -- Crimson
+            amani_tribe = {0.35, 0.70, 0.30, 0.8},       -- Jungle Green
+            harati = {0.30, 0.75, 0.65, 0.8},            -- Teal
+            singularity = {0.55, 0.30, 0.85, 0.8},       -- Void Purple
+            zuljarra = {0.40, 0.80, 0.30, 0.8},          -- Venom Green
+            delves_season = {0.043, 0.714, 0.804, 0.8},  -- Cyan
+            ritual_sites = {0.70, 0.35, 0.65, 0.8},      -- Magenta
+            preyhunter = {0.70, 0.25, 0.20, 0.8},        -- Blood Red
+            captain_tokka = {0.85, 0.60, 0.30, 0.8},     -- Orange
             -- Delves
             current_zone = {0, 1, 0, 0.8},  -- Green
             other_zone = {1, 1, 0, 0.8},     -- Yellow
             -- Vault
             claimable = {1, 0.82, 0, 0.8},  -- Gold
             activity = {0.4, 0.7, 1.0, 0.8}, -- Blue
+            -- Crests (item quality colors)
+            crest_adventurer = {0.62, 0.62, 0.62, 0.8},  -- Gray
+            crest_veteran = {0.12, 1.0, 0.0, 0.8},       -- Green
+            crest_champion = {0.0, 0.44, 0.87, 0.8},     -- Blue
+            crest_hero = {0.64, 0.21, 0.93, 0.8},        -- Purple
+            crest_myth = {1.0, 0.50, 0.0, 0.8},          -- Orange
             -- Currency
-            weathered = {0.180, 0.729, 0.125, 0.8},  -- Green
-            carved = {0.537, 0.776, 0.078, 0.8},     -- Yellow-Green
-            runed = {0.902, 0.557, 0.031, 0.8},      -- Orange
-            gilded = {0.780, 0.122, 0.059, 0.8},     -- Red
             honor = {0.93, 0.67, 0.27, 0.8},         -- Gold
             conquest = {0.93, 0.67, 0.27, 0.8},      -- Gold
-            valorstones = {0.67, 0.73, 0.80, 0.8},   -- Gray-Blue
             coffer_key = {0.79, 0.51, 0.26, 0.8},    -- Brown
-            spark = {0.59, 0.37, 0.67, 0.8},         -- Purple
-            fractured_spark = {0.44, 0.34, 0.74, 0.8}, -- Dark Purple
-            resonance = {0.98, 0.58, 0.17, 0.8},     -- Orange
-            kej = {0.88, 0.82, 0.69, 0.8},           -- Tan
-            merit = {0.58, 0.72, 0.69, 0.8},         -- Teal
-            acuity = {0.34, 0.59, 0.71, 0.8},        -- Blue
             shard = {0.58, 0.62, 0.77, 0.8},         -- Light Blue
-            odd_glob_of_wax = {0.82, 0.45, 0.16, 0.8},  -- Orange-Brown
-            radiant_remnant = {0.78, 0.69, 0.31, 0.8},  -- Yellow-Gold
+            voidlight_marl = {0.55, 0.40, 0.85, 0.8}, -- Purple
+            manaflux = {0.40, 0.80, 0.35, 0.8},      -- Venom Green
+            spark = {0.59, 0.37, 0.67, 0.8},         -- Purple
+            undercoin = {0.70, 0.60, 0.35, 0.8},     -- Bronze
+            mana_crystals = {0.35, 0.70, 0.95, 0.8}, -- Arcane Blue
+            dundun = {0.85, 0.55, 0.30, 0.8},        -- Orange
+            voidcore = {0.45, 0.25, 0.70, 0.8},      -- Dark Purple
+            corrosive_coin = {0.50, 0.75, 0.25, 0.8}, -- Acid Green
+            accolade = {0.80, 0.70, 0.40, 0.8},      -- Tan
+            anguish = {0.60, 0.20, 0.30, 0.8},       -- Dark Red
+            insignia = {0.50, 0.45, 0.70, 0.8},      -- Dusk
+            arcana = {0.40, 0.60, 0.95, 0.8},        -- Blue
+            void_sample = {0.55, 0.30, 0.85, 0.8},   -- Purple
+            pearls = {0.85, 0.85, 0.95, 0.8},        -- Pearl
+            illusionary_coin = {0.75, 0.55, 0.90, 0.8}, -- Lilac
+            party_favor = {0.95, 0.60, 0.75, 0.8},   -- Pink
             bloody_tokens = {0.48, 0.20, 0.22, 0.8},    -- Dark Red
             mark_of_honor = {0.67, 0.48, 0.14, 0.8},    -- Gold-Brown
             -- Weekly
+            unity_weekly = {0.95, 0.80, 0.35, 0.8},        -- Gold
             pvp_weekly = {0.627, 0.271, 0.812, 0.8},       -- Purple
             dungeon_weekly = {0.635, 0.404, 0.251, 0.8},   -- Brown
-            worldsoul_weekly = {0.694, 0.188, 0.133, 0.8}, -- Red
-            awakening_machine = {0.635, 0.404, 0.251, 0.8}, -- Brown
-            spreading_the_light = {0.988, 0.953, 0.306, 0.8}, -- Yellow
-            rollin_down = {0.043, 0.714, 0.804, 0.8},      -- Cyan
+            world_boss = {0.694, 0.188, 0.133, 0.8},       -- Red
+            coiled_isle = {0.35, 0.80, 0.30, 0.8},         -- Venom Green
+            void_assault = {0.55, 0.30, 0.85, 0.8},        -- Void Purple
+            prey = {0.70, 0.25, 0.20, 0.8},                -- Blood Red
             archives = {0.0, 0.333, 0.557, 0.8},           -- Dark Blue
             delves = {0.043, 0.714, 0.804, 0.8},           -- Cyan
             -- Rares

@@ -1,24 +1,26 @@
 # Tamuko's Midnight Helper
 
-A lightweight World of Warcraft addon that collects weekly/seasonal chores and progress into a clean, compact set of progress bars. Built for The War Within, adaptable to other expansions.
+A lightweight World of Warcraft addon that collects weekly/seasonal chores and progress into a clean, compact set of progress bars. Built for **Midnight Season 2 (patch 12.1)**, adaptable to other expansions.
+
+This is the Midnight fork of [Tamuko's TWW Helper](https://github.com/choss/tamukos-tww-helper). The port to Midnight (new data, API updates and bug fixes) was made by Claude Code and has not been tested in-game yet. Please report anything that looks wrong.
 
 > Disclaimer: This addon (and its documentation) is vibe coded. It’s pragmatic, iterated quickly, and may evolve without ceremony. Expect sharp edges. Use at your own risk and enjoy the vibes.
 
 ## Features
 - Unified progress UI with module headers and compact bars
 - Modules (enable/disable individually):
-  - Timers: Beledar's Shadow, Theater Troupe
-  - Bountiful Delves: 15 delves across TWW zones, waypoints
-  - Factions: 8 TWW major/minor factions with renown progress
-  - Great Vault: M+, Raid, Delves tiers
-  - Currency: Crests, PvP sets, individual items/currencies
-  - Weekly Quests: 10+ weekly activities
-  - Professions: 11 professions × 6 activity types (chest, treatise, etc.)
-  - Mythic+: Party/Raid/Guild keystones via libraries, own key fallback
-  - Rares: 60+ rares with tooltips and waypoints
-  - Character Stats: 30+ stats grouped by category
+  - **Event Timers**: Saltheril's Soiree, Stormarion Assault, Abundance, Legends of the Haranir, Void Assaults, Curse Surge and Lair: Nymrissa Wavecaller, with exact times from the game's event schedule (any other scheduled event can be shown too), optional alerts 5 minutes before the start
+  - **Bountiful Delves**: read live from the game for all Midnight zones (incl. The Coiled Isle and Vaults of Atal'Utek), coordinates and waypoints
+  - **Factions**: Silvermoon Court, Amani Tribe, Hara'ti, The Singularity, Zul'jarra's Forces, Delves: Season 2, Ritual Sites, Preyhunter's Journey and Captain Tokka
+  - **Great Vault**: M+, Raid, Delves tiers
+  - **Currency**: Mistcrests, PvP, Coffer Keys and Season 2 currencies/items
+  - **Weekly Activities**: 17 weeklies, e.g. the Midnight weekly quest (shows which one is active), weekly dungeon, Special Assignments, world bosses, Purging the Vaults, Turn Back the Surge, Void Invasion Showdown
+  - **Professions**: Treatise, trainer weekly, knowledge drops and Darkmoon Faire for all 11 professions
+  - **Mythic+**: Party/Raid/Guild keystones via libraries, own key fallback, Midnight dungeon abbreviations
+  - **Rares**: 103 Midnight rares in 10 zones with weekly reputation tracking, tooltips and waypoints
+  - **Character Stats**: secondary and tertiary stats plus durability
 - Auto-Visibility: Show/hide the frame based on zone, instances, or resting
-- Data-driven configuration for zones and slash commands
+- Data-driven configuration in `data.lua`
 - Minimal dependencies (LibSharedMedia optional)
 
 ## Installation
@@ -28,7 +30,7 @@ A lightweight World of Warcraft addon that collects weekly/seasonal chores and p
 
 ## Screenshots
 
-![Tamuko's Midnight Helper UI](Images/TWW-Window.png)
+![Tamuko's Midnight Helper UI (The War Within version)](Images/TWW-Window.png)
 
 ## Usage
 - Toggle and utilities (defaults):
@@ -39,20 +41,20 @@ A lightweight World of Warcraft addon that collects weekly/seasonal chores and p
   - `/tmh delves` — Delves debug output
   - `/tmh keys` — Mythic+ library status
   - `/tmh waypoint` — Clear delve waypoints
-  - `/tmh config` — Open the settings UI
-- Open Settings via Interface → AddOns → Tamuko's Midnight Helper.
+  - `/tmh config` or `/tmhconfig` — Open the settings UI
+- Open Settings via Options → AddOns → Tamuko's Midnight Helper.
 
 Note: Slash commands are configurable. See Configuration → Data-Driven below.
 
 ## Auto-Visibility
-Settings: Interface → AddOns → Tamuko's Midnight Helper → Auto Visibility
+Settings: Options → AddOns → Tamuko's Midnight Helper → Auto Visibility
 - Enable Auto Visibility
 - Show in <DisplayName> (zones/continent)
 - Show Outside <DisplayName> (bypass zone restriction)
 - Show in Dungeons/Raids/Delves
 - Show While Resting
 
-Behavior: All enabled toggles act as requirements. Example: If "Show in Dungeons/Raids/Delves" is enabled, the UI shows only inside instances, even if you also allow showing outside tracked zones.
+Behavior: Each enabled "Show ..." option is a place where the frame appears; it shows when any of them applies. Example: with "Show in Quel'Thalas" and "Show in Dungeons/Raids/Delves" enabled, the frame shows in the Midnight zones and inside instances, and hides elsewhere. With none of them enabled the frame always shows.
 
 ## Configuration (Data-Driven)
 Key configuration lives in `TamukosMidnightHelper/data.lua`:
@@ -60,10 +62,10 @@ Key configuration lives in `TamukosMidnightHelper/data.lua`:
 - Auto-visibility zones (labels/IDs/names):
 ```lua
 TMH.Data.AutoVisibilityZones = {
-  displayName = "Khaz Algar",     -- Shown in the settings UI
-  continentIDs = { 2274 },         -- Root continent map IDs
-  zoneIDs = { 2248, 2214, 2215 },  -- Specific zone IDs
-  zoneNames = { ["Khaz Algar"] = true } -- Fallback name matching
+  displayName = "Quel'Thalas",           -- Shown in the settings UI
+  continentIDs = { 2537 },               -- Root continent map IDs
+  zoneIDs = { 2395, 2393, 2437, 2413 },  -- Specific zone IDs
+  zoneNames = { ["Quel'Thalas"] = true } -- Fallback name matching
 }
 ```
 
@@ -71,31 +73,34 @@ TMH.Data.AutoVisibilityZones = {
 ```lua
 TMH.Data.SlashCommands = {
   main = { "/tmh", "/tamukosmidnight" },
-  config = { "/tmhconfig", "/tmh config" }
+  config = { "/tmhconfig" }
 }
 ```
-These are registered automatically by the addon; change them here to customize your commands.
+These are registered automatically by the addon; change them here to customize your commands. WoW slash commands can't contain spaces; `/tmh config` is handled by the main command.
 
+- Event timers, delve zones, factions, currencies, weekly quests, professions, dungeon abbreviations and rares are all tables in `data.lua`. The IDs were checked against the game's data tables for build 12.1.0.69933.
 - Default settings live in `TamukosMidnightHelper/defaults.lua` (module toggles, UI defaults, auto visibility flags).
 
 ## Adapting to Other Expansions
-This addon is expansion-agnostic via the data layer. To switch from TWW to another expansion (e.g., Dragonflight), update `AutoVisibilityZones` and your data tables.
+This addon is expansion-agnostic via the data layer. To switch to another expansion, update `AutoVisibilityZones` and your data tables.
 - See the step-by-step: `ADAPTATION_GUIDE.md`
 
 ## Forking / Renaming
 Want a standalone addon with a new name and namespace?
-- Use the script: `rename-addon.ps1`
-- Follow: `FORKING_GUIDE.md` for a complete checklist (TOC, SavedVariables, namespace, slash commands in data.lua)
+- Use the script: `rename-addon.ps1` (renames the folder, TOC, global table, frame names, SavedVariables and slash commands)
+- Follow: `FORKING_GUIDE.md` for a complete checklist
 
 ## Troubleshooting
 - Help text: Running `/tmh` with no parameters prints available commands.
-- Nothing prints in chat? Enable debug in settings, or note that user-facing help is printed regardless of debug.
-- Auto-visibility doesn’t show in Dornogal? Zone detection uses IDs and a parent-chain; Dornogal (2339) is included by default.
+- Nothing prints in chat? Enable debug in settings, or note that slash command output is printed regardless of debug.
+- Event timers empty right after login? The game loads the event schedule on demand; the timers fill in a few seconds later.
+- Character stats stop updating in combat? Midnight hides stat values from addons while they're restricted; the bars keep the last known values until stats can be read again.
 - Mythic+ guild keys not showing? Requires LibKeystone or LibOpenRaid with guildmates broadcasting.
-- SavedVariables: `WTF/Account/<Account>/SavedVariables/TamukosMidnightHelper.lua`
+- SavedVariables (per character): `WTF/Account/<Account>/<Realm>/<Character>/SavedVariables/TamukosMidnightHelper.lua`
 
 ## Credits & Inspiration
 - Inspired by Haldu's WeakAura. This addon began as a native-addon reimplementation of the ideas in the original aura and keeps the same spirit while providing a lightweight, modular codebase.
+- Midnight data cross-checked with the game's data tables (wago.tools) and the addons SavedInstances, WeeklyRewards, Midnight-Routine and HandyNotes: Midnight.
 
 ## Contributing
 PRs and issues welcome. Keep changes minimal, focused, and aligned with the module architecture.

@@ -5,63 +5,74 @@ local TMH = TamukosMidnightHelper
 ===============================================================================
 RARES MODULE
 ===============================================================================
-Tracks rare spawn completions across TWW zones.
+Tracks rare spawn kills across the Midnight zones.
+The rares and zones are listed in TMH.Data.Rares / TMH.Data.RareZones (data.lua).
+
+Every rare has a kill-tracking quest (questID); most also have a once-per-week
+reputation reward quest (weeklyQuestID). With "Weekly Reputation" on, a rare
+counts as done once its weekly reward was earned.
 
 Features:
-- Daily/Weekly rare tracking
-- Per-zone filtering
+- Per-zone grouping with optional zone headers
+- Current zone filter
 - Hide completed rares
-- Coordinate display for waypoints
-- Account-wide or per-character tracking
-
-Zones:
-- Azj-Kahet (2255)
-- Hallowfall (2215)
-- Isle of Dorn (2248)
-- The Ringing Deeps (2214)
+- Coordinates and Ctrl + Left Click waypoints
 
 Uses APIs:
 - C_QuestLog.IsQuestFlaggedCompleted() for completion tracking
 - C_Map.GetBestMapForUnit() for current zone detection
 
 Author: Tamuko
-Version: 1.0
+Version: 2.0
 ===============================================================================
 --]]
 
 local RaresModule = {}
 
--- Get rare spawn database from TMH.Data
 RaresModule.rares = TMH.Data.Rares or {}
-
--- Get zone mapping from TMH.Data
 RaresModule.zones = TMH.Data.RareZones or {}
+
+local UPDATE_INTERVAL = 5
+local ZONE_HEADER_COLOR = {r = 0.6, g = 0.6, b = 0.6, a = 0.8}
+
+-- Rares in display order (manual sortOrder first, then zone, then name);
+-- position = sortOrder for the bars so zone headers stay above their rares
+local SORTED_RARES = {}
+for _, rare in ipairs(RaresModule.rares) do
+    table.insert(SORTED_RARES, rare)
+end
+table.sort(SORTED_RARES, function(a, b)
+    if a.sortOrder and b.sortOrder then
+        return a.sortOrder < b.sortOrder
+    elseif a.sortOrder then
+        return true
+    elseif b.sortOrder then
+        return false
+    elseif a.zone ~= b.zone then
+        return a.zone < b.zone
+    else
+        return a.name < b.name
+    end
+end)
 
 function RaresModule:Initialize()
     self.activeBars = {}
-    self.lastUpdate = 0
-    self.updateInterval = 5 -- Update every 5 seconds
     self.headerCreated = false
 end
 
 function RaresModule:Enable()
-    -- Create module header
     if not self.headerCreated then
         TMH:CreateModuleHeader("rares", "Rare Spawns")
         self.headerCreated = true
     end
-    
-    -- Register for events
+
     TMH:RegisterEvent("QUEST_LOG_UPDATE", function() self:Update() end)
     TMH:RegisterEvent("ZONE_CHANGED", function() self:Update() end)
     TMH:RegisterEvent("ZONE_CHANGED_INDOORS", function() self:Update() end)
     TMH:RegisterEvent("ZONE_CHANGED_NEW_AREA", function() self:Update() end)
-    
-    -- Initial update
+
     self:Update()
-    
-    -- Start update timer
-    self.updateTimer = TMH:ScheduleRepeatingTimer(function() self:Update() end, self.updateInterval)
+    self.updateTimer = TMH:ScheduleRepeatingTimer(function() self:Update() end, UPDATE_INTERVAL)
 end
 
 function RaresModule:Disable()
@@ -69,14 +80,12 @@ function RaresModule:Disable()
         TMH:CancelTimer(self.updateTimer)
         self.updateTimer = nil
     end
-    
-    -- Hide all bars
-    for barId, _ in pairs(self.activeBars) do
+
+    for barId in pairs(self.activeBars) do
         TMH:RemoveProgressBar(barId)
     end
     self.activeBars = {}
-    
-    -- Remove header
+
     if self.headerCreated then
         TMH:RemoveProgressBar("header_rares")
         self.headerCreated = false
@@ -86,35 +95,67 @@ end
 function RaresModule:GetCurrentZone()
     local mapID = C_Map.GetBestMapForUnit("player")
     if not mapID then return nil end
-    
-    -- Map zone IDs to our zone numbers
+
     for zoneNum, zoneInfo in pairs(self.zones) do
         if zoneInfo.zoneID == mapID then
             return zoneNum
         end
     end
-    
+
     return nil
 end
 
+-- Quest that decides "done": the weekly reputation quest when enabled and present
+function RaresModule:GetTrackingQuest(rare)
+    if TMH.db.modules.rares.weekly and rare.weeklyQuestID then
+        return rare.weeklyQuestID
+    end
+    return rare.questID
+end
+
 function RaresModule:IsRareCompleted(rare)
-    return C_QuestLog.IsQuestFlaggedCompleted(rare.questID)
+    return C_QuestLog.IsQuestFlaggedCompleted(self:GetTrackingQuest(rare))
 end
 
 function RaresModule:SetWaypoint(rare)
     if not rare or not rare.x or not rare.y or not rare.zone then
         return
     end
-    
+
     local zoneInfo = self.zones[rare.zone]
-    if not zoneInfo then
+    if not zoneInfo or not C_Map.CanSetUserWaypointOnMap(zoneInfo.zoneID) then
         return
     end
-    
-    C_Map.ClearUserWaypoint()
+
     local point = UiMapPoint.CreateFromCoordinates(zoneInfo.zoneID, rare.x / 100, rare.y / 100)
     C_Map.SetUserWaypoint(point)
     C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+    TMH:Print(string.format("Waypoint set for %s at %.1f, %.1f", rare.name, rare.x, rare.y), true)
+end
+
+function RaresModule:ShowTooltip(frame, rare)
+    GameTooltip:SetOwner(frame, "ANCHOR_RIGHT")
+    GameTooltip:SetText(rare.name, 1, 1, 1)
+
+    local zoneInfo = self.zones[rare.zone]
+    if zoneInfo then
+        GameTooltip:AddLine(string.format("Location: %s (%.1f, %.1f)", zoneInfo.name, rare.x, rare.y), 0.8, 0.8, 0.8, true)
+    end
+
+    local function StatusLine(label, questID)
+        local done = C_QuestLog.IsQuestFlaggedCompleted(questID)
+        GameTooltip:AddDoubleLine(label, done and "|cFF00FF00Done|r" or "|cFFFFFF00Not done|r", 1, 1, 1)
+    end
+    GameTooltip:AddLine(" ", 1, 1, 1)
+    StatusLine("Killed", rare.questID)
+    if rare.weeklyQuestID then
+        StatusLine("Weekly reputation", rare.weeklyQuestID)
+    end
+
+    GameTooltip:AddLine(" ", 1, 1, 1)
+    GameTooltip:AddLine(string.format("NPC ID: %d", rare.npcID), 0.6, 0.6, 0.6)
+    GameTooltip:AddLine("Ctrl + Left Click to set waypoint", 0.5, 0.5, 0.5)
+    GameTooltip:Show()
 end
 
 function RaresModule:Update()
@@ -122,134 +163,68 @@ function RaresModule:Update()
     if not config.enabled then
         return
     end
-    
-    local currentTime = GetTime()
-    if currentTime - self.lastUpdate < 1 then -- Throttle to once per second
-        return
-    end
-    self.lastUpdate = currentTime
-    
+
     local currentZone = self:GetCurrentZone()
     local visibleBars = {}
-    
-    -- Sort rares: manual sortOrder first (ascending), then by zone and name
-    local sortedRares = {}
-    for _, rare in ipairs(self.rares) do
-        table.insert(sortedRares, rare)
-    end
-    
-    table.sort(sortedRares, function(a, b)
-        -- Manual sortOrder takes priority
-        if a.sortOrder and b.sortOrder then
-            return a.sortOrder < b.sortOrder
-        elseif a.sortOrder then
-            return true  -- Items with sortOrder come first
-        elseif b.sortOrder then
-            return false
-        -- Default sorting: zone then name
-        elseif a.zone ~= b.zone then
-            return a.zone < b.zone
-        else
-            return a.name < b.name
-        end
-    end)
-    
-    -- Track zone headers
-    local lastZone = nil
-    
-    for _, rare in ipairs(sortedRares) do
-        -- Filter by current zone if enabled
+    local completedColor = TMH.Config:GetColorTable("modules", "completed")
+    local incompleteColor = TMH.Config:GetColorTable("modules", "incomplete")
+
+    for position, rare in ipairs(SORTED_RARES) do
         if not config.currentZoneOnly or rare.zone == currentZone then
-            -- Check completion status
             local isCompleted = self:IsRareCompleted(rare)
-            
-            -- Hide completed if enabled
+
             if not config.hideCompleted or not isCompleted then
-                -- Create zone header if needed
-                if config.showZoneHeaders and rare.zone ~= lastZone then
-                    local zoneHeaderId = "rare_zone_" .. rare.zone
-                    local zoneInfo = self.zones[rare.zone]
-                    if zoneInfo and not visibleBars[zoneHeaderId] then
-                        -- Zone headers are just text bars
-                        local zoneBar = TMH:CreateProgressBar(zoneHeaderId, zoneInfo.name, {r = 0.6, g = 0.6, b = 0.6, a = 0.8})
-                        zoneBar:UpdateProgress(100, zoneInfo.name, "")
-                        visibleBars[zoneHeaderId] = true
-                        self.activeBars[zoneHeaderId] = zoneBar  -- Track zone headers too
+                -- Zone header (one per zone, placed before the zone's first visible rare)
+                local zoneInfo = self.zones[rare.zone]
+                local zoneHeaderId = "rare_zone_" .. rare.zone
+                if config.showZoneHeaders and zoneInfo and not visibleBars[zoneHeaderId] then
+                    visibleBars[zoneHeaderId] = true
+                    local zoneBar = self.activeBars[zoneHeaderId]
+                    if not zoneBar then
+                        zoneBar = TMH:CreateProgressBar(zoneHeaderId, zoneInfo.name, ZONE_HEADER_COLOR, position * 2 - 1)
+                        self.activeBars[zoneHeaderId] = zoneBar
                     end
-                    lastZone = rare.zone
+                    if zoneBar.sortOrder ~= position * 2 - 1 then
+                        zoneBar.sortOrder = position * 2 - 1
+                        TMH.needsReposition = true
+                    end
+                    zoneBar:UpdateProgress(100, zoneInfo.name, "")
                 end
-                
-                -- Create rare bar
-                local barId = "rare_" .. rare.questID
+
+                local barId = "rare_" .. rare.npcID
                 visibleBars[barId] = true
-                
+
+                local color = isCompleted and completedColor or incompleteColor
                 local bar = self.activeBars[barId]
                 if not bar then
-                    local color = isCompleted and 
-                        TMH.Config:GetColorTable("modules", "completed") or 
-                        TMH.Config:GetColorTable("modules", "incomplete")
-                    bar = TMH:CreateProgressBar(barId, rare.name, color)
+                    bar = TMH:CreateProgressBar(barId, rare.name, color, position * 2)
                     self.activeBars[barId] = bar
-                    
-                    -- Add tooltip
-                    bar.frame:SetScript("OnEnter", function(self)
-                        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                        GameTooltip:SetText(rare.name, 1, 1, 1)
-                        
-                        local zoneInfo = RaresModule.zones[rare.zone]
-                        if zoneInfo then
-                            GameTooltip:AddLine(string.format("Location: %s (%.1f, %.1f)", 
-                                                             zoneInfo.name, rare.x, rare.y), 
-                                               0.8, 0.8, 0.8, true)
-                        end
-                        
-                        GameTooltip:AddLine(string.format("NPC ID: %d", rare.npcID), 0.6, 0.6, 0.6)
-                        GameTooltip:AddLine(string.format("Quest ID: %d", rare.questID), 0.6, 0.6, 0.6)
-                        
-                        local status = RaresModule:IsRareCompleted(rare) and 
-                                      "|cFF00FF00Completed|r" or "|cFFFFFF00Not Completed|r"
-                        GameTooltip:AddLine(" ", 1, 1, 1)
-                        GameTooltip:AddLine("Status: " .. status, 1, 1, 1)
-                        
-                        GameTooltip:AddLine(" ", 1, 1, 1)
-                        GameTooltip:AddLine("Ctrl + Left Click to set waypoint", 0.5, 0.5, 0.5)
-                        GameTooltip:Show()
+
+                    bar.frame:SetScript("OnEnter", function(frame)
+                        RaresModule:ShowTooltip(frame, rare)
                     end)
-                    
-                    bar.frame:SetScript("OnLeave", function(self)
+                    bar.frame:SetScript("OnLeave", function()
                         GameTooltip:Hide()
                     end)
-                    
-                    -- Add click handler for waypoint
                     bar.frame:SetScript("OnMouseUp", function(_, button)
                         if button == "LeftButton" and IsControlKeyDown() then
-                            self:SetWaypoint(rare)
+                            RaresModule:SetWaypoint(rare)
                         end
                     end)
                     bar.frame:EnableMouse(true)
                 end
-                
-                -- Update bar
-                local color = isCompleted and 
-                    TMH.Config:GetColorTable("modules", "completed") or 
-                    TMH.Config:GetColorTable("modules", "incomplete")
-                bar:SetBarColor(color)
-                
-                local statusText = isCompleted and "✓" or ""
-                local coordText = ""
+
+                local rightText = isCompleted and "|cFFaad371✓|r" or ""
                 if config.showCoordinates then
-                    coordText = string.format(" (%.1f, %.1f)", rare.x, rare.y)
+                    rightText = rightText .. string.format(" %.1f, %.1f", rare.x, rare.y)
                 end
-                
-                local rightText = statusText .. coordText
-                
-                bar:UpdateProgress(100, rare.name, rightText)
+
+                bar:UpdateProgress(100, rare.name, rightText, color)
             end
         end
     end
-    
-    -- Remove bars that should no longer be visible
-    for barId, _ in pairs(self.activeBars) do
+
+    for barId in pairs(self.activeBars) do
         if not visibleBars[barId] then
             TMH:RemoveProgressBar(barId)
             self.activeBars[barId] = nil
@@ -259,72 +234,38 @@ end
 
 -- Register config UI
 local function RegisterConfig()
-    -- Register the module enable/disable checkbox
     TMH.ConfigUI:RegisterModuleCheckbox(
         "rares",
         "Rare Spawns",
-        "Track rare spawn completion across TWW zones",
+        "Track rare kills across the Midnight zones",
         true
     )
-    
-    -- Register the subcategory creator
+
     TMH.ConfigUI:RegisterModuleConfig("rares", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Rare Spawns")
         TMH.ConfigUI.subcategories.rares = category
-        
+
+        local function AddCheckbox(key, name, default, tooltip)
+            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.rares." .. key,
+                Settings.VarType.Boolean, name, default,
+                function() return TMH.db.modules.rares[key] end,
+                function(value)
+                    TMH.db.modules.rares[key] = value
+                    if TMH.activeModules.rares then TMH.activeModules.rares:Update() end
+                end
+            )
+            Settings.CreateCheckbox(category, setting, tooltip)
+        end
+
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracking"))
+        AddCheckbox("weekly", "Weekly Reputation", true,
+            "Count a rare as done once its weekly reputation reward was earned (off: once its kill-tracking quest is flagged)")
+
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
-        
-        -- Hide completed
-        do
-            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.rares.hideCompleted",
-                Settings.VarType.Boolean, "Hide Completed", true,
-                function() return TMH.db.modules.rares.hideCompleted end,
-                function(value)
-                    TMH.db.modules.rares.hideCompleted = value
-                    if TMH.activeModules.rares then TMH.activeModules.rares:Update() end
-                end
-            )
-            Settings.CreateCheckbox(category, setting, "Hide completed rare spawns")
-        end
-        
-        -- Show zone headers
-        do
-            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.rares.showZoneHeaders",
-                Settings.VarType.Boolean, "Show Zone Headers", true,
-                function() return TMH.db.modules.rares.showZoneHeaders end,
-                function(value)
-                    TMH.db.modules.rares.showZoneHeaders = value
-                    if TMH.activeModules.rares then TMH.activeModules.rares:Update() end
-                end
-            )
-            Settings.CreateCheckbox(category, setting, "Show zone category headers")
-        end
-        
-        -- Current zone only
-        do
-            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.rares.currentZoneOnly",
-                Settings.VarType.Boolean, "Current Zone Only", false,
-                function() return TMH.db.modules.rares.currentZoneOnly end,
-                function(value)
-                    TMH.db.modules.rares.currentZoneOnly = value
-                    if TMH.activeModules.rares then TMH.activeModules.rares:Update() end
-                end
-            )
-            Settings.CreateCheckbox(category, setting, "Only show rares in your current zone")
-        end
-        
-        -- Show coordinates
-        do
-            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.rares.showCoordinates",
-                Settings.VarType.Boolean, "Show Coordinates", true,
-                function() return TMH.db.modules.rares.showCoordinates end,
-                function(value)
-                    TMH.db.modules.rares.showCoordinates = value
-                    if TMH.activeModules.rares then TMH.activeModules.rares:Update() end
-                end
-            )
-            Settings.CreateCheckbox(category, setting, "Display coordinates on rare bars for waypoints")
-        end
+        AddCheckbox("hideCompleted", "Hide Completed", false, "Hide completed rare spawns")
+        AddCheckbox("showZoneHeaders", "Show Zone Headers", true, "Show zone category headers")
+        AddCheckbox("currentZoneOnly", "Current Zone Only", false, "Only show rares in your current zone")
+        AddCheckbox("showCoordinates", "Show Coordinates", true, "Display coordinates on rare bars")
     end)
 end
 

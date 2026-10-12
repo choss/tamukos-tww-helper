@@ -65,31 +65,35 @@ function TMH.AutoVisibility:Evaluate()
     local cfg = TMH.db and TMH.db.ui and TMH.db.ui.autoVisibility
     if not cfg or not cfg.enabled then return end
 
-    -- Start with show = true, then hide if we don't meet enabled conditions
-    local shouldShow = true
+    -- Each enabled "show ..." option is a place where the frame shows; it shows
+    -- when any of them matches. With no option enabled the frame always shows.
+    local anyCondition = false
+    local matched = false
 
-    -- If "show in Khaz Algar" is enabled, hide when NOT in a tracked zone
-    -- UNLESS "show outside tracked zones" is also enabled
-    if cfg.showInKhazAlgar and not cfg.showOutsideTrackedZones then
-        if not IsInTrackedZone() then
-            shouldShow = false
+    if cfg.showInTrackedZones then
+        anyCondition = true
+        -- "Show outside tracked zones" lifts the zone restriction
+        if cfg.showOutsideTrackedZones or IsInTrackedZone() then
+            matched = true
         end
     end
 
-    -- If "show in instances" is enabled, hide when NOT in an instance
     if cfg.showInInstances then
+        anyCondition = true
         local inInstance, instanceType = IsInInstance()
-        if not inInstance or (instanceType ~= "party" and instanceType ~= "raid" and instanceType ~= "scenario") then
-            shouldShow = false
+        if inInstance and (instanceType == "party" or instanceType == "raid" or instanceType == "scenario") then
+            matched = true
         end
     end
 
-    -- If "show when resting" is enabled, hide when NOT resting
     if cfg.showWhenResting then
-        if not IsResting() then
-            shouldShow = false
+        anyCondition = true
+        if IsResting() then
+            matched = true
         end
     end
+
+    local shouldShow = matched or not anyCondition
 
     if TMH.SetMainFrameVisibility then
         TMH:SetMainFrameVisibility(shouldShow)
@@ -107,7 +111,6 @@ function TMH.AutoVisibility:RegisterConfig(category, layout)
             function() return TMH.db.ui.autoVisibility.enabled end,
             function(value)
                 TMH.db.ui.autoVisibility.enabled = value
-                TMH.db.ui.autoVisibility = TMH.db.ui.autoVisibility
                 if TMH.AutoVisibility and TMH.AutoVisibility.Evaluate then TMH.AutoVisibility:Evaluate() end
             end
         )
@@ -115,12 +118,11 @@ function TMH.AutoVisibility:RegisterConfig(category, layout)
     end
     do
         local zoneName = (TMH.Data and TMH.Data.AutoVisibilityZones and TMH.Data.AutoVisibilityZones.displayName) or "Tracked Zones"
-        local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.ui.autoVisibility.showInKhazAlgar",
+        local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.ui.autoVisibility.showInTrackedZones",
             Settings.VarType.Boolean, "Show in " .. zoneName, false,
-            function() return TMH.db.ui.autoVisibility.showInKhazAlgar end,
+            function() return TMH.db.ui.autoVisibility.showInTrackedZones end,
             function(value)
-                TMH.db.ui.autoVisibility.showInKhazAlgar = value
-                TMH.db.ui.autoVisibility = TMH.db.ui.autoVisibility
+                TMH.db.ui.autoVisibility.showInTrackedZones = value
                 if TMH.AutoVisibility and TMH.AutoVisibility.Evaluate then TMH.AutoVisibility:Evaluate() end
             end
         )
@@ -133,7 +135,6 @@ function TMH.AutoVisibility:RegisterConfig(category, layout)
             function() return TMH.db.ui.autoVisibility.showOutsideTrackedZones end,
             function(value)
                 TMH.db.ui.autoVisibility.showOutsideTrackedZones = value
-                TMH.db.ui.autoVisibility = TMH.db.ui.autoVisibility
                 if TMH.AutoVisibility and TMH.AutoVisibility.Evaluate then TMH.AutoVisibility:Evaluate() end
             end
         )
@@ -145,7 +146,6 @@ function TMH.AutoVisibility:RegisterConfig(category, layout)
             function() return TMH.db.ui.autoVisibility.showInInstances end,
             function(value)
                 TMH.db.ui.autoVisibility.showInInstances = value
-                TMH.db.ui.autoVisibility = TMH.db.ui.autoVisibility
                 if TMH.AutoVisibility and TMH.AutoVisibility.Evaluate then TMH.AutoVisibility:Evaluate() end
             end
         )
@@ -157,7 +157,6 @@ function TMH.AutoVisibility:RegisterConfig(category, layout)
             function() return TMH.db.ui.autoVisibility.showWhenResting end,
             function(value)
                 TMH.db.ui.autoVisibility.showWhenResting = value
-                TMH.db.ui.autoVisibility = TMH.db.ui.autoVisibility
                 if TMH.AutoVisibility and TMH.AutoVisibility.Evaluate then TMH.AutoVisibility:Evaluate() end
             end
         )

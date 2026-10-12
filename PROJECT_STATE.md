@@ -1,4 +1,40 @@
 # Tamuko's Midnight Helper - Project State Documentation
+**Date:** October 12, 2026  
+**State:** Midnight fork (v2.0) for patch 12.1 / Season 2. Made by Claude Code, not tested in-game yet.
+
+## Midnight Fork (v2.0)
+
+Forked from Tamuko's TWW Helper. Everything below "TWW history" describes the original TWW addon and is kept for reference.
+
+### What changed
+- **Rename:** `TamukosMidnightHelper` folder/TOC/global, namespace `TMH`, SavedVariables `TamukosMidnightHelperDB` (per character), slash commands `/tmh`, `/tamukosmidnight`, `/tmhconfig`. TOC Interface `120100, 120105`.
+- **Data (`data.lua`):** all tables replaced with Midnight Season 2 data, checked against the game's data tables for build 12.1.0.69933 (UiMap, MapChallengeMode, CurrencyTypes, Faction, AreaPOI, QuestLabel, QuestV2CliTask, Vignette) and cross-checked with SavedInstances, WeeklyRewards, Midnight-Routine and HandyNotes: Midnight. Entries with only one source are marked in comments.
+- **Event Timers:** rewritten on `C_EventScheduler` (the map's Events list). No epochs or region guessing; `TMH.Data.Timers` only groups event POI IDs. Unknown scheduled events can be shown under their own name. Alerts use a built-in game sound.
+- **Bountiful Delves:** delves are read per zone from `C_AreaPoiInfo.GetDelvesForMap`; names and positions come from the game. Coordinates and auto-waypoint settings now work.
+- **Professions:** data-driven from `TMH.Data.Professions` (treatise, trainer weekly, knowledge drops, Darkmoon Faire) with a per-profession ignore list in the settings.
+- **Rares:** 103 rares in 10 zones; optional weekly reputation quest as "done" state.
+- **Character Stats:** paused while `C_Secrets.ShouldUnitStatsBeSecret()` is true (Midnight secret values).
+
+### Bugs fixed
+- Event callbacks stacked up every time a module was toggled and kept running for disabled modules (now owned by the module and removed on disable)
+- Weekly activity toggles were saved under `weekly.quests` but read from `weekly`, so turning one off did nothing
+- Faction and currency checkboxes showed unticked for tracked entries (getter returned nil); "Group by Type" changed nothing
+- Faction max renown was a fixed level 25 check (now `C_MajorFactions.HasMaximumRenown`)
+- Auto-visibility required all enabled "Show in ..." options at once, so two options hid the frame almost everywhere
+- Character stat tooltips errored (tooltip owner was the bar object, not its frame)
+- Great Vault left empty gaps when the vault became claimable; "Show Icons" setting did nothing (removed)
+- Rare zone headers sorted away from their rares
+- Slash command output (`/tmh debug`, `/tmh keys`, ...) only printed with debug mode on; the `"/tmh config"` entry in the config slash list was invalid (slash commands can't contain spaces; `/tmh config` keeps working through the main command)
+- Global `ProgressBar` table could collide with other addons (now `TMH.ProgressBar`)
+- Macro button used `ActionButtonTemplate` and could error when Shift-dragging after locking
+- `rename-addon.ps1` used stale names, missed `SavedVariablesPerCharacter`, frame names and the dynamic slash registration, and wrote files with a BOM; `package-addon.ps1` used the literal `@project-version@` as version
+
+### Not verified yet
+- Everything in game. In particular: event POI grouping, the Season 2 weekly quest IDs, the gathering/disenchanting knowledge quest IDs (single source) and the Captain Tokka friendship display.
+
+---
+
+# TWW history (pre-fork)
 **Date:** November 12, 2025  
 **Session:** Module Self-Registration & Config UI Refactoring
 

@@ -39,7 +39,6 @@ local function CreateSettingsPanel()
             function() return TMH.db.debug end,
             function(value)
                 TMH.db.debug = value
-                TMH.db.debug = value
             end
         )
         Settings.CreateCheckbox(category, setting, "Show addon messages and debug output")
@@ -57,7 +56,6 @@ local function CreateSettingsPanel()
                 elseif not value and TMH.MacroButton and TMH.MacroButton.button then
                     TMH.MacroButton:Hide()
                 end
-                TMH.db.ui = TMH.db.ui
             end
         )
         Settings.CreateCheckbox(category, setting, "Show the quick-toggle button on screen")
@@ -172,10 +170,12 @@ end
 
 -- Method to open settings panel
 function TMH.ConfigUI:OpenSettings()
-    if self.category then
+    if InCombatLockdown() then
+        TMH:Print("Settings can't be opened in combat", true)
+    elseif self.category then
         Settings.OpenToCategory(self.category:GetID())
     else
-        TMH:Print("Settings panel not yet initialized!")
+        TMH:Print("Settings panel not yet initialized!", true)
     end
 end
 
@@ -187,8 +187,8 @@ if TMH.Data and TMH.Data.SlashCommands and TMH.Data.SlashCommands.config then
     end
 else
     -- Fallback if data.lua not loaded
+    -- (slash commands can't contain spaces; "/tmh config" is handled by the main command)
     SLASH_TMHCONFIG1 = "/tmhconfig"
-    SLASH_TMHCONFIG2 = "/tmh config"
 end
 SlashCmdList["TMHCONFIG"] = function()
     if TMH.ConfigUI and TMH.ConfigUI.OpenSettings then

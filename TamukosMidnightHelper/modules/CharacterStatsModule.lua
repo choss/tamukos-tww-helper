@@ -16,6 +16,8 @@ Uses APIs:
 - GetCombatRating() for secondary stats
 - GetAverageItemLevel() for durability calculation
 - GetInventoryItemDurability() for equipment condition
+- C_Secrets.ShouldUnitStatsBeSecret() to pause stat updates while the game
+  restricts stats (Midnight secret values); the last values stay visible
 
 Author: Tamuko
 Version: 1.0
@@ -157,9 +159,20 @@ function CharacterStatsModule:Update()
     end
 end
 
+-- Midnight: stat queries return secret values while stats are restricted (e.g. in
+-- combat in instances). Secret values can't be compared or formatted by addons.
+local function StatsAreSecret()
+    return C_Secrets and C_Secrets.ShouldUnitStatsBeSecret and C_Secrets.ShouldUnitStatsBeSecret()
+end
+
 function CharacterStatsModule:UpdateStatBar(category, stat)
     local barId = "stat_" .. category .. "_" .. stat.id
-    
+
+    -- Keep showing the last known values until stats can be read again
+    if StatsAreSecret() then
+        return
+    end
+
     -- Use the new stat calculation helper for accurate results
     local statData = TMH.StatCalculations:CalculateStat(stat.id)
     
@@ -330,7 +343,7 @@ end
 function CharacterStatsModule:SetupStatTooltip(bar, stat, statData)
     -- Enhanced tooltip with detailed stat information
     local function ShowTooltip()
-        GameTooltip:SetOwner(bar, "ANCHOR_RIGHT")
+        GameTooltip:SetOwner(bar.frame, "ANCHOR_RIGHT")
         GameTooltip:ClearLines()
         
         -- Main stat line
@@ -388,6 +401,7 @@ function CharacterStatsModule:SetupStatTooltip(bar, stat, statData)
     -- Set up tooltip handlers
     bar.frame:SetScript("OnEnter", ShowTooltip)
     bar.frame:SetScript("OnLeave", HideTooltip)
+    bar.frame:EnableMouse(true)
 end
 
 -- Register the module with the main addon

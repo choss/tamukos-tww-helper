@@ -4,407 +4,176 @@ This guide explains how to create your own version of this addon with a differen
 
 ## Overview
 
-To create your own version, you need to:
-1. Change the addon name throughout the codebase
-2. Change the SavedVariables name
-3. Modify or replace the tracked content
-4. Update the TOC file
+To create your own version you need to:
+1. Give the addon its own name, namespace, SavedVariables and slash commands
+2. Modify or replace the tracked content in `data.lua`
+3. Test it in game
+
+Step 1 is done by `rename-addon.ps1`. Doing it by hand is possible (see "Renaming by hand" below), but easy to get wrong.
 
 ## Step 1: Choose Your Names
 
 Decide on:
-- **Addon Name:** e.g., "MyCustomHelper" (no spaces, alphanumeric only)
-- **Display Name:** e.g., "My Custom Helper" (can have spaces)
-- **SavedVariables Name:** e.g., "MyCustomHelperSV" (must be unique, no spaces)
-- **Global Namespace:** e.g., "MCH" (short abbreviation, 2-4 characters)
+- **Addon Name:** e.g. `MyCustomHelper` (letters, digits, underscore; no spaces). Also the folder, TOC and global table name.
+- **Display Name:** e.g. `My Custom Helper` (can have spaces)
+- **SavedVariables Name:** e.g. `MyCustomHelperDB` (must be unique)
+- **Namespace:** e.g. `MCH` (2-4 letters). Used in the code and for the slash commands (`/mch`, `/mchconfig`).
 
-## Step 2: Rename the Addon Folder
+## Step 2: Run the Rename Script
 
-1. Navigate to your `Interface\AddOns\` directory
-2. Rename the folder from `TamukosMidnightHelper` to `YourAddonName`
-   - Example: `MyCustomHelper`
+From the repository folder (PowerShell):
 
-## Step 3: Update the TOC File
-
-**File:** `YourAddonName.toc`
-
-### 3.1 Rename the File
-Rename `TamukosMidnightHelper.toc` to `YourAddonName.toc`
-- Example: `MyCustomHelper.toc`
-
-### 3.2 Edit TOC Contents
-```toc
-## Interface: 110005
-## Title: Your Display Name
-## Notes: Your addon description
-## Author: Your Name
-## Version: 1.0.0
-## SavedVariables: YourSavedVariablesName
-
-# Libraries
-embeds.xml
-
-# Core files
-theme.lua
-data.lua
-defaults.lua
-main.lua
-progressbar.lua
-config_ui.lua
-
-# Modules
-modules\TimerModule.lua
-modules\BountifulDelvesModule.lua
-modules\FactionModule.lua
-modules\GreatVaultModule.lua
-modules\CurrencyModule.lua
-modules\WeeklyQuestsModule.lua
-modules\ProfessionsModule.lua
-modules\MythicPlusModule.lua
-modules\RaresModule.lua
-modules\CharacterStatsModule.lua
+```powershell
+.\rename-addon.ps1 `
+    -NewAddonName "MyCustomHelper" `
+    -NewNamespace "MCH" `
+    -NewSavedVars "MyCustomHelperDB" `
+    -NewTitle "My Custom Helper" `
+    -NewAuthor "Your Name"
 ```
 
-**Change:**
-- `## Title:` - Your addon's display name
-- `## Notes:` - Your addon's description
-- `## Author:` - Your name
-- `## SavedVariables:` - Your saved variables name (e.g., `MyCustomHelperSV`)
+Add `-Force` to skip the confirmation prompt. The script:
+- renames the folder `TamukosMidnightHelper` and the TOC file
+- replaces the SavedVariables name, the global table `TamukosMidnightHelper`, frame names, `ADDON_LOADED` checks and setting variable names
+- renames the namespace `TMH` and the slash commands (`/tmh` → `/mch`, `/tmhconfig` → `/mchconfig`, `/tamukosmidnight` → `/mycustomhelper`)
+- replaces the title in the TOC and the settings panel
+- writes all files as UTF-8 without BOM (a BOM in front of `## Interface` breaks the TOC)
 
-## Step 4: Global Find & Replace
+Review the result with `git diff`.
 
-Use a text editor with "Find in Files" capability (VS Code, Notepad++, etc.) to replace these strings across ALL Lua files:
+## Step 3: Customize Tracked Content
 
-### 4.1 Namespace Changes
-1. **Find:** `TMH` (the global table)
-   **Replace with:** `MCH` (your abbreviation)
-   **Files:** All `.lua` files
-   **Note:** This is case-sensitive! Make sure to replace exactly `TMH`, not `Thh` or `thh`
+All game data lives in `data.lua`. Each table is documented in the file; the most common changes:
 
-2. **Find:** `TamukosHelperSV`
-   **Replace with:** `YourSavedVariablesName`
-   **Files:** `main.lua`, any file that references saved variables
-   **Example:** `MyCustomHelperSV`
-
-3. **Find:** `TamukosMidnightHelper` (addon name in strings)
-   **Replace with:** `YourAddonName`
-   **Files:** All module files (in `ADDON_LOADED` event handlers)
-   **Example:** `MyCustomHelper`
-
-### 4.2 Verification Checklist
-
-After replacing, verify these critical locations:
-
-**main.lua:**
-```lua
--- Line 1: Global namespace declaration
-MCH = {}  -- Changed from TMH = {}
-
--- Saved variables initialization
-function MCH:InitializeDatabase()
-    if not MyCustomHelperSV then  -- Changed from TamukosHelperSV
-        MyCustomHelperSV = {}
-    end
-    self.db = MyCustomHelperSV
-```
-
-**All module files:**
-```lua
--- In RegisterConfig() function at the bottom
-f:SetScript("OnEvent", function(_, event, addonName)
-    if addonName == "MyCustomHelper" then  -- Changed from "TamukosMidnightHelper"
-        RegisterConfig()
-        f:UnregisterEvent("ADDON_LOADED")
-    end
-end)
-```
-
-**progressbar.lua:**
-```lua
--- Line 1
-local MCH = _G.MCH  -- Changed from local TMH = _G.TMH
-```
-
-**config_ui.lua:**
-```lua
--- Line 1
-local MCH = _G.MCH  -- Changed from local TMH = _G.TMH
-
--- Early in file
-MCH.ConfigUI = {}
-```
-
-**All other files:**
-- Every reference to `TMH.Something` should now be `MCH.Something`
-- Every reference to `TMH:Function()` should now be `MCH:Function()`
-
-## Step 5: Update Slash Commands (Optional)
-
-**File:** `data.lua` (near the top, after AutoVisibilityZones)
-
-Find the slash command configuration:
-```lua
-TMH.Data.SlashCommands = {
-    main = {
-        "/tmh",
-        "/tamukosmidnight",
-    },
-    config = {
-        "/tmhconfig",
-        "/tmh config",
-    }
-}
-```
-
-**Change to:**
-```lua
-MCH.Data.SlashCommands = {
-    main = {
-        "/mch",
-        "/mycustomhelper",
-    },
-    config = {
-        "/mchconfig",
-        "/mch config",
-    }
-}
-```
-
-Now your commands will be `/mch debug`, `/mch toggle`, `/mchconfig` to open settings, etc.
-
-## Step 6: Customize Tracked Content
-
-Now you can modify what your addon tracks by editing the data files:
-
-### 6.1 Data Configuration (`data.lua`)
-
-This file contains all the IDs, coordinates, and metadata for tracking. Examples:
-
-**Change Auto-Visibility Zones:**
+**Auto-Visibility Zones:**
 ```lua
 MCH.Data.AutoVisibilityZones = {
-    -- Display name shown in settings UI
-    displayName = "Dragonflight Zones",  -- Your expansion/content name
-    -- Root continent map IDs
-    continentIDs = {
-        1978,  -- Dragon Isles (Dragonflight continent)
-    },
-    -- Specific zone map IDs
-    zoneIDs = {
-        2022,  -- The Waking Shores
-        2023,  -- Ohn'ahran Plains
-        2024,  -- The Azure Span
-        2025,  -- Thaldraszus
-        2112,  -- Valdrakken (city)
-    },
-    -- Zone names (fallback matching)
-    zoneNames = {
-        ["Dragon Isles"] = true,
-        ["The Waking Shores"] = true,
-        ["Valdrakken"] = true,
-    }
+    displayName = "Dragonflight Zones",       -- shown in the settings UI
+    continentIDs = { 1978 },                   -- Dragon Isles
+    zoneIDs = { 2022, 2023, 2024, 2025, 2112 },
+    zoneNames = { ["Dragon Isles"] = true },  -- fallback name matching
 }
 ```
 
-**Change Timer Events:****
+**Event Timers:** start and end times come from the game's event scheduler (`C_EventScheduler`, the map's Events list). The data only groups the scheduler's map POI IDs into named events:
 ```lua
 MCH.Data.Timers = {
     myEvent = {
         name = "My Custom Event",
-        questID = 12345,        -- Your quest ID
-        interval = 7200,        -- 2 hours in seconds
-        duration = 600,         -- 10 minutes active
-        epoch = {               -- When it starts
-            NA = 1234567890,
-            EU = 1234567890,
-        },
-        color = {r = 1.0, g = 0.5, b = 0.0, a = 0.8}
-    }
+        poiIDs = {1234, 1235},   -- AreaPOI IDs of the event
+        sortOrder = 1,
+    },
+}
+```
+Add a theme color named after the key in snake_case (`myEvent` → `my_event`) or the event uses the "other" color.
+
+**Bountiful Delves:** the delves are read from the game; list the zones to scan:
+```lua
+MCH.Data.DelveZones = {
+    [1] = {name = "My Zone", zoneID = 2395, abbr = "MZ"},
 }
 ```
 
-**Change Tracked Factions:**
+**Factions:**
 ```lua
 MCH.Data.Factions = {
-    major = {
-        {id = 1234, name = "My Faction", color = {r = 1, g = 0, b = 0}},
-        -- Add your factions here
+    major = {   -- renown factions (C_MajorFactions)
+        {id = 1234, name = "My Faction", color = {r = 1, g = 0, b = 0, a = 0.8}},
     },
-    minor = {}
+    minor = {}, -- friendship factions (C_GossipInfo.GetFriendshipReputation)
 }
 ```
 
-**Change Tracked Currencies:**
+**Currencies:**
 ```lua
 MCH.Data.Currency = {
+    crests = { name = "Crests", items = { {id = 1234, name = "Tier 1", color = {r = 1, g = 1, b = 1}} }, sortOrder = 1 },
+    pvp = { name = "PvP", items = { {id = 1792, name = "Honor", color = {r = 1, g = 0.7, b = 0.3}} }, sortOrder = 2 },
     individual = {
-        {id = 1234, name = "My Currency", type = "currency", color = {r = 1, g = 1, b = 0}, enabled = true},
-        {id = 56789, name = "My Item", type = "item", color = {r = 0, g = 1, b = 1}, enabled = true},
-    }
+        {id = 1234, name = "My Currency", type = "currency", category = "Essential", color = {r = 1, g = 1, b = 0}, enabled = true},
+        {id = 56789, name = "My Item", type = "item", category = "Optional", color = {r = 0, g = 1, b = 1}, enabled = false},
+    },
 }
 ```
 
-**Change Delves/Locations:**
-```lua
-MCH.Data.Delves = {
-    {name = "My Location 1", delveID = 1234, zone = 1, x = 50.0, y = 50.0},
-    {name = "My Location 2", delveID = 5678, zone = 1, x = 60.0, y = 40.0},
-}
-
-MCH.Data.DelveZones = {
-    [1] = {name = "My Zone", zoneID = 2248, abbr = "MZ"},
-}
-```
-
-**Change Weekly Quests:**
+**Weekly Quests:**
 ```lua
 MCH.Data.WeeklyQuests = {
     myQuest = {
         name = "My Weekly Quest",
-        questIDs = {12345},
-        required = 1,
-        showProgress = false,
+        questIDs = {12345, 12346},  -- any of these counts
+        required = 1,               -- how many must be done
+        showProgress = false,       -- true shows "1/2"
         isWeekend = false,
-        color = {r = 0, g = 1, b = 0, a = 0.8}
-    }
-}
-```
-
-### 6.2 Visual Styling (`theme.lua`)
-
-Change colors for your modules:
-```lua
-MCH.Config.colors.modules = {
-    mymodule = {r = 1.0, g = 0.0, b = 0.0, a = 0.8},  -- Red
-    myevent = {r = 0.0, g = 1.0, b = 0.0, a = 0.8},   -- Green
-}
-```
-
-### 6.3 Default Settings (`defaults.lua`)
-
-Update default settings for your modules:
-```lua
-modules = {
-    activities = {
-        enabled = true,
-        myEvent = true,  -- Your custom event
+        sortOrder = 1,
+        color = {r = 0, g = 1, b = 0, a = 0.8},
+        -- questNames = {[12345] = "Variant A"}  -- optional: show which variant is active
     },
-    -- Add your custom modules here
 }
 ```
 
-## Step 7: Remove Unwanted Modules (Optional)
+**Professions, Mythic+ abbreviations and Rares:** see `MCH.Data.Professions`, `MCH.Data.DungeonAbbreviations`, `MCH.Data.Rares` and `MCH.Data.RareZones` in `data.lua`.
 
-If you don't need certain modules (e.g., you're not tracking professions):
+Colors live in `theme.lua` and default settings in `defaults.lua`.
 
-### 7.1 Comment Out in TOC
-In `YourAddonName.toc`, add `#` to comment out modules:
+## Step 4: Remove Unwanted Modules (Optional)
+
+Comment modules out in the TOC; files that aren't listed don't load:
 ```toc
 # modules\ProfessionsModule.lua
 # modules\MythicPlusModule.lua
 ```
 
-### 7.2 Remove Module References
-You can leave the files in place - if they're not in the TOC, they won't load.
+## Step 5: Test Your Addon
 
-## Step 8: Test Your Addon
+1. Copy the renamed folder to `Interface\AddOns\` and `/reload`
+2. Check for errors: install BugSack or use `/console scriptErrors 1`
+3. Try your slash commands (`/mch debug`, `/mch toggle`, `/mchconfig`)
+4. Change a setting, `/reload`, and check that it persists. The settings are saved per character in `WTF\Account\<Account>\<Realm>\<Character>\SavedVariables\MyCustomHelper.lua`
 
-1. **Reload WoW:** `/reload`
-2. **Check for Errors:** Install BugSack or use `/console scriptErrors 1`
-3. **Test Commands:** Try your slash commands (`/mch debug`, `/mch toggle`)
-4. **Verify SavedVariables:** 
-   - Make a change in settings
-   - `/reload`
-   - Check if settings persist
-   - Look in `WTF\Account\YOURACCOUNTNAME\SavedVariables\YourAddonName.lua`
+## Renaming by hand
 
-## Step 9: Clean Up (Optional)
+If you can't run PowerShell, replace these in all `.lua` files, the TOC and the folder name, in this order:
 
-Remove files you don't need:
-- `ARCHITECTURE.md` (unless you want to keep it)
-- `PROJECT_STATE.md` (project-specific documentation)
-- `FORKING_GUIDE.md` (this file)
-- `Haldu.json` (original WeakAura source)
+| Find | Replace with | Why |
+|------|--------------|-----|
+| `TamukosMidnightHelperDB` | `MyCustomHelperDB` | SavedVariables (TOC and `main.lua`) |
+| `TamukosMidnightHelper` | `MyCustomHelper` | Folder, TOC, global table, frame names, `ADDON_LOADED` checks, setting names |
+| `SLASH_TAMUKOSMIDNIGHT`, `SlashCmdList["TAMUKOSMIDNIGHT"]` | `SLASH_MYCUSTOMHELPER`, `SlashCmdList["MYCUSTOMHELPER"]` | Main slash command (both must match) |
+| `SLASH_TMHCONFIG`, `SlashCmdList["TMHCONFIG"]` | `SLASH_MCHCONFIG`, `SlashCmdList["MCHCONFIG"]` | Config slash command |
+| `"/tmh"`, `"/tmhconfig"`, `"/tamukosmidnight"` (in `data.lua`) | `"/mch"`, `"/mchconfig"`, `"/mycustomhelper"` | Slash command texts |
+| `Tamuko's Midnight Helper` | `My Custom Helper` | Title |
+| `TMH` (whole word, case-sensitive) | `MCH` | Namespace |
+
+Two addons must not share the global table, frame names or SavedVariables name, otherwise they overwrite each other.
 
 ## Common Issues
 
-### Issue: Addon doesn't load
-**Fix:** 
-- Check TOC filename matches folder name exactly
-- Verify `## Interface:` version number is correct
-- Check for Lua syntax errors (missing `end`, mismatched quotes)
+### Addon doesn't load
+- Check the TOC filename matches the folder name exactly
+- Verify the `## Interface:` version matches the game version
+- Make sure the TOC has no BOM (save as UTF-8 without BOM)
 
-### Issue: Settings don't save
-**Fix:**
-- Verify `## SavedVariables:` in TOC matches the variable name in `main.lua`
-- Check spelling is exact (case-sensitive)
+### Settings don't save
+- `## SavedVariablesPerCharacter:` in the TOC must match `SAVED_VARS_NAME` in `main.lua` exactly
 
-### Issue: Module doesn't appear
-**Fix:**
-- Check module is not commented out in TOC
-- Verify `MCH:RegisterModule("modulename", Module)` is called
-- Check module's `RegisterConfig()` function uses correct addon name in `ADDON_LOADED` event
+### Slash command does nothing
+- `SLASH_<NAME>1` and `SlashCmdList["<NAME>"]` must use the same `<NAME>`
+- Slash commands can't contain spaces
 
-### Issue: Bars show "TMH" or old namespace
-**Fix:**
-- You missed some references in Find & Replace
-- Search for `TMH` again (case-sensitive)
-- Check `:Print()` statements and error messages
-
-## Quick Reference: Files to Edit
-
-| File | What to Change | Find | Replace With |
-|------|---------------|------|--------------|
-| **Folder** | Rename folder | `TamukosMidnightHelper` | `YourAddonName` |
-| **TOC File** | Rename & edit | `TamukosMidnightHelper.toc` | `YourAddonName.toc` |
-| TOC: SavedVariables | Variable name | `TamukosHelperSV` | `YourSavedVariablesName` |
-| TOC: Title | Display name | `Tamuko's Midnight Helper` | `Your Addon Title` |
-| **All .lua files** | Global namespace | `TMH` | `MCH` (your abbreviation) |
-| **main.lua** | SavedVariables ref | `TamukosHelperSV` | `YourSavedVariablesName` |
-| **data.lua** | Slash commands | `"/tmh"`, `"/tamukosmidnight"` | `"/mch"`, `"/yourcmd"` |
-| **All modules** | Addon name check | `"TamukosMidnightHelper"` | `"YourAddonName"` |
-| **data.lua** | Zone tracking | `AutoVisibilityZones.displayName` | Your expansion name |
-| **data.lua** | Zone IDs | `continentIDs`, `zoneIDs` | Your zone map IDs |
-| **data.lua** | Tracked content | (All data tables) | Your custom data |
-| **theme.lua** | Colors/styling | (Color definitions) | Your custom colors |
-| **defaults.lua** | Default settings | (Module settings) | Your custom defaults |
-
-## Example: Complete Transformation
-
-**Before:**
-```lua
--- main.lua
-TMH = {}
-TamukosHelperSV = {}
-TMH:Print("Tamuko's Midnight Helper loaded")
-
--- TimerModule.lua
-if addonName == "TamukosMidnightHelper" then
-```
-
-**After:**
-```lua
--- main.lua
-MCH = {}
-MyCustomHelperSV = {}
-MCH:Print("My Custom Helper loaded")
-
--- TimerModule.lua
-if addonName == "MyCustomHelper" then
-```
+### Module doesn't appear
+- Check the module isn't commented out in the TOC
+- Check its `ADDON_LOADED` handler compares against the new addon name
 
 ## Advanced: Creating Custom Modules
 
-If you want to add completely new modules, see `ARCHITECTURE.md` for the module creation pattern. The basic structure:
+See `ARCHITECTURE.md` for the module pattern. In short:
 
-1. Create `modules/YourModule.lua`
-2. Define module table with `Initialize()`, `Enable()`, `Disable()`, `Update()` functions
-3. Register with `MCH:RegisterModule("yourmodule", YourModule)`
-4. Add `RegisterConfig()` function at the bottom
-5. Add module to TOC file
-6. Add default settings to `defaults.lua`
-7. Add data to `data.lua` if needed
-8. Add colors to `theme.lua` if needed
+1. Create `modules/YourModule.lua` with `Initialize()`, `Enable()`, `Disable()` and `Update()`
+2. Register it with `MCH:RegisterModule("yourmodule", YourModule)`
+3. Add a `RegisterConfig()` function at the bottom
+4. Add the file to the TOC, default settings to `defaults.lua`, data to `data.lua` and colors to `theme.lua`
+5. Add the module to the `moduleOrder` tables in `main.lua` and `config_ui.lua`
 
 ## Need Help?
 
@@ -412,8 +181,3 @@ If you want to add completely new modules, see `ARCHITECTURE.md` for the module 
 2. Look at existing modules for examples
 3. Use `/mch debug` to check module status
 4. Check Lua errors with BugSack or `/console scriptErrors 1`
-5. Verify SavedVariables file in `WTF/Account/YOURACCOUNTNAME/SavedVariables/`
-
----
-
-**Good luck with your custom addon!** 🎮

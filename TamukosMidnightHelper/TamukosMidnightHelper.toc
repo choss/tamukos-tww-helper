@@ -1,5 +1,7 @@
-## Interface: 120000, 120001
+## Interface: 120100, 120105
 ## Title: Tamuko's Midnight Helper
+## Notes: Midnight Season 2 weekly tracker: event timers, bountiful delves, renown, Great Vault, currencies, weeklies, professions, keystones and rares
+## Category: Quests
 ## Version: @project-version@
 ## Author: Tamuko
 ## SavedVariablesPerCharacter: TamukosMidnightHelperDB

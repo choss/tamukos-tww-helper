@@ -3,50 +3,22 @@ local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
 
 --[[
 ===============================================================================
-TAMUKO'S TWW HELPER - CORE FRAMEWORK
-===============================================================================    frame:SetBackdrop({
-        bgFile = TMH.Config.borders.backdrop.bgFile,
-        edgeFile = TMH.Config.borders.backdrop.edgeFile,
-        tile = TMH.Config.borders.backdrop.tile,
-        tileSize = 0,
-        edgeSize = 1,
-        insets = {left = 0, right = 0, top = 0, bottom = 0}
-    })
-    frame:SetBackdropColor(TMH.Config:GetColor("background", "frame")) -- Fully transparent background
-    frame:SetBackdropBorderColor(0, 0, 0, 0.8) -- Black border
-    
-    -- Title with WeakAura-style font and bigger top margin
-    local title = self:CreateStyledText(frame, "Midnight Helper", 18, "TOPLEFT", frame, "TOPLEFT", 5, TMH.Config.spacing.frame.titleMargin)
-    title:SetTextColor(TMH.Config:GetColor("text", "white")) -- White title text
-    
-    -- Container for progress bars with proper padding (adjusted for bigger title margin)
-    local container = CreateFrame("Frame", nil, frame)
-    container:SetPoint("TOPLEFT", frame, "TOPLEFT", 5, TMH.Config.spacing.container.topMargin)
-    container:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -5, 5)=============
+TAMUKO'S MIDNIGHT HELPER - CORE FRAMEWORK
+===============================================================================
 Main addon framework providing module management, event system, and UI
-components for tracking The War Within content.
+components for tracking Midnight (Quel'Thalas) weekly and seasonal content.
 
 Core Features:
-- Module registration and lifecycle managemen    self.bars[id] = nil
-    
-    -- No need to reposition - bars are positioned dynamically when created
-end
-
--- Slash commandsvent system (replacing Ace3 dependencies)
+- Module registration and lifecycle management
+- Simple event system (no Ace3 dependency)
 - Progress bar management with positioning
 - Timer system with repeating timers
-- Saved variables with per-character storage
+- Saved variables with per-character storage (TamukosMidnightHelperDB)
 - Debug commands and testing utilities
 
-Modules Supported:
-- Timer Module: Beledar's Shadow, Theater Troupe events
-- Bountiful Delves Module: Zone-based delve tracking
-- Faction Progress Module: Reputation tracking (planned)
-- Great Vault Module: Weekly progress tracking (planned)
-
 Author: Tamuko
-Version: 1.0
-Interface: 11.0.5+ (TWW)
+Version: 2.0
+Interface: 12.1 (Midnight)
 ===============================================================================
 --]]
 
@@ -73,13 +45,16 @@ TMH.barOrder = TMH.barOrder or {}  -- Ordered list of bar IDs
 TMH.barCount = TMH.barCount or 0
 
 -- Simple event system
+-- Callbacks registered while a module is being enabled belong to that module and
+-- are removed when it is disabled (or enabled again), so toggling a module in the
+-- settings doesn't stack duplicate callbacks or keep updating a disabled module.
 function TMH:RegisterEvent(event, callback)
     if not self.events[event] then
         self.events[event] = {}
         self.frame:RegisterEvent(event)
     end
     if callback then
-        table.insert(self.events[event], callback)
+        table.insert(self.events[event], {func = callback, owner = self.enablingModule})
     end
 end
 
@@ -87,6 +62,16 @@ function TMH:UnregisterEvent(event)
     if self.events[event] then
         self.frame:UnregisterEvent(event)
         self.events[event] = nil
+    end
+end
+
+function TMH:UnregisterModuleEvents(moduleName)
+    for _, callbacks in pairs(self.events) do
+        for i = #callbacks, 1, -1 do
+            if callbacks[i].owner == moduleName then
+                table.remove(callbacks, i)
+            end
+        end
     end
 end
 
@@ -171,7 +156,7 @@ function TMH:OnEvent(event, ...)
     -- Call registered callbacks
     if self.events[event] then
         for _, callback in ipairs(self.events[event]) do
-            callback(event, ...)
+            callback.func(event, ...)
         end
     end
 end
@@ -280,8 +265,8 @@ function TMH:CreateMainFrame()
                 }
             }
             
-            -- Initialize dropdown menu
-            local dropdown = CreateFrame("Frame", "TamukosMidnightHelperDropdown", UIParent, "UIDropDownMenuTemplate")
+            -- Reuse the context menu frame created in Initialize (one frame, not one per click)
+            local dropdown = TMH.ContextMenu
             UIDropDownMenu_Initialize(dropdown, function(self, level)
                 for _, item in ipairs(menu) do
                     UIDropDownMenu_AddButton(item, level)
@@ -434,14 +419,22 @@ function TMH:EnableModule(name)
     if not module then return end
     
     if self.activeModules[name] then return end
-    
-    if type(module.Initialize) == "function" then
-        module:Initialize()
-    end
-    if type(module.Enable) == "function" then
-        module:Enable()
-    end
+
+    self:UnregisterModuleEvents(name)
     self.activeModules[name] = module
+    self.enablingModule = name
+    local ok, err = pcall(function()
+        if type(module.Initialize) == "function" then
+            module:Initialize()
+        end
+        if type(module.Enable) == "function" then
+            module:Enable()
+        end
+    end)
+    self.enablingModule = nil
+    if not ok then
+        geterrorhandler()(err)
+    end
     self:Print("Enabled module: " .. name)
 end
 
@@ -449,6 +442,7 @@ function TMH:DisableModule(name)
     local module = self.activeModules[name]
     if not module then return end
     
+    self:UnregisterModuleEvents(name)
     if type(module.Disable) == "function" then
         module:Disable()
     end
@@ -533,7 +527,7 @@ function TMH:CreateProgressBar(id, name, color, sortOrder)
     local fontName, fontSize = TMH.Config:GetFont("normal")
     local bgR, bgG, bgB, bgA = TMH.Config:GetColor("background", "bar")
     
-    local bar = ProgressBar:Create(
+    local bar = TMH.ProgressBar:Create(
         self.barContainer,
         TMH.Config.spacing.bars.width,
         TMH.Config.spacing.bars.height,
@@ -741,6 +735,11 @@ else
     SLASH_TAMUKOSMIDNIGHT1 = "/tmh"
     SLASH_TAMUKOSMIDNIGHT2 = "/tamukosmidnight"
 end
+-- Slash command output is always shown (TMH:Print only shows debug messages when debug is on)
+local function Say(msg)
+    TMH:Print(msg, true)
+end
+
 SlashCmdList["TAMUKOSMIDNIGHT"] = function(msg)
     local cmd = string.lower(msg or "")
     
@@ -755,41 +754,41 @@ SlashCmdList["TAMUKOSMIDNIGHT"] = function(msg)
         TMH.db.ui.mainFrame.x = 0
         TMH.db.ui.mainFrame.y = 0
         -- (db is the SavedVariables table itself)
-        TMH:Print("Frame position reset to center")
+        Say("Frame position reset to center")
     elseif cmd == "debug" then
-        TMH:Print("=== DEBUG INFO ===")
+        Say("=== DEBUG INFO ===")
         local activeCount = 0
         for _ in pairs(TMH.activeModules) do activeCount = activeCount + 1 end
-        TMH:Print("Active modules: " .. activeCount)
-        TMH:Print("Activities enabled: " .. (TMH.db.modules.activities.enabled and "Yes" or "No"))
-        TMH:Print("Server time: " .. GetServerTime())
-        TMH:Print("Active bars: " .. TMH.barCount)
+        Say("Active modules: " .. activeCount)
+        Say("Activities enabled: " .. (TMH.db.modules.activities.enabled and "Yes" or "No"))
+        Say("Server time: " .. GetServerTime())
+        Say("Active bars: " .. #TMH.barOrder)
         for name, module in pairs(TMH.activeModules) do
-            TMH:Print("  - " .. name .. " module loaded")
+            Say("  - " .. name .. " module loaded")
         end
     elseif cmd == "test" then
-        TMH:Print("Testing timer calculations...")
+        Say("Testing timer calculations...")
         -- Force update the activities module
         if TMH.activeModules.activities then
             TMH.activeModules.activities:Update()
-            TMH:Print("Activities module updated")
+            Say("Activities module updated")
         else
-            TMH:Print("Activities module not found!")
+            Say("Activities module not found!")
         end
     elseif cmd == "delves" then
-        TMH:Print("=== DELVES DEBUG ===")
+        Say("=== DELVES DEBUG ===")
         if TMH.activeModules.delves then
             TMH.activeModules.delves:DebugDelves()
-            TMH:Print(TMH.activeModules.delves:GetStatus())
+            Say(TMH.activeModules.delves:GetStatus())
         else
-            TMH:Print("Delves module not loaded!")
+            Say("Delves module not loaded!")
         end
     elseif cmd == "keys" or cmd == "mythicplus" or cmd == "mplus" then
-        TMH:Print("=== MYTHIC+ KEYSTONE DEBUG ===")
+        Say("=== MYTHIC+ KEYSTONE DEBUG ===")
         if TMH.activeModules.mythicPlus then
-            TMH:Print(TMH.activeModules.mythicPlus:GetStatus())
+            Say(TMH.activeModules.mythicPlus:GetStatus())
         else
-            TMH:Print("Mythic+ module not loaded!")
+            Say("Mythic+ module not loaded!")
         end
     elseif cmd == "waypoint" and TMH.activeModules.delves then
         TMH.activeModules.delves:ClearWaypoints()
@@ -797,18 +796,18 @@ SlashCmdList["TAMUKOSMIDNIGHT"] = function(msg)
         if TMH.ConfigUI and TMH.ConfigUI.OpenSettings then
             TMH.ConfigUI:OpenSettings()
         else
-            TMH:Print("Config UI not loaded!")
+            Say("Config UI not loaded!")
         end
     else
-        TMH:Print("Commands:", true)
-        TMH:Print("  /tmh toggle - Hide/show frame", true)
-        TMH:Print("  /tmh reset - Reset position", true)
-        TMH:Print("  /tmh debug - Show debug info", true)
-        TMH:Print("  /tmh test - Test timer update", true)
-        TMH:Print("  /tmh delves - Debug delve status", true)
-        TMH:Print("  /tmh keys - Check Mythic+ keystone library status", true)
-        TMH:Print("  /tmh waypoint - Clear waypoint", true)
-        TMH:Print("  /tmh config - Open config panel", true)
+        Say("Commands:")
+        Say("  /tmh toggle - Hide/show frame")
+        Say("  /tmh reset - Reset position")
+        Say("  /tmh debug - Show debug info")
+        Say("  /tmh test - Test timer update")
+        Say("  /tmh delves - Debug delve status")
+        Say("  /tmh keys - Check Mythic+ keystone library status")
+        Say("  /tmh waypoint - Clear waypoint")
+        Say("  /tmh config - Open config panel")
     end
 end
 

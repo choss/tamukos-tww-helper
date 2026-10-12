@@ -28,8 +28,10 @@ Version: 1.0
 ===============================================================================
 --]]
 
--- ProgressBar "class"
-ProgressBar = {}
+-- ProgressBar "class" (kept in the addon table; a global named ProgressBar
+-- would collide with other addons)
+local ProgressBar = {}
+TMH.ProgressBar = ProgressBar
 
 -- Constructor
 function ProgressBar:Create(parent, width, height, filledColor, unfilledColor, iconPath, iconSize, options)

@@ -1,7 +1,7 @@
 # Tamuko's Midnight Helper - Architecture & Design Principles
 
 ## Overview
-A modular World of Warcraft addon for tracking The War Within expansion content using a unified progress bar system.
+A modular World of Warcraft addon for tracking Midnight (12.1, Season 2) content using a unified progress bar system.
 
 ## Core Architecture
 
@@ -90,14 +90,14 @@ Centralized bar management with:
 "header_mythicPlus"      -- MythicPlus module header
 
 -- Bars: module prefix + "_" + identifier
-"timer_beledar"          -- Timer module bars
+"timer_soiree"           -- Timer module bars (key from TMH.Data.Timers)
 "key_12345"              -- Keystone bars (maps to mythicPlus via moduleMapping)
-"rare_82567"             -- Rare spawn bars (maps to rares via moduleMapping)
+"rare_250841"            -- Rare spawn bars, by NPC ID (maps to rares via moduleMapping)
 "stat_primary_29"        -- Character stat bars (maps to characterstats)
 ```
 
 ### 4. Bar Sorting System
-**Location:** `main.lua` - `SortBars()`
+**Location:** `main.lua` - `RepositionAllBars()`
 
 **Two-level sorting:**
 1. **Module level:** Groups bars by module using `moduleOrder`
@@ -133,6 +133,7 @@ local moduleOrder = {
 
 **Key Principles:**
 - Module headers always sort before their bars
+- Within a module, bars with a `sortOrder` (number or string, the same type for all bars of a module) come first, then bar ID order. If a module changes `bar.sortOrder` on an existing bar it sets `TMH.needsReposition = true`
 - Bar prefixes must be mapped in `moduleMapping` if different from module name
 - Consistent ordering across config UI and bar display
 
@@ -141,11 +142,14 @@ local moduleOrder = {
 
 Centralized data storage for:
 - Auto-visibility zones (`TMH.Data.AutoVisibilityZones`)
-- Currency definitions (`TMH.Data.Currency`)
+- Event timers: map POI IDs grouped into named events (`TMH.Data.Timers`); times come from `C_EventScheduler`
+- Delve zones to scan (`TMH.Data.DelveZones`); the delves themselves come from `C_AreaPoiInfo.GetDelvesForMap`
 - Faction lists (`TMH.Data.Factions`)
-- Rare spawns (`TMH.Data.Rares`)
-- Timer events (`TMH.Data.Timers`)
+- Currency definitions (`TMH.Data.Currency`)
 - Weekly quests (`TMH.Data.WeeklyQuests`)
+- Profession activities (`TMH.Data.Professions`)
+- Mythic+ dungeon abbreviations (`TMH.Data.DungeonAbbreviations`)
+- Rare spawns and their zones (`TMH.Data.Rares`, `TMH.Data.RareZones`)
 - Character stats (`TMH.Data.CharacterStats`)
 - Slash commands (`TMH.Data.SlashCommands`)
 
@@ -188,11 +192,13 @@ Centralized color definitions organized by:
 ### Enable Sequence
 1. User enables module in config UI
 2. `TMH:EnableModule(name)` called
-3. Module's `Enable()` method executed:
+3. The module is marked active, then its `Initialize()` and `Enable()` run:
    - Create header if `headerCreated` is false
-   - Register event handlers
+   - Register event handlers with `TMH:RegisterEvent(event, callback)`
    - Call `Update()` to populate bars
    - Start any timers/polling
+
+Event callbacks registered during `Initialize()`/`Enable()` belong to that module. `TMH:DisableModule()` removes them, and enabling again starts from a clean slate, so modules don't need to track or unregister their own callbacks.
 
 ### Disable Sequence
 1. User disables module in config UI
@@ -201,8 +207,8 @@ Centralized color definitions organized by:
    - Remove module header: `TMH:RemoveProgressBar("header_modulename")`
    - Reset `headerCreated` flag to `false`
    - Remove all module bars
-   - Unregister events (if possible)
    - Cancel timers
+   (the module's event callbacks are removed by `TMH:DisableModule()`)
 
 **Critical:** Always reset `headerCreated = false` in `Disable()` so header can be recreated on re-enable.
 
@@ -235,7 +241,8 @@ local isEnabled = TMH.db.modules.modulename.enabled
 
 -- Get item-specific setting (with fallback to data default)
 local configValue = TMH.db.modules.modulename.tracked[itemId]
-local isEnabled = (configValue ~= nil) and configValue or item.enabled
+local isEnabled
+if configValue == nil then isEnabled = item.enabled ~= false else isEnabled = configValue end
 ```
 
 ### Dynamic Config Options
@@ -248,7 +255,8 @@ for _, item in ipairs(TMH.Data.Items) do
         Settings.VarType.Boolean,
         item.name,
         item.enabled,
-        function() return TMH.db.modules.modulename[tostring(item.id)] end,
+        -- Return the effective state (nil = default), or unset items show as unticked
+        function() return TMH.db.modules.modulename[tostring(item.id)] ~= false end,
         function(value)
             TMH.db.modules.modulename[tostring(item.id)] = value
             if TMH.activeModules.modulename then 
@@ -272,7 +280,7 @@ TamukosMidnightHelper/
 ├── TamukosMidnightHelper.toc # TOC file
 ├── embeds.xml           # Library dependencies
 ├── modules/
-│   ├── TimerModule.lua           # Beledar's Shadow, Theater Troupe
+│   ├── TimerModule.lua           # Scheduled world events (C_EventScheduler)
 │   ├── BountifulDelvesModule.lua # Delve tracking
 │   ├── FactionModule.lua         # Reputation tracking
 │   ├── GreatVaultModule.lua     # Weekly vault progress
@@ -281,7 +289,8 @@ TamukosMidnightHelper/
 │   ├── ProfessionsModule.lua    # Profession knowledge
 │   ├── MythicPlusModule.lua     # Keystone tracking
 │   ├── RaresModule.lua          # Rare spawn tracking
-│   └── CharacterStatsModule.lua # Stats display
+│   ├── CharacterStatsModule.lua # Stats display
+│   └── StatCalculations.lua     # Stat helpers for CharacterStatsModule
 └── libs/                # Embedded libraries
 ```
 
@@ -332,9 +341,10 @@ TamukosMidnightHelper/
 - **Config timing:** Config registration must wait for `ADDON_LOADED` event
 - **Bar ID conflicts:** Ensure bar IDs are unique across the addon
 - **Settings access:** Always check if module is enabled before updating bars
-- **Event leaks:** Unregister events in `Disable()` if possible (or check enabled flag in handlers)
+- **Secret values (Midnight):** some APIs return secret values in restricted situations (e.g. stats in combat in instances). Check the matching `C_Secrets.Should...BeSecret()` predicate before comparing or formatting such values
 
 ## Version History
 
 - **v1.0:** Initial modular architecture with 10 modules
 - **v1.1:** Refactored to self-registration pattern (Nov 2025)
+- **v2.0:** Midnight fork: Season 2 data, event timers from `C_EventScheduler`, delves read from the game, module-owned event callbacks, bug fixes (Oct 2026)

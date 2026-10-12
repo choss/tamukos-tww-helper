@@ -22,78 +22,68 @@ Libraries (optional, not included):
 - LibOpenRaid-1.0: Provided by Details addon
 
 Author: Tamuko
-Version: 1.0
+Version: 2.0
 ===============================================================================
 --]]
 
 local MythicPlusModule = {}
 
--- Dungeon abbreviations by challenge map ID
--- Based on DBM's naming convention (max 6 characters)
--- See https://wago.tools/db2/MapChallengeMode for reference
-local DUNGEON_NAMES = {
-    -- The War Within (Season 1)
-    [503] = "ARAK",    -- Ara-Kara, City of Echoes
-    [505] = "DAWN",    -- The Dawnbreaker  
-    [502] = "COT",     -- City of Threads
-    [501] = "SV",      -- Stonevault
-    [506] = "CM",      -- Cinderbrew Meadery
-    [499] = "PRIORY",  -- Priory of the Sacred Flame
-    [500] = "TR",      -- The Rookery
-    [353] = "SOB",     -- Siege of Boralus (returning)
-    
+-- Dungeon abbreviations by challenge map ID (see https://wago.tools/db2/MapChallengeMode).
+-- Current dungeons come from TMH.Data.DungeonAbbreviations (data.lua); the table
+-- below only covers older dungeons that can still show up as Timewalking keys.
+-- Anything not listed gets an abbreviation built from the dungeon name.
+local LEGACY_DUNGEON_NAMES = {
     -- Dragonflight
-    [402] = "AA",      -- Algethar Academy
-    [401] = "AV",      -- Azure Vault
+    [401] = "AV",      -- The Azure Vault
     [405] = "BH",      -- Brackenhide Hollow
     [463] = "FALL",    -- Dawn of the Infinite: Galakrond's Fall
     [464] = "RISE",    -- Dawn of the Infinite: Murozond's Rise
     [406] = "HOI",     -- Halls of Infusion
     [404] = "NELT",    -- Neltharus
-    [400] = "NO",      -- Nokhud Offensive
+    [400] = "NO",      -- The Nokhud Offensive
     [399] = "RLP",     -- Ruby Life Pools
     [403] = "ULD",     -- Uldaman: Legacy of Tyr
+    -- Shadowlands
+    [375] = "MOTS",    -- Mists of Tirna Scithe
+    [376] = "NW",      -- The Necrotic Wake
     [378] = "HOA",     -- Halls of Atonement
     [391] = "STREET",  -- Tazavesh: Streets of Wonder
     [392] = "GAMBIT",  -- Tazavesh: So'leah's Gambit
-    
-    -- Shadowlands
-    [375] = "MOTS",    -- Mists of Tirna Scithe
-    [376] = "NW",      -- Necrotic Wake
-    
     -- Battle for Azeroth
     [244] = "AD",      -- Atal'Dazar
     [245] = "FH",      -- Freehold
-    [251] = "UR",      -- Underrot
     [248] = "WM",      -- Waycrest Manor
-    
+    [251] = "UR",      -- The Underrot
+    [353] = "SOB",     -- Siege of Boralus
     -- Legion
-    [199] = "BRH",     -- Black Rook Hold
-    [210] = "COS",     -- Court of Stars
-    [198] = "DHT",     -- Darkheart Thicket
-    [206] = "NL",      -- Neltharion's Lair
     [197] = "EOA",     -- Eye of Azshara
+    [198] = "DHT",     -- Darkheart Thicket
+    [199] = "BRH",     -- Black Rook Hold
     [200] = "HOV",     -- Halls of Valor
+    [206] = "NL",      -- Neltharion's Lair
     [207] = "VOTW",    -- Vault of the Wardens
     [208] = "MOS",     -- Maw of Souls
     [209] = "ARC",     -- The Arcway
+    [210] = "COS",     -- Court of Stars
     [227] = "LKARA",   -- Return to Karazhan: Lower
-    [234] = "UKARA",   -- Return to Karazhan: Upper
     [233] = "COEN",    -- Cathedral of Eternal Night
-    [239] = "SOTT",    -- Seat of the Triumvirate
-    
+    [234] = "UKARA",   -- Return to Karazhan: Upper
+    [239] = "SOTT",    -- Seat of the Triumvirate (Legion)
     -- Warlords of Draenor
-    [168] = "EB",      -- Everbloom
-    
+    [168] = "EB",      -- The Everbloom
     -- Cataclysm
-    [507] = "GB",      -- Grim Batol
+    [438] = "VP",      -- The Vortex Pinnacle
     [456] = "TOTT",    -- Throne of the Tides
-    [438] = "VP",      -- Vortex Pinnacle
-    
-    -- The War Within (Season 2+)
-    [525] = "FLOOD",   -- Operation Floodgate
-    [542] = "DOME",    -- Eco-Dome Alderani
+    [507] = "GB",      -- Grim Batol
 }
+
+local DUNGEON_NAMES = {}
+for mapID, abbr in pairs(LEGACY_DUNGEON_NAMES) do
+    DUNGEON_NAMES[mapID] = abbr
+end
+for mapID, abbr in pairs(TMH.Data.DungeonAbbreviations or {}) do
+    DUNGEON_NAMES[mapID] = abbr
+end
 
 function MythicPlusModule:Initialize()
     self.activeBars = {}
@@ -155,7 +145,10 @@ function MythicPlusModule:Enable()
         self.headerCreated = true
     end
     
-    -- Populate guild roster for guild keystone tracking
+    -- Populate guild roster for guild keystone tracking (GUILD_ROSTER_UPDATE refreshes it)
+    if IsInGuild() then
+        C_GuildInfo.GuildRoster()
+    end
     self:UpdateGuildRoster()
     
     self:Update()
@@ -244,9 +237,6 @@ function MythicPlusModule:RequestKeystoneData()
     
     -- Request data from LibOpenRaid if available
     if self.LibOpenRaid then
-        -- Request own keystone data
-        C_ChatInfo.SendAddonMessage("LRS", "update", "WHISPER", UnitName("player"))
-        
         -- Request from party
         if config.party and UnitInParty("player") then
             self.LibOpenRaid.RequestKeystoneDataFromParty()

@@ -7,12 +7,14 @@ DEFAULT SETTINGS
 Default configuration values for SavedVariables.
 These are merged with saved settings on addon load using DeepMerge.
 
+Module keys must match the names modules register with (TMH:RegisterModule).
+
 Structure:
 - modules: Per-module enable/disable and configuration
 - ui: Frame positions and visibility
 
 Author: Tamuko
-Version: 1.0
+Version: 2.0
 ===============================================================================
 --]]
 
@@ -21,27 +23,22 @@ TMH.Defaults = {
     modules = {
         activities = {
             enabled = true,
-            beledarShadow = true,
-            theaterTroupe = true,
-            -- Per-event manual offsets (minutes) and alert toggles
-            timerOffset = {
-                beledarShadow = 0,
-                theaterTroupe = 0,
-            },
-            eventAlerts = {
-                beledarShadow = false,
-                theaterTroupe = false,
-            }
+            hideCompleted = false,  -- Hide events whose rewards were already claimed
+            showOther = true,       -- Show scheduled events that aren't listed in data.lua
+            -- Per-event toggles use the TMH.Data.Timers keys (nil = shown)
+            eventAlerts = {}        -- [timerKey] = true plays a sound shortly before the start
         },
         delves = {
             enabled = true,
+            currentZoneOnly = false,
+            showCoordinates = true,
             autoWaypoints = false
         },
         factions = {
             enabled = true,
             showPercent = false,
             sortByType = false
-            -- Individual faction tracking uses data.lua defaults
+            -- Individual faction tracking: [factionID string] = false hides it
         },
         vault = {
             enabled = true,
@@ -64,22 +61,20 @@ TMH.Defaults = {
         weekly = {
             enabled = true,
             hideComplete = false,
-            hideWeekends = false
-            -- Individual weekly quests use data.lua defaults
+            hideWeekends = false,
+            quests = {}  -- [questKey] = false hides that activity (nil = shown)
         },
         professions = {
             enabled = false,
             hideComplete = false,
-            hideMax = false,
             ignoredProfessions = {},
-            chest = true,
-            craftOrder = true,
-            dmfQuest = true,
+            -- Activity groups (see TMH.Data.Professions)
+            treatise = true,
+            weekly = true,
             drops = true,
-            profQuest = true,
-            treatise = true
+            dmf = false
         },
-        mythicplus = {
+        mythicPlus = {
             enabled = false,
             ownKey = true,
             party = true,
@@ -88,6 +83,7 @@ TMH.Defaults = {
         },
         rares = {
             enabled = false,
+            weekly = true,          -- Use the weekly reputation quest as "done" when a rare has one
             hideCompleted = false,
             currentZoneOnly = false,
             showZoneHeaders = true,
@@ -124,7 +120,7 @@ TMH.Defaults = {
         },
         autoVisibility = {
             enabled = false,
-            showInKhazAlgar = false,
+            showInTrackedZones = false,
             showInInstances = false,
             showWhenResting = false,
             showOutsideTrackedZones = false

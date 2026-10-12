@@ -39,12 +39,25 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
     $TOCContent = Get-Content $TOCFile -Raw
     
     # Try to find ## Version: line
-    if ($TOCContent -match '##\s+Version:\s+([^\n]+)') {
+    if ($TOCContent -match '##\s+Version:\s+([^\r\n]+)') {
         $Version = $matches[1].Trim()
-    } else {
-        Write-Warning "Could not parse version from TOC file. Using 'dev' as version."
-        $Version = "dev"
     }
+
+    # "@project-version@" is a packager token, not a version: use the git tag instead
+    if ([string]::IsNullOrWhiteSpace($Version) -or $Version -match '^@.*@$') {
+        $Version = git -C $ScriptDir describe --tags --always 2>$null
+        if ([string]::IsNullOrWhiteSpace($Version)) {
+            Write-Warning "Could not determine a version. Using 'dev' as version."
+            $Version = "dev"
+        }
+        $Version = "$Version".Trim() -replace '^v', ''
+        $NoTag = $true  # the version came from git, nothing new to tag
+    }
+}
+
+# Releases folder lives next to this script, not in the current directory
+if (-not [IO.Path]::IsPathRooted($ReleaseDir)) {
+    $ReleaseDir = Join-Path $ScriptDir $ReleaseDir
 }
 
 Write-Host "Addon Name:     TamukosMidnightHelper" -ForegroundColor White
@@ -122,8 +135,9 @@ try {
     # Update TOC version in the zip copy (only)
     $TempTOCFile = Join-Path $TempAddonDir "TamukosMidnightHelper.toc"
     $TOCContent = Get-Content $TempTOCFile -Raw
-    $TOCContent = $TOCContent -replace '## Version: [^\n]+', "## Version: $Version"
-    Set-Content $TempTOCFile -Value $TOCContent -NoNewline
+    $TOCContent = $TOCContent -replace '## Version: [^\r\n]+', "## Version: $Version"
+    # UTF-8 without BOM (a BOM in front of "## Interface" breaks the TOC)
+    [IO.File]::WriteAllText($TempTOCFile, $TOCContent, (New-Object System.Text.UTF8Encoding($false)))
     Write-Host "  Updated TOC version to: $Version (zip only)" -ForegroundColor Gray
     
     # Compress addon folder to zip

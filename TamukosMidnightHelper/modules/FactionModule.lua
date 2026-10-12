@@ -4,19 +4,14 @@ local addonName, TMH = ...
 ===============================================================================
 FACTION PROGRESS MODULE
 ===============================================================================
-Tracks reputation with major and minor factions in The War Within.
+Tracks reputation with major and minor factions in Midnight.
+The tracked factions are listed in TMH.Data.Factions (data.lua):
 
-Major Factions (Renown):
-- Assembly of the Deeps (2594)
-- Council of Dornogal (2590)
-- Hallowfall Arathi (2570)
-- Severed Threads (2600)
+Major Factions (Renown): Silvermoon Court, Amani Tribe, Hara'ti,
+The Singularity, Zul'jarra's Forces (Season 2), Delves: Season 2,
+Ritual Sites, Preyhunter's Journey
 
-Minor Factions (Friendship):
-- Brann Bronzebeard (2640)
-- The General (2605)
-- The Vizier (2607)
-- The Weaver (2601)
+Minor Factions (Friendship): Captain Tokka (Season 2)
 
 Uses APIs:
 - C_MajorFactions.GetMajorFactionData() for renown factions
@@ -79,17 +74,15 @@ function FactionModule:GetMajorFactionInfo(factionID)
     local data = C_MajorFactions.GetMajorFactionData(factionID)
     if not data then return nil end
     
-    -- Clean up name (remove any trailing hyphens or extra text)
-    local name = data.name
-    if name:match("^(.-)%-") then
-        name = name:match("^(.-)%-")
-    end
-    
+    -- Clean up name (remove a trailing " - extra text")
+    local name = data.name or "Unknown"
+    name = name:match("^(.-)%s+%-%s") or name
+
     local current = data.renownReputationEarned or 0
     local max = data.renownLevelThreshold or 1
-    
-    -- Check if at max renown - hasRewardPending is false and renownLevelThreshold is 0 or renownReputationEarned is 0
-    local isMaxed = (max == 0) or (current == 0 and data.renownLevel >= 25)
+
+    -- Max renown differs per faction, so ask the game instead of comparing to a fixed level
+    local isMaxed = (max == 0) or C_MajorFactions.HasMaximumRenown(factionID)
     
     -- If at max renown and current is 0, set it to a non-zero value so bar shows full
     if isMaxed and current == 0 then
@@ -121,17 +114,15 @@ function FactionModule:GetMinorFactionInfo(factionID)
         return nil 
     end
     
-    -- Clean up name
+    -- Clean up name (remove a trailing " - extra text")
     local name = data.name or "Unknown"
-    if name and name:match("^(.-)%-") then
-        name = name:match("^(.-)%-")
-    end
+    name = name:match("^(.-)%s+%-%s") or name
     
     -- Calculate current and max rep
     local current = data.standing - data.reactionThreshold
     local max = data.nextThreshold and (data.nextThreshold - data.reactionThreshold) or current
-    local isMaxed = not data.nextThreshold
-    
+    local isMaxed = not data.nextThreshold or max <= 0
+
     return {
         name = name,
         reaction = data.reaction or "Unknown",
@@ -189,14 +180,15 @@ function FactionModule:Update()
                 local barId = "faction_" .. faction.id
                 visibleBars[barId] = true
                 
-                -- Build sort key: manual sortOrder (if set) takes priority, then type+index
+                -- Build sort key: manual sortOrder (if set) takes priority, then
+                -- data.lua order grouped by type, or alphabetical across both types
                 local sortKey
                 if faction.sortOrder then
                     sortKey = string.format("0_%04d", faction.sortOrder)  -- Manual sort first (prefix 0)
                 elseif sortByType then
-                    sortKey = "1_" .. string.format("%02d", i) .. "_" .. info.name
+                    sortKey = "1_" .. string.format("%02d", i)
                 else
-                    sortKey = "major_" .. string.format("%02d", i)
+                    sortKey = "1_" .. info.name:lower()
                 end
                 
                 -- Store faction data for sorting and creation
@@ -220,14 +212,14 @@ function FactionModule:Update()
                 local barId = "faction_" .. faction.id
                 visibleBars[barId] = true
                 
-                -- Build sort key: manual sortOrder (if set) takes priority, then type+index
+                -- Build sort key (see major factions above)
                 local sortKey
                 if faction.sortOrder then
                     sortKey = string.format("0_%04d", faction.sortOrder)  -- Manual sort first (prefix 0)
                 elseif sortByType then
-                    sortKey = "2_" .. string.format("%02d", i) .. "_" .. info.name
+                    sortKey = "2_" .. string.format("%02d", i)
                 else
-                    sortKey = "minor_" .. string.format("%02d", i)
+                    sortKey = "1_" .. info.name:lower()
                 end
                 
                 -- Store faction data for sorting and creation
@@ -310,9 +302,12 @@ function FactionModule:Update()
             )
         end
         
-        -- Store sort order on bar for reference
-        bar.sortOrder = data.sortOrder
-        
+        -- Store sort order on the bar; RepositionAllBars sorts by it
+        if bar.sortOrder ~= data.sortOrder then
+            bar.sortOrder = data.sortOrder
+            TMH.needsReposition = true
+        end
+
         self.bars[data.barId] = true
     end
     
@@ -334,7 +329,7 @@ local function RegisterConfig()
         return
     end
     
-    TMH.ConfigUI:RegisterModuleCheckbox("factions", "Faction Progress", "Track reputation with TWW factions", true)
+    TMH.ConfigUI:RegisterModuleCheckbox("factions", "Faction Progress", "Track reputation with Midnight factions", true)
     
     TMH.ConfigUI:RegisterModuleConfig("factions", function(mainCategory)
         local category, layout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, "Faction Progress")
@@ -345,7 +340,7 @@ local function RegisterConfig()
         -- Show percent
         do
             local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.factions.showPercent",
-                Settings.VarType.Boolean, "Show as Percentage", true,
+                Settings.VarType.Boolean, "Show as Percentage", false,
                 function() return TMH.db.modules.factions.showPercent end,
                 function(value)
                     TMH.db.modules.factions.showPercent = value
@@ -358,14 +353,14 @@ local function RegisterConfig()
         -- Sort by type
         do
             local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.factions.sortByType",
-                Settings.VarType.Boolean, "Group by Type", true,
+                Settings.VarType.Boolean, "Group by Type", false,
                 function() return TMH.db.modules.factions.sortByType end,
                 function(value)
                     TMH.db.modules.factions.sortByType = value
                     if TMH.activeModules.factions then TMH.activeModules.factions:Update() end
                 end
             )
-            Settings.CreateCheckbox(category, setting, "Group major and minor factions separately")
+            Settings.CreateCheckbox(category, setting, "Show renown factions first, then friendships, in list order (off: alphabetical)")
         end
         
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Tracked Factions"))
@@ -374,17 +369,17 @@ local function RegisterConfig()
         if TMH.Data.Factions and TMH.Data.Factions.major then
             layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Major Factions (Renown)"))
             for _, faction in ipairs(TMH.Data.Factions.major) do
-            local factionId = tostring(faction.id)
-            local setting = Settings.RegisterProxySetting(category, 
-                "TamukosMidnightHelper.modules.factions." .. factionId,
-                Settings.VarType.Boolean, faction.name, true,
-                function() return TMH.db.modules.factions[factionId] end,
-                function(value)
-                    TMH.db.modules.factions[factionId] = value
-                    if TMH.activeModules.factions then TMH.activeModules.factions:Update() end
-                end
-            )
-            Settings.CreateCheckbox(category, setting, "Track " .. faction.name .. " reputation")
+                local factionId = tostring(faction.id)
+                local setting = Settings.RegisterProxySetting(category,
+                    "TamukosMidnightHelper.modules.factions." .. factionId,
+                    Settings.VarType.Boolean, faction.name, true,
+                    function() return TMH.db.modules.factions[factionId] ~= false end,
+                    function(value)
+                        TMH.db.modules.factions[factionId] = value
+                        if TMH.activeModules.factions then TMH.activeModules.factions:Update() end
+                    end
+                )
+                Settings.CreateCheckbox(category, setting, "Track " .. faction.name .. " renown")
             end
         end
         
@@ -396,7 +391,7 @@ local function RegisterConfig()
                 local setting = Settings.RegisterProxySetting(category, 
                     "TamukosMidnightHelper.modules.factions." .. factionId,
                     Settings.VarType.Boolean, faction.name, true,
-                    function() return TMH.db.modules.factions[factionId] end,
+                    function() return TMH.db.modules.factions[factionId] ~= false end,
                     function(value)
                         TMH.db.modules.factions[factionId] = value
                         if TMH.activeModules.factions then TMH.activeModules.factions:Update() end

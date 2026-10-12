@@ -23,12 +23,12 @@ API Used:
 - C_WeeklyRewards.CanClaimRewards() - Check if vault is claimable
 
 Activity Types (Enum.WeeklyRewardChestThresholdType):
-- 1 = World (Delves)
-- 2 = Raid
-- 3 = Dungeon (Mythic+)
+- 1 = Activities (Mythic+ / Heroic dungeons)
+- 3 = Raid
+- 6 = World (Delves and other world activities)
 
 Author: Tamuko
-Version: 1.0
+Version: 2.0
 ===============================================================================
 --]]
 
@@ -151,39 +151,35 @@ function GreatVaultModule:Update()
         return
     end
     
-    -- Check if we can claim rewards
-    if C_WeeklyRewards.CanClaimRewards() then
-        -- Show claim indicator
-        local barId = "vault_claim"
-        if not self.bars[barId] then
-            TMH:CreateModuleHeader("vault", "Great Vault")
-            local bar = TMH:CreateProgressBar(barId, "Claim your vault!", TMH.Config:GetColorTable("modules", "claimable"))
-            bar:UpdateProgress(100, "Claim your vault!", "")
-            self.bars[barId] = bar
-        end
-        
-        -- Hide individual progress bars when claimable
-        for id, bar in pairs(self.bars) do
-            if id ~= "vault_claim" then
-                bar:SetShown(false)
-            end
-        end
-        
-        return
-    end
-    
-    -- Hide claim bar if it exists
-    if self.bars["vault_claim"] then
-        self.bars["vault_claim"]:SetShown(false)
-    end
-    
     -- Create module header if first time
     if not self.headerCreated then
         TMH:CreateModuleHeader("vault", "Great Vault")
         self.headerCreated = true
     end
-    
-    -- Track which bars are active (to hide inactive ones later)
+
+    -- Claimable vault: show only the claim bar
+    if C_WeeklyRewards.CanClaimRewards() then
+        for id in pairs(self.bars) do
+            if id ~= "vault_claim" then
+                TMH:RemoveProgressBar(id)
+                self.bars[id] = nil
+            end
+        end
+
+        if not self.bars["vault_claim"] then
+            local bar = TMH:CreateProgressBar("vault_claim", "Claim your vault!", TMH.Config:GetColorTable("modules", "claimable"), 0)
+            bar:UpdateProgress(100, "Claim your vault!", "")
+            self.bars["vault_claim"] = bar
+        end
+        return
+    end
+
+    if self.bars["vault_claim"] then
+        TMH:RemoveProgressBar("vault_claim")
+        self.bars["vault_claim"] = nil
+    end
+
+-- Track which bars are active(to hide inactive ones later)
     local activeBars = {}
     
     -- Process each activity type (3 bars total, one per activity type)
@@ -232,7 +228,6 @@ function GreatVaultModule:Update()
                 else
                     local bar = self.bars[barId]
                     bar.sortOrder = orderIndex  -- Update sortOrder on existing bar
-                    bar:SetShown(true)
                     bar:UpdateProgress(100, activityName, tierIndicators)
                 end
                 
@@ -243,7 +238,7 @@ function GreatVaultModule:Update()
     
     -- Remove bars that are no longer active
     for barId, bar in pairs(self.bars) do
-        if not activeBars[barId] and barId ~= "vault_claim" then
+        if not activeBars[barId] then
             TMH:RemoveProgressBar(barId)
             self.bars[barId] = nil
         end
@@ -304,21 +299,6 @@ local function RegisterConfig()
                 end
             )
             Settings.CreateCheckbox(category, setting, "Track raid boss kills for vault")
-        end
-        
-        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display Options"))
-        
-        -- Show icons
-        do
-            local setting = Settings.RegisterProxySetting(category, "TamukosMidnightHelper.modules.vault.showIcons",
-                Settings.VarType.Boolean, "Show Icons", true,
-                function() return TMH.db.modules.vault.showIcons end,
-                function(value)
-                    TMH.db.modules.vault.showIcons = value
-                    if TMH.activeModules.vault then TMH.activeModules.vault:Update() end
-                end
-            )
-            Settings.CreateCheckbox(category, setting, "Display activity icons on vault bars")
         end
     end)
 end
