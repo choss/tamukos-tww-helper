@@ -4,7 +4,7 @@
 
 ## Midnight Fork (v2.0)
 
-Forked from Tamuko's TWW Helper. Everything below "TWW history" describes the original TWW addon and is kept for reference.
+Continues Tamuko's TWW Helper in the same repository. Everything below "TWW history" describes the TWW addon and is kept for reference.
 
 ### What changed
 - **Rename:** `TamukosMidnightHelper` folder/TOC/global, namespace `TMH`, SavedVariables `TamukosMidnightHelperDB` (per character), slash commands `/tmh`, `/tamukosmidnight`, `/tmhconfig`. TOC Interface `120100, 120105`.

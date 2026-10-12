@@ -2,7 +2,7 @@
 
 A lightweight World of Warcraft addon that collects weekly/seasonal chores and progress into a clean, compact set of progress bars. Built for **Midnight Season 2 (patch 12.1)**, adaptable to other expansions.
 
-This is the Midnight fork of [Tamuko's TWW Helper](https://github.com/choss/tamukos-tww-helper). The port to Midnight (new data, API updates and bug fixes) was made by Claude Code and has not been tested in-game yet. Please report anything that looks wrong.
+This is the Midnight version of Tamuko's TWW Helper; the TWW version is in the git history before the Midnight port. The port to Midnight (new data, API updates and bug fixes) was made by Claude Code and has not been tested in-game yet. Please report anything that looks wrong.
 
 > Disclaimer: This addon (and its documentation) is vibe coded. It’s pragmatic, iterated quickly, and may evolve without ceremony. Expect sharp edges. Use at your own risk and enjoy the vibes.
 
